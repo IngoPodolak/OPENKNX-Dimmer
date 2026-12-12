@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2026-12-12 (Schaltungsprüfung Basis)
+- **Sicherungserkennung** unabhängig vom Kanalzustand und von der Helligkeit: Pull-up 10 kΩ (+5 V) am Knoten Shunt/Sicherung statt Teiler nach Masse.
+- **Leistungsmessung**: Tiefpass 10 kΩ / 1 µF je Kanal vor dem ADS7953 (Mittelwert über die PWM).
+- **Überstromabschaltung** verriegelt ab dem Einschalten (Pull-up an OC_RESET). OC_RESET kommt jetzt vom GPIO0 des ADS7953, der **74HC595 entfällt**, der TLC59711 hängt direkt an MOSI.
+- EN-Widerstand der Gate-Treiber 4,7 kΩ statt 10 kΩ.
+- Freilaufdioden LMBR360FT1G (SOD-123FL) statt SS54.
+- Layout Basis: Kleinteile je Kanal im Band neben den Shunt-Vias, Stützkondensatoren zwischen den Sicherungsbahnen, Pufferkondensatoren gedreht, Kupfer um die Befestigungsbohrungen freigestellt.
+- Handbedienung ohne Bus geprüft und verworfen: beim 230-V-Schaltaktor bräuchte die Versorgung der Front aus der Basis ein verstärkt isoliertes Netzteil. Es bleibt bei „Front nur busversorgt“ (Richtlinie).
+
 ## 2026-12-12 (Designrichtlinie 4. Fassung)
 - Neuaufbau beider Platinen nach der 4. Fassung der OpenKNX-Designrichtlinie.
 - Front = gemeinsame **Controllerfront** (`common/controllerfront/`): NanoBCU V2, RP2040 + 16 MB Flash, USB-C vorne mit BOOT/RESET, PROG-LED diskret, 14 RGB-Lichtpunkte (NETZ, HAND, Kanal 1–12), Taster je Kanal + HAND über 74HC165. Schiebeschalter entfallen.

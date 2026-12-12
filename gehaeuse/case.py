@@ -70,7 +70,7 @@ PROG_X, PROG_Y = fx(5.0), fy(11.4) # PROG-Taster
 USB_X, USB_Y = fx(10.6), fy(15.6)  # USB-C stehend (unter der Kappe)
 SO_XY = [pc(x, y) for x, y in STANDOFFS]
 DOT_R = 1.1                        # Lichtpunkt Ø 2,2 mm
-STEM_R = 2.2                       # runde Tastenkappe Ø 4,4 mm (gemeinsame Gehäusevorgabe)
+STEM_R = 1.6                       # Tasterstößel
 COLORS_C = dict(grund="schwarz", schrift="weiß", fenster="klar/transparent", feld="dunkelgrau")
 
 
@@ -132,7 +132,7 @@ def front_plate():
 def btn_stem():
     """Tasterstößel (13 x Kanal/HAND + 1 x PROG): Kopf in der Blende, Kragen darunter, drückt auf den Taster."""
     L = STEM_L
-    return cyl(STEM_R, L, 0, 0, 0).union(cyl(STEM_R + 0.8, 0.8, 0, 0, L - FP_T - 0.8))
+    return cyl(STEM_R, L, 0, 0, 0).union(cyl(STEM_R + 1.0, 0.8, 0, 0, L - FP_T - 0.8))
 
 
 def prog_pin():
@@ -148,10 +148,6 @@ WALL = 1.8
 PCB_Z = 22.0          # Unterseite Basis
 FPCB_Z = PCB_Z + PT + 22.0   # Unterseite Controllerfront (Stapelabstand 22 mm)
 BAY_Z = 27.0          # Oberkante Gehäusewand im Klemmenbereich (Platine 23.6, Leitereinführung ca. 29.6)
-TERM_H = 16.7         # WAGO 2604, Höhe über der Platine
-KZ = PCB_Z + PT + TERM_H + 0.1   # Oberkante Klemmenblende = Oberkante Klemmen
-BT = 1.6              # Blendenstärke
-KL = 0.3              # Luft ringsum um Klemmen/Stecker/Sicherungen
 
 
 # Lichtleiter- und Stößellänge aus der Bauhöhe (LED 0,9 mm, Taster 1,5 mm über der Front)
@@ -213,69 +209,15 @@ def din_base():
     for k in range(6):
         for sx in (-1, 1):
             b = b.cut(box(4, 1.6, 10, sx * DW / 2, -15 + k * 6, 6).rotate((sx * DW / 2, -15 + k * 6, 6), (sx * DW / 2, -15 + k * 6, 7), 90))
-    # Klemmenschächte oben/unten: innen offen ab BAY_Z, Außenwand bis unter die Klemmenblende,
-    # Seitenwände bis zur Blendenoberkante. Die Blende (eigenes Druckteil) liegt auf der Außenwand
-    # und auf Leisten an den Seitenwänden und wird innen vom Kragen der Frontkappe gehalten.
+    # Klemmenschächte oben/unten offen bis knapp über die Platine: Hebel frei schwenkbar (bis 90°),
+    # Leiter von außen einführbar. Seitenwände bleiben stehen.
     for sy in (-1, 1):
         d = DH / 2 - FW / 2 - CLR
-        b = b.cut(box(DW - 2 * WALL, d - WALL, SH_Z, 0, sy * (FW / 2 + CLR + (d - WALL) / 2), BAY_Z))
-        b = b.cut(box(DW + 2, WALL + 2, SH_Z, 0, sy * DH / 2, KZ - BT))
-        b = b.cut(box(DW + 2, d + 1, SH_Z, 0, sy * (FW / 2 + CLR + d / 2 + 0.5), KZ))
-        for sx in (-1, 1):
-            b = b.union(box(0.9, d - WALL - 1.0, 2.0, sx * (DW / 2 - WALL - 0.45), sy * (FW / 2 + CLR + (d - WALL) / 2), KZ - BT - 2.0))
+        b = b.cut(box(DW - 2 * WALL, d + 1, SH_Z, 0, sy * (FW / 2 + CLR + d / 2 + 0.5), BAY_Z))
     # Magnetblöcke für die Frontkappe (Magnet von oben eingepresst, 45°-Stütze zum Drucken)
     for sx, y in MAGNETS:
         b = b.union(mag_block(sx, y, MAG_ZB - 7.0, MAG_ZB, up=True))
     return b
-
-
-# Fenster in der Klemmenblende (Gehäusekoordinaten: x0, x1, y0, y1)
-def _poles_win(poles, y0, y1, w=7.4):
-    xs = [pc(q, 0)[0] for q in poles]
-    return (min(xs) - w / 2 - KL, max(xs) + w / 2 + KL, y0, y1)
-
-
-def blende_fenster(sy):
-    if sy > 0:   # oben: Abgänge J3/J4 (Körper 19,2 mm tief ab Außenkante)
-        return [_poles_win(J3_POLES, 43 - 19.2 - KL, 45.1), _poles_win(J4_POLES, 43 - 19.2 - KL, 45.1)]
-    kx, ky = pc(6.6, 78.5)
-    fx0, _ = pc(FUSE_X[0], 0); fx1, _ = pc(FUSE_X[-1], 0); _, fy0 = pc(0, FUSE_Y)
-    return [_poles_win(J1_POLES, -45.1, -43 + 16.3 + KL),                     # Einspeisung + + - -
-            (kx - 5.0 - KL, kx + 5.0 + KL, ky - 5.0 - KL, ky + 5.0 + KL),       # KNX-Stecker
-            (fx0 - 1.9 - KL, fx1 + 1.9 + KL, fy0 - 5.45 - KL, fy0 + 5.45 + KL)]  # Sicherungen F1-F12
-
-
-def din_blende(sy):
-    """Klemmenblende oben (sy=+1) / unten (sy=-1), Einbaulage. Liefert (Grundkörper, Schrift)."""
-    yi = FW / 2 - WALL - CLR - 0.5                # innen unter den Kragen der Frontkappe
-    y0, y1 = (yi, DH / 2) if sy > 0 else (-DH / 2, -yi)
-    p = box(DW - 2 * WALL - 2 * CLR, y1 - y0, BT, 0, (y0 + y1) / 2, KZ - BT)
-    for (a, c, e, f) in blende_fenster(sy):
-        p = p.cut(box(c - a, f - e, BT + 2, (a + c) / 2, (e + f) / 2, KZ - BT - 1))
-    if sy < 0:   # Griffmulde am KNX-Stecker (Richtung Front)
-        kx, ky = pc(6.6, 78.5)
-        p = p.cut(cyl(2.6, BT + 2, kx, ky + 5.0 + KL, KZ - BT - 1))
-        x1x, x1y = pc(4.0, 54.6)                     # Freischnitt für die X1-Buchse der Front
-        p = p.cut(box(6.4, 4.0, BT + 2, x1x, -yi - 1.0, KZ - BT - 1))
-    t = []
-    zt = KZ - 0.6
-    if sy > 0:
-        labs = ["+", "1", "2", "+", "3", "4", "+", "5", "6", "+", "7", "8", "+", "9", "10", "+", "11", "12"]
-        for q, s_ in zip(J3_POLES + J4_POLES, labs):
-            t.append(txt(s_, 1.8, pc(q, 0)[0], 43 - 19.2 - KL - 1.6, zt, 0.6, bold=True))
-    else:
-        for q, s_ in zip(J1_POLES, ["+", "+", "−", "−"]):
-            t.append(txt(s_, 2.2, pc(q, 0)[0], -43 + 16.3 + KL + 1.7, zt, 0.6, bold=True))
-        t.append(txt("24 V", 1.6, pc(sum(J1_POLES) / 4, 0)[0], -43 + 16.3 + KL + 4.2, zt, 0.6))
-        kx, ky = pc(6.6, 78.5)
-        t.append(txt("KNX", 1.8, kx, ky + 5.0 + KL + 4.0, zt, 0.6, bold=True))
-        _, fy0 = pc(0, FUSE_Y)
-        for k in range(12):
-            t.append(txt(str(k + 1), 1.4, pc(FUSE_X[k], 0)[0], fy0 + 5.45 + KL + 1.4, zt, 0.6, bold=True))
-    tx = t[0]
-    for o in t[1:]:
-        tx = tx.union(o)
-    return p.cut(tx), tx
 
 
 def din_slider():

@@ -6,8 +6,9 @@ Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (24 V DC SELV) und K
 
 | Stelle | Schutz |
 |---|---|
-| Einspeisung | Absicherung vor dem Gerät (Netzteil mit Strombegrenzung bzw. LS), Leitungsquerschnitt passend |
-| je Kanal | Mini-Flachsicherung 10 A (steckbar, unten), Überstromabschaltung bei 12 A in Hardware |
+| Einspeisung | Absicherung vor dem Gerät (Netzteil mit Strombegrenzung bzw. LS), Leitungsquerschnitt passend. **Wichtig:** Die Kanalsicherungen sitzen im Minuszweig. Ein Schluss der gemeinsamen Plus-Leitung eines Abgangs gegen Minus fließt an ihnen vorbei und wird nur durch diese Absicherung vor dem Gerät begrenzt – sie muss zum kleinsten Leitungsquerschnitt der Abgänge passen. Netzteil auf höchstens 25 V einstellen. |
+| je Kanal | Mini-Flachsicherung (steckbar, unten; eine 10-A-Sicherung trägt dauerhaft ca. 7,5 A), Überstromabschaltung bei 12 A in Hardware, verriegelt auch ohne Firmware |
+| Befestigung | Schrauben/Hülsen zwischen Basis und Front aus Kunststoff; um die Bohrungen ist das Kupfer freigestellt |
 | Verpolung | N-MOSFET im Minuspfad |
 | Überspannung | TVS SMBJ30A, MOSFETs 60 V |
 | induktive Last | Freilaufdiode LMBR360FT1G je Kanal |

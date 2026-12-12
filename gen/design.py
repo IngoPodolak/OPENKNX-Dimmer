@@ -2,7 +2,7 @@
 
 P = Basis (Grundplatine): Klemmen (Abgänge oben, Einspeisung + KNX + Sicherungen unten), Leistungsteil,
     Strommessung, Versorgung. KEIN Mikrocontroller: PWM-Baustein TLC59711, Messwandler ADS7953,
-    Ausgaberegister 74HC595, Eingangskette 74HC165 am SPI der Front, getrennt durch ISO6762/ISO7762.
+    Eingangskette 74HC165 am SPI der Front, getrennt durch ISO6762/ISO7762.
     Wächter 74LVC1G123 an LATCH: ohne Übernahme-Impulse sind alle Gate-Treiber gesperrt (Ausfallzustand = aus).
 F = Controllerfront (gemeinsamer Baustein, common/controllerfront): NanoBCU V2, RP2040 + 16 MB Flash,
     USB-C vorne, RGB-Lichtpunkte (WS2812B-2020), Taster über 74HC165, PROG-LED diskret.
@@ -126,12 +126,9 @@ R("R22", P, "10k", "LATCH", "GND")
 # ---- SPI-Bausteine (Seite 2): Register-Takt nur bei CS_ADC = high
 add("U21", P, SOT5, "74LVC1G08", {"1": "SCK", "2": "CS", "3": "GND", "4": "SCK_R", "5": "+3V3"},
     mpn="SN74LVC1G08DBVR", lcsc="C7666")
-add("U22", P, SOIC16, "74HC595", {"15": "OC_RESET", "1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "",
-                                   "8": "GND", "9": "SER_TLC", "10": "+3V3", "11": "SCK_R", "12": "LATCH",
-                                   "13": "GND", "14": "MOSI", "16": "+3V3"}, mpn="74HC595D", lcsc="C5947")
 add("U23", P, L + "HTSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL-EP3.0", "TLC59711",
     {"1": "IREF", "2": "GND", "3": "PW1", "4": "PW2", "5": "PW3", "6": "PW4", "7": "PW5", "8": "PW6",
-     "9": "SER_TLC", "10": "SCK_R", "11": "", "12": "", "13": "PW7", "14": "PW8", "15": "PW9", "16": "PW10",
+     "9": "MOSI", "10": "SCK_R", "11": "", "12": "", "13": "PW7", "14": "PW8", "15": "PW9", "16": "PW10",
      "17": "PW11", "18": "PW12", "19": "+3V3", "20": "+3V3", "21": "GND"}, mpn="TLC59711PWPR", lcsc="C116842",
     note="16-bit-PWM, hält den Wert; Ausgang zieht IN des invertierenden Treibers auf Low = Kanal an")
 R("R23", P, "27k", "IREF", "GND")                           # ca. 1,8 mA Senkenstrom
@@ -151,15 +148,14 @@ hc165("U24", "SR_MID", "SR_Q", CHS_ORDER[0:8])
 hc165("U25", "GND", "SR_MID", CHS_ORDER[8:16])
 add("U26", P, SOT5, "74LVC1G126", {"1": "CS", "2": "SR_Q", "3": "GND", "4": "MISO", "5": "+3V3"},
     mpn="SN74LVC1G126DBVR", lcsc="C7834", note="Eingangskette nur bei CS_ADC = high auf MISO")
-C("C25", P, "100n", "+3V3", "GND")
 C("C26", P, "100n", "+3V3", "GND")
 C("C27", P, "100n", "+3V3", "GND")
 
 # ---- Messwandler ADS7953 (16 Kanäle, 12 bit), Referenz 2,5 V
 ads = {"1": "", "2": "", "3": "GND", "4": "VREF", "5": "+3V3", "6": "GND", "7": "MXO", "8": "MXO", "9": "GND",
        "10": "GND", "19": "GND", "20": "GND", "29": "+3V3", "30": "GND", "31": "CS", "32": "SCK", "33": "MOSI",
-       "34": "MISO", "35": "GND", "36": "+3V3", "37": "", "38": ""}
-adc_in = [f"ISN{i}" for i in range(1, 13)] + ["V24_MON", "NTC", "V12_MON", "GND"]
+       "34": "MISO", "35": "GND", "36": "+3V3", "37": "OC_RESET", "38": ""}
+adc_in = [f"ISF{i}" for i in range(1, 13)] + ["V24_MON", "NTC", "V12_MON", "GND"]
 for k, pad in enumerate(["28", "27", "26", "25", "24", "23", "22", "21", "18", "17", "16", "15", "14", "13", "12", "11"]):
     ads[pad] = adc_in[k]
 add("U27", P, L + "TSSOP-38_L9.7-W4.4-P0.50-LS6.4-BL", "ADS7953", ads, mpn="ADS7953SBDBTR", lcsc="C914119")
@@ -178,7 +174,7 @@ R("R11", P, "10k", "VREF", "NTC")
 R("R7", P, "10k", "+3V3", "OC_REF")                         # 3,3 V * 27k/37k = 2,41 V -> 12 A
 R("R8", P, "27k", "OC_REF", "GND")
 C("C9", P, "100n", "OC_REF", "GND")
-R("R6", P, "10k", "OC_RESET", "GND")
+R("R6", P, "10k", "+3V3", "OC_RESET")                     # Ruhezustand high = Überstrom verriegelt (INA381); Rücksetzen: GPIO0 kurz low
 
 # ---- Wächter: Q = high solange LATCH-Impulse kommen (ca. 220 ms), sonst alle Treiber gesperrt
 add("U29", P, L + "VSSOP-8_L2.3-W2.0-P0.50-LS3.1-BL", "74LVC1G123",
@@ -220,10 +216,15 @@ for i in range(1, NCH + 1):
     R(f"RG{i}", P, "10R", f"GD{i}", f"G{i}", side="B")
     R(f"RGP{i}", P, "10k", f"G{i}", "GND", side="B")
     R(f"RPU{i}", P, "4k7", "+3V3", f"PW{i}", side="B")
-    R(f"RE{i}", P, "10k", "DRV_EN", f"EN{i}", side="B")
+    R(f"RE{i}", P, "4k7", "DRV_EN", f"EN{i}", side="B")      # EN hat intern 200k nach +12V: 4k7 -> sicher low
+    # Sicherungserkennung unabhängig vom Kanalzustand: Sicherung ok -> SF = 0 V (CHS low);
+    # ausgelöst -> SF über 10k auf +5 V (Kanal aus) bzw. auf 24 V (Kanal an) -> CHS high.
     R(f"RT{i}", P, "100k", f"SF{i}", f"CHS{i}", side="B")
-    R(f"RB{i}", P, "12k", f"CHS{i}", "GND", side="B")
+    R(f"RB{i}", P, "10k", "+5V", f"SF{i}", side="B")
     C(f"CT{i}", P, "100n", f"CHS{i}", "GND", side="B")
+    # Mittelwertfilter (10 ms) für die Leistungsmessung; der Überstromvergleicher bleibt ungefiltert an ISN
+    R(f"RF{i}", P, "10k", f"ISN{i}", f"ISF{i}", side="B")
+    C(f"CF{i}", P, "1u", f"ISF{i}", "GND", side="B")
 
 # ================================================================ Controllerfront
 FB = "F"

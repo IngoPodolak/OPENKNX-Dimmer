@@ -29,7 +29,6 @@ Die Frontplatine ist der gemeinsame Baustein **[`common/controllerfront/`](commo
 | Kennung der Basis (BASE_ID) | 4,7 kΩ |
 | PWM-Baustein | TLC59711 (12 × 16 bit) am isolierten SPI. Er hält den Wert, auch wenn die Front kurz nichts schickt |
 | Messwandler | ADS7953 (16 Kanäle, 12 bit): Strom 1–12, 24 V, Temperatur, 12 V |
-| Ausgaberegister | 74HC595 (OC_RESET, Reserve) |
 | Eingangskette | 2 × 74HC165: Sicherung 1–12 |
 | Ausfallzustand | alle Kanäle **aus** (Wächter sperrt die Gate-Treiber) |
 | Sicherung | im Massezweig hinter dem Shunt (siehe [docs/konzept.md](docs/konzept.md)) |
@@ -75,7 +74,7 @@ firmware/    OpenKNX-Firmware (nur auf der Front), Hardwarevariante (folgt)
 |---|---|
 | Breite | 6 TE (Basis 101 × 86 mm, Controllerfront 101 × 36 mm, Stapelabstand 22 mm) |
 | Kanäle | 12, Low-Side-PWM, gemeinsames +24 V (ein + je zwei Kanäle an den Abgängen) |
-| Strom | 10 A je Kanal; Summe begrenzt durch Netzteil und Einspeiseklemmen (2 × 4 mm² je Pol) |
+| Strom | 10 A je Kanal (dauerhaft 7,5 A mit 10-A-Sicherung, 10 A mit 15-A-Sicherung); Netzteil höchstens 25 V; Summe begrenzt durch Netzteil und Einspeiseklemmen (2 × 4 mm² je Pol) |
 | Einspeisung | 24 V DC, Verpolschutz (N-MOSFET im Minuspfad), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer |
 | KNX | NanoBCU V2 auf der Front, Front nur aus dem Bus versorgt |
 | Firmware-Update | KNX (ETS/OpenKNX-Toolbox) oder USB-C vorne unter der Magnetkappe |

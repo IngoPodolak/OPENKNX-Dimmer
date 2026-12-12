@@ -83,9 +83,6 @@ def plate_parts(z, flip=True):
 def din(explode=0):
     p = [("body", K.din_base()), ("body", K.din_slider().rotate((0, 0, 0), (1, 0, 0), 0).translate((0, -45 + 4, -2.9)))]
     p += [(c, s.translate((0, 0, explode * 0.5))) for c, s in boards(K.PCB_Z, K.FPCB_Z)[:]]
-    for sy in (-1, 1):
-        bl, bt = K.din_blende(sy)
-        p += [(c, s.translate((0, 0, explode * 0.8))) for c, s in (("plate", bl), ("white", bt))]
     p += [(c, s.translate((0, 0, explode * 1.0))) for c, s in [("body", K.din_cap())]]
     p += [(c, s.translate((0, 0, explode * 1.4))) for c, s in plate_parts(K.FR_Z - K.FP_T)]
     return p
@@ -112,9 +109,6 @@ if __name__ == "__main__":
         render(din(), o + "c1_hutschiene.png", (-170, -190, 260), (0, -5, 30))
     elif w == "din_open":
         p = [("body", K.din_base()), ("body", K.din_slider().translate((0, -45 + 4, -2.9)))] + boards(K.PCB_Z, K.FPCB_Z)
-        for sy in (-1, 1):
-            bl, bt = K.din_blende(sy)
-            p += [("plate", bl), ("white", bt)]
         cap = [("body", K.din_cap())] + plate_parts(K.FR_Z - K.FP_T)
         p += [(c, s.translate((125, -10, 0))) for c, s in cap]
         render(p, o + "c6_hutschiene_kappe_ab.png", (-40, -190, 300), (55, -5, 30), view_angle=40)

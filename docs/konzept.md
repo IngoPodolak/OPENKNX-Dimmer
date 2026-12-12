@@ -13,13 +13,12 @@ Es gibt nur einen Controller: den RP2040 der Controllerfront. Über X1 und den I
 
 | Baustein | Aufgabe | SPI |
 |---|---|---|
-| 74HC595 | Ausgaberegister: OC_RESET, Reserve | Kette mit dem TLC59711, Takt nur bei CS_ADC = high |
-| TLC59711 | PWM Kanal 1–12 | hinter dem 74HC595 in der Kette, übernimmt nach einer Taktpause |
+| TLC59711 | PWM Kanal 1–12 | direkt an MOSI, Takt nur bei CS_ADC = high, übernimmt nach einer Taktpause |
 | 2 × 74HC165 | Eingänge: Sicherung 1–12 | über MISO, nur bei CS_ADC = high |
-| ADS7953 | Messwandler: Strom 1–12, 24 V, Temperatur, 12 V | CS_ADC = low |
+| ADS7953 | Messwandler: Strom 1–12 (gemittelt), 24 V, Temperatur, 12 V; **GPIO0 = OC_RESET** | CS_ADC = low |
 | 74LVC1G123 | Wächter an LATCH | – |
 
-Ein Zyklus läuft wie in `common/controllerfront/README.md` (Abschnitt 6) beschrieben: LATCH low (Eingänge übernehmen) → LATCH high, 232 Takte (224 Bit TLC59711 + 8 Bit 74HC595, gleichzeitig 16 Bit Eingänge zurück) → LATCH-Flanke (Register übernehmen, Wächter nachtriggern) → Messwandler mit CS_ADC low.
+Ein Zyklus läuft wie in `common/controllerfront/README.md` (Abschnitt 6) beschrieben: LATCH low (Eingänge übernehmen) → LATCH high, **immer genau 224 Takte** (TLC59711, gleichzeitig 16 Bit Eingänge zurück; kürzere Rahmen würden den TLC59711 verschieben) → nächste LATCH-Flanke triggert den Wächter nach → Messwandler mit CS_ADC low.
 
 ## Ausfallzustand
 
@@ -38,10 +37,10 @@ Handbetrieb gibt es nur mit Busspannung (Richtlinie). Die Front wird ausschließ
 
 ## Überstrom und Sicherung
 
-- **Überstrom:** Der Komparator des INA381 zieht EN des Treibers sofort auf Low, ohne Firmware. Zurücksetzen über OC_RESET (74HC595).
+- **Überstrom:** Der Komparator des INA381 zieht EN des Treibers sofort auf Low, ohne Firmware. Die Abschaltung ist **verriegelt** (OC_RESET liegt über einen Pull-up auf High), auch ohne Firmware. Zurücksetzen: GPIO0 des ADS7953 als Ausgang kurz auf Low, danach wieder High.
 - **Sicherung:** Sie sitzt im **Massezweig hinter dem Shunt** (CH → MOSFET → Shunt → Sicherung → GND). Bei einem Kurzschluss der Last (Abgang an +24 V) schützt sie genauso wie vor dem MOSFET. Ihre zweite Seite ist GND, deshalb liegen alle Sicherungen unten in einer Reihe neben der Einspeisung, ohne lange Rückleitungen.
-- **Erkennung:** Ist die Sicherung ausgelöst und der Kanal eingeschaltet, steigt die Spannung zwischen Shunt und Sicherung auf ca. 24 V. Ein Teiler meldet das an die Eingangskette (74HC165). Dazu misst der Strom 0 A.
-- **Strommessung:** 2 mΩ × Verstärkung 100 → 0,2 V/A, ADS7953 mit Referenz 2,5 V → bis 12,5 A.
+- **Erkennung, unabhängig vom Kanalzustand:** Ein Pull-up (10 kΩ an +5 V) liegt am Knoten zwischen Shunt und Sicherung. Sicherung in Ordnung → der Knoten liegt über die Sicherung auf GND (Eingang low). Sicherung ausgelöst oder nicht gesteckt → der Knoten steigt auf ca. 5 V (Kanal aus) bzw. 24 V (Kanal an), über 100 kΩ meldet das die Eingangskette (74HC165, high). Die Firmware schaltet einen Kanal mit ausgelöster Sicherung sofort ab (der Messverstärker INA381 verträgt höchstens 26 V am Eingang, daher Netzteil auf höchstens 25 V einstellen).
+- **Strommessung:** 2 mΩ × Verstärkung 100 → 0,2 V/A, ADS7953 mit Referenz 2,5 V → bis 12,5 A. Vor dem Wandler sitzt je Kanal ein Tiefpass (10 kΩ / 1 µF, 10 ms): gemessen wird der **Mittelwert** über die PWM, Leistung = Mittelwert × 24 V. Der Überstromvergleicher sieht das ungefilterte Signal.
 
 ## Anzeige
 

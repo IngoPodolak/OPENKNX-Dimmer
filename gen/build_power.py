@@ -8,7 +8,7 @@ import os
 import sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcbnew
-from place_power import build, W, H, XQ, YQ, fuse_xy, lane_x, ISO_X, F_DY
+from place_power import build, W, H, XQ, YQ, fuse_xy, lane_x, ISO_X, F_DY, HOLES, CV_X, CM_Y
 from pcbtool import FromMM
 
 F, B, I1, I2, I3, I4 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu
@@ -67,8 +67,14 @@ def make(stage="route"):
             s.SetWidth(FromMM(0.1))
             b.Add(s)
     # Trennstreifen 8 mm: kein Kupfer außer den Isolator-Pads
-    bd.keepout(rect(ISL_X + 0.5, SEP_Y, SEP_X, H), ALL, tracks=True, vias=True, name="KEEP_ISO", pour=True)
-    bd.keepout(rect(0.0, SEP_Y, SEP_X, ISL_Y - 0.6), ALL, tracks=True, vias=True, name="KEEP_ISO_TOP", pour=True)
+    # (oben rechts um 0,8 mm zurückgenommen: dort läuft SF1; zur Insel bleiben > 10 mm)
+    bd.keepout([(ISL_X + 0.5, SEP_Y), (SEP_X - 0.8, SEP_Y), (SEP_X - 0.8, 40.0), (SEP_X, 40.0), (SEP_X, H),
+                (ISL_X + 0.5, H)], ALL, tracks=True, vias=True, name="KEEP_ISO", pour=True)
+    bd.keepout([(0.0, SEP_Y), (SEP_X - 0.8, SEP_Y), (SEP_X - 0.8, 40.0), (SEP_X, 40.0), (SEP_X, ISL_Y - 0.6),
+                (0.0, ISL_Y - 0.6)], ALL, tracks=True, vias=True, name="KEEP_ISO_TOP", pour=True)
+    # Befestigungsbohrungen: kein Kupfer im Umkreis (Kunststoffschraube/-hülse, trotzdem Abstand)
+    for hx, hy in HOLES:
+        bd.keepout(rect(hx - 1.9, hy - 1.9, hx + 1.9, hy + 1.9), ALL, tracks=True, vias=True, name="KEEP_MH", pour=True)
 
     # ---- Ebenen
     bd.zone(MAIN, I1, "GND", prio=0, clearance=0.3, name="GND_PLANE")
@@ -85,19 +91,26 @@ def make(stage="route"):
         k = (i - 1) % 6
         idx = (k // 2) * 3 + 1 + (k % 2)
         (px, py), = [p for p in bd.pad_xy(jref, str(9 - idx)) if p[1] > 12.2]
-        poly = [(px - 1.7, py - 1.4), (px + 1.7, py - 1.4), (x + 2.6, 19.8), (x + 2.6, 24.6), (x - 2.6, 24.6),
+        (_, pyu), = [p for p in bd.pad_xy(jref, str(9 - idx)) if p[1] <= 12.2]
+        poly = [(px - 1.7, pyu - 1.4), (px + 1.7, pyu - 1.4), (x + 2.6, 19.8), (x + 2.6, 24.6), (x - 2.6, 24.6),
                 (x - 2.6, 19.8)]
         fixed.append((poly, (F, I2, I3), ch))
-        for vx in (x - 1.4, x, x + 1.4):
-            for vy in (22.2, 23.6):
+        for vx in (x - 0.7, x + 0.7):               # innerhalb der Drain-Fläche, frei von den Gate-Widerständen (Unterseite)
+            for vy in (21.0, 22.2, 23.6):
                 bd.via(vx, vy, ch, drill=0.4, size=0.8)
         # Freilaufdiode (Unterseite): Anode -> CH-Via, Kathode -> +24V-Ebene
         (ax, ay), = bd.pad_xy(f"DF{i}", "1")
         (kx, ky), = bd.pad_xy(f"DF{i}", "2")
         # Anode (CH) liegt unten, direkt am Drain-Via; Kathode oben -> Via zur +24V-Ebene
-        bd.track((ax, ay), (x, 22.2), 1.0, B, ch)
-        bd.via(kx, ky + 1.4, "+24V", drill=0.4, size=0.8)
-        bd.track((kx, ky), (kx, ky + 1.4), 1.0, B, "+24V")
+        bd.track((ax, ay), (x - 0.7, 21.0), 1.0, B, ch)
+        bd.via(kx + 1.5, ky, "+24V", drill=0.4, size=0.8)   # seitlich neben der Drain-Fläche zur +24V-Ebene
+        bd.track((kx, ky), (kx + 1.5, ky), 1.0, B, "+24V")
+        # Kleinteile im Band: GND über die Via-Spalte in der Mitte
+        for ref in (f"CA{i}", f"CT{i}", f"CF{i}"):
+            (gx, gy), = bd.pad_xy(ref, "2")
+            vx = x + CV_X if i < len(XQ) else gx - 1.02
+            bd.via(vx, gy, "GND", drill=0.2, size=0.45)
+            bd.track((gx, gy), (vx, gy), 0.3, B, "GND")
 
         # ---- SH: Source -> Shunt
         fixed.append((rect(x - 2.7, 25.2, x + 1.3, 30.6), (F,), sh))
@@ -116,6 +129,15 @@ def make(stage="route"):
         # Kanalnummer unter der Sicherung
         fx, fy = fuse_xy(i)
         bd.text(str(i), fx, fy + F_DY + 4.0, 1.2, pcbnew.F_SilkS, bold=True)
+
+    # ---- Stützkondensatoren CM zwischen den senkrechten SF-Bahnen: je zwei Vias über/unter den Pads
+    for k in range(6):
+        for num, net in (("1", "+24V"), ("2", "GND")):
+            (cx, cy), = bd.pad_xy(f"CM{k+1}", num)
+            vy = cy - 1.5 if cy < CM_Y else cy + 1.5
+            for dx in (-0.45, 0.45):
+                bd.via(cx + dx, vy, net, drill=0.3, size=0.6)
+                bd.track((cx, cy), (cx + dx, vy), 0.5, B, net)
 
     # ---- Einspeisung: J1 (+ + - -), Verpolschutz QV1 (Unterseite), TVS, Puffer
     vin = [(25.6, 68.9), (34.6, 68.9), (34.6, 85.6), (25.6, 85.6)]

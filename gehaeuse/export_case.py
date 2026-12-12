@@ -75,13 +75,6 @@ if __name__ == "__main__":
               [("Grund (schwarz)", fb, "#111112FF"), ("Schrift (weiß)", ft, "#F2F2F2FF"),
                ("LED-Fenster (klar)", fw, "#D8F2E6FF"), ("Beschriftungsfeld (dunkelgrau)", ff, "#3A3B3EFF")])
     save("Hutschiene_Unterteil", onbed(K.din_base()))
-    for sy, n in ((1, "oben"), (-1, "unten")):
-        bl, bt = K.din_blende(sy)
-        save(f"Klemmenblende_{n}_schwarz", bl.translate((0, 0, -(K.KZ - K.BT))))
-        save(f"Klemmenblende_{n}_Schrift_weiss", bt.translate((0, 0, -(K.KZ - K.BT))))
-        write_3mf(f"{OUT}/Klemmenblende_{n}_Mehrfarbig.3mf",
-                  [("Blende (schwarz)", bl.translate((0, 0, -(K.KZ - K.BT))), "#111112FF"),
-                   ("Schrift (weiß)", bt.translate((0, 0, -(K.KZ - K.BT))), "#F2F2F2FF")])
     save("Hutschiene_Frontkappe", flip(K.din_cap()))
     save("Hutschiene_Rastschieber", onbed(K.din_slider()))
     save("Aufputz_Unterteil", onbed(K.ap_base()))

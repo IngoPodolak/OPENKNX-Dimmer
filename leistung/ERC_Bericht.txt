@@ -51,20 +51,12 @@
 [Info] Front: U108 Pin 7 (~{QH}) unbeschaltet
 [Info] Leistung: U2 Pin 4 (VOUT) unbeschaltet
 [Prüfen] Leistung: U20 Pin 1 (VCC1) Versorgungsname, liegt an +3V3_K
-[Info] Leistung: U22 Pin 1 (Q1) unbeschaltet
-[Info] Leistung: U22 Pin 2 (Q2) unbeschaltet
-[Info] Leistung: U22 Pin 3 (Q3) unbeschaltet
-[Info] Leistung: U22 Pin 4 (Q4) unbeschaltet
-[Info] Leistung: U22 Pin 5 (Q5) unbeschaltet
-[Info] Leistung: U22 Pin 6 (Q6) unbeschaltet
-[Info] Leistung: U22 Pin 7 (Q7) unbeschaltet
 [Info] Leistung: U23 Pin 11 (SCKO) unbeschaltet
 [Info] Leistung: U23 Pin 12 (SDTO) unbeschaltet
 [Info] Leistung: U24 Pin 7 (~{QH}) unbeschaltet
 [Info] Leistung: U25 Pin 7 (~{QH}) unbeschaltet
 [Info] Leistung: U27 Pin 1 (GPIO2) unbeschaltet
 [Info] Leistung: U27 Pin 2 (GPIO3) unbeschaltet
-[Info] Leistung: U27 Pin 37 (GPIO0) unbeschaltet
 [Info] Leistung: U27 Pin 38 (GPIO1) unbeschaltet
 [Prüfen] Leistung: U28 Pin 2 (OUT, Versorgung) liegt an VREF
 [Info] Front: X101 Pin 1 (1) unbeschaltet

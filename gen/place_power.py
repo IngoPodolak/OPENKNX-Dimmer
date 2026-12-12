@@ -30,6 +30,10 @@ X1_X, X1_Y = 2.73, 47.0               # Pin 1 von X1
 HOLES = [(2.0, 31.0), (99.3, 41.5)]
 
 
+CL_X, CR_X, CV_X = 2.3, 4.8, 3.55     # Kleinteil-Spalten und GND-Via-Spalte relativ zum Kanal
+CM_X0, CM_Y = F_X0 + F_P / 2, 67.4
+
+
 def fuse_xy(i):
     return F_X0 + F_P * (i - 1), F_Y
 
@@ -61,10 +65,22 @@ def build():
         pl(f"RS{i}", x, YRS, 270)
         pl(f"DF{i}", x, 18.5, 0, "B")
         pl(f"UA{i}", x, YRS + 0.4, 0, "B")
-        pl(f"CA{i}", x - 2.4, 38.6, 90, "B")
-        pl(f"RT{i}", x + 0.2, 38.2, 0, "B")
-        pl(f"RB{i}", x + 0.2, 39.4, 0, "B")
-        pl(f"CT{i}", x + 2.4, 38.8, 90, "B")
+        # Kleinteile im lanefreien Band rechts neben den SF-Vias (y 34,8 .. 37,2), GND-Vias in der Mittelspalte
+        if i == len(XQ):
+            # letzter Kanal: kein Platz für zwei Spalten bis zum Rand -> eine Spalte rechts neben SF12, um die Bohrung herum
+            for ref, yy, rot in ((f"RB{i}", 34.8, 0), (f"RT{i}", 35.8, 0), (f"CA{i}", 36.8, 180), (f"CT{i}", 37.8, 180),
+                                 (f"CF{i}", 38.8, 180), (f"RF{i}", 44.6, 0)):
+                pl(ref, x + 3.4, yy, rot, "B")
+            continue_small = False
+        else:
+            continue_small = True
+        if continue_small:
+          pl(f"CA{i}", x + CL_X, 34.8, 0, "B")       # +3V3 | GND
+          pl(f"RB{i}", x + CR_X, 34.8, 0, "B")       # +5V | SF
+          pl(f"CT{i}", x + CL_X, 36.0, 0, "B")       # CHS | GND
+          pl(f"RT{i}", x + CR_X, 36.0, 180, "B")     # CHS | SF
+          pl(f"CF{i}", x + CL_X, 37.2, 0, "B")       # ISF | GND
+          pl(f"RF{i}", x + CR_X, 37.2, 180, "B")     # ISF | ISN
         s = 1 if i % 2 else -1                  # zum Treiber hin
         pl(f"RG{i}", x - 2.4 * s, 21.8, 0, "B")
         pl(f"RGP{i}", x - 2.4 * s, 23.1, 0, "B")
@@ -74,7 +90,7 @@ def build():
         xa = (XQ[2 * k] + XQ[2 * k + 1]) / 2
         pl(f"U{10+k}", xa, 26.4, 90, "B")
         pl(f"C{40+k}", xa, 20.1, 0, "B")
-        pl(f"CM{k+1}", xa, 42.0, 0, "B")
+        pl(f"CM{k+1}", CM_X0 + 2 * F_P * k, CM_Y, 90, "B")   # zwischen den senkrechten SF-Bahnen vor den Sicherungen
 
     # ---- Versorgung (rechts, über der Einspeisung)
     pl("D1", 20.6, 64.6, 0, "B")
@@ -82,8 +98,8 @@ def build():
     pl("DZ1", 35.6, 61.4, 90, "B")
     pl("RZ1", 35.6, 65.0, 90, "B")
     pl("RZ2", 35.6, 67.0, 90, "B")
-    pl("CB1", 78.0, 54.0, 0)
-    pl("CB2", 92.0, 54.0, 0)
+    pl("CB1", 82.0, 55.5, 90)
+    pl("CB2", 93.9, 55.5, 90)
     pl("D2", 78.6, 42.2, 90)
     pl("C1", 83.4, 39.0, 0)
     pl("C2", 81.8, 41.6, 0)
@@ -120,12 +136,10 @@ def build():
     pl("C31", 42.4, 38.4, 0)
     pl("C32", 36.2, 40.6, 90)
     pl("R6", 36.8, 45.4, 0)
-    pl("U22", 28.4, 44.6, 0)                # 74HC595
-    pl("U24", 28.4, 53.4, 0)                # 74HC165
-    pl("U25", 28.4, 62.2, 0)
-    pl("C25", 34.6, 44.6, 90)
-    pl("C26", 34.6, 53.4, 90)
-    pl("C27", 34.6, 62.2, 90)
+    pl("U24", 28.4, 47.0, 0)                # 74HC165
+    pl("U25", 28.4, 55.0, 0)
+    pl("C26", 34.6, 47.0, 90)
+    pl("C27", 34.6, 55.0, 90)
     pl("U23", 42.0, 47.0, 0)                # TLC59711
     pl("R23", 42.0, 51.4, 0)
     pl("C24", 42.0, 42.2, 0)
