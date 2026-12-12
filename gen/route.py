@@ -11,8 +11,9 @@ def route(pcb_in, pcb_out, passes=40, threads=2, timeout=7000):
     print("DSN", ok, dsn)
     cmd = ["xvfb-run", "-a", "java", "-jar", os.environ.get("FREEROUTING_JAR", "freerouting-1.9.0.jar"), "-de", dsn, "-do", ses, "-mp", str(passes)]
     print(" ".join(cmd))
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-    print(r.stdout[-3000:], r.stderr[-2000:])
+    sys.stdout.flush()
+    with open(ses.replace(".ses", ".frlog"), "w") as lf:      # Ausgabe laufend mitschreiben (auch bei Abbruch lesbar)
+        subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT, timeout=timeout)
     return ses
 
 if __name__ == "__main__":
