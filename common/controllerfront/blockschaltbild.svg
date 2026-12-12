@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" font-family="Liberation Sans, Arial, sans-serif" font-size="13">
+  <rect width="1000" height="620" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <text x="20" y="30" font-size="20" font-weight="bold">OpenKNX-Controllerfront – Blockschaltbild</text>
+  <text x="20" y="50" fill="#555">Front = einziger Controller (busversorgt) · Basis ohne MCU: Klemmen, Versorgung, Leistungsteil, SPI-Bausteine · Trennung auf der Basis</text>
+
+  <!-- Front -->
+  <rect x="20" y="70" width="560" height="330" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="2"/>
+  <text x="34" y="92" font-weight="bold" fill="#1f4fae">FRONTPLATINE (Controllerfront, KNX/SELV, gleich in allen Geräten)</text>
+
+  <rect x="40" y="110" width="140" height="70" rx="6" fill="#fff" stroke="#333"/>
+  <text x="110" y="135" text-anchor="middle" font-weight="bold">NanoBCU V2</text>
+  <text x="110" y="153" text-anchor="middle">NCN5130</text>
+  <text x="110" y="169" text-anchor="middle">VCC2 = 5 V</text>
+
+  <rect x="230" y="110" width="150" height="110" rx="6" fill="#fff" stroke="#333"/>
+  <text x="305" y="135" text-anchor="middle" font-weight="bold">RP2040</text>
+  <text x="305" y="153" text-anchor="middle">16 MB QSPI-Flash</text>
+  <text x="305" y="169" text-anchor="middle">12 MHz Quarz</text>
+  <text x="305" y="185" text-anchor="middle">OpenKNX-Stack</text>
+  <text x="305" y="205" text-anchor="middle" fill="#555">BOOT · RESET</text>
+
+  <rect x="430" y="110" width="130" height="40" rx="6" fill="#fff" stroke="#333"/>
+  <text x="495" y="135" text-anchor="middle" font-weight="bold">USB-C (UF2)</text>
+
+  <rect x="40" y="210" width="140" height="50" rx="6" fill="#fff" stroke="#333"/>
+  <text x="110" y="231" text-anchor="middle">LDO 5 V → 3,3 V</text>
+  <text x="110" y="248" text-anchor="middle" fill="#555">ME6211C33</text>
+
+  <rect x="230" y="250" width="150" height="60" rx="6" fill="#fff" stroke="#333"/>
+  <text x="305" y="272" text-anchor="middle" font-weight="bold">RGB-LED-Kette</text>
+  <text x="305" y="290" text-anchor="middle">WS2812B-2020, 5 V</text>
+  <text x="305" y="304" text-anchor="middle" fill="#555">über 74AHCT1G125</text>
+
+  <rect x="430" y="170" width="130" height="50" rx="6" fill="#fff" stroke="#333"/>
+  <text x="495" y="191" text-anchor="middle" font-weight="bold">74HC165 ×1–4</text>
+  <text x="495" y="208" text-anchor="middle">Taster / Schalter</text>
+
+  <rect x="430" y="250" width="130" height="40" rx="6" fill="#fff" stroke="#333"/>
+  <text x="495" y="270" text-anchor="middle">PROG-LED + Taster</text>
+  <text x="495" y="284" text-anchor="middle" fill="#555" font-size="11">diskret, direkt am GPIO</text>
+
+  <rect x="40" y="290" width="140" height="40" rx="6" fill="#fff" stroke="#333" stroke-dasharray="5 3"/>
+  <text x="110" y="315" text-anchor="middle">DS2484 (optional)</text>
+
+  <!-- front links -->
+  <line x1="180" y1="145" x2="228" y2="145" stroke="#333" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="204" y="138" text-anchor="middle" font-size="10">UART0</text>
+  <line x1="380" y1="130" x2="428" y2="130" stroke="#333" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <line x1="380" y1="195" x2="428" y2="195" stroke="#333" stroke-width="1.5" marker-start="url(#a)"/>
+  <line x1="305" y1="220" x2="305" y2="248" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="380" y1="215" x2="430" y2="262" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="110" y1="180" x2="110" y2="208" stroke="#c0392b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="118" y="198" font-size="10" fill="#c0392b">5 V</text>
+  <line x1="180" y1="235" x2="228" y2="175" stroke="#c0392b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="185" y="215" font-size="10" fill="#c0392b">3,3 V</text>
+  <line x1="230" y1="200" x2="182" y2="305" stroke="#333" stroke-width="1.2" marker-end="url(#a)"/>
+  <text x="196" y="285" font-size="10">I²C</text>
+
+  <!-- X1 -->
+  <rect x="40" y="350" width="520" height="34" rx="4" fill="#ffd966" stroke="#8a6d00"/>
+  <text x="300" y="372" text-anchor="middle" font-weight="bold">X1 · 2 × 7 · 2,54 mm · nur KNX-/SELV-Signale</text>
+  <path d="M380,165 H405 V348" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="412" y="325" font-size="10">SPI (4 hin · 2 zurück)</text><text x="412" y="338" font-size="10">1WIRE · BASE_ID</text>
+
+  <!-- Base -->
+  <rect x="20" y="420" width="960" height="185" rx="10" fill="#f6f6f6" stroke="#555" stroke-width="2"/>
+  <text x="34" y="442" font-weight="bold">GRUNDPLATINE (Basis, je Gerät verschieden)</text>
+
+  <rect x="40" y="455" width="300" height="135" rx="8" fill="#eef4ff" stroke="#3b6fd8" stroke-dasharray="6 3"/>
+  <text x="52" y="474" font-weight="bold" fill="#1f4fae">SELV-Insel (KNX-Seite)</text>
+  <rect x="55" y="485" width="120" height="40" rx="5" fill="#fff" stroke="#333"/>
+  <text x="115" y="510" text-anchor="middle" font-size="12">KNX-Klemme unten</text>
+  <rect x="55" y="535" width="120" height="40" rx="5" fill="#fff" stroke="#333"/>
+  <text x="115" y="560" text-anchor="middle">1-Wire-Klemme</text>
+  <line x1="115" y1="485" x2="115" y2="386" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="122" y="410" font-size="10">KNX+/−</text>
+
+  <rect x="230" y="485" width="150" height="90" rx="5" fill="#fff" stroke="#d35400" stroke-width="2"/>
+  <text x="305" y="510" text-anchor="middle" font-weight="bold">ISO7762</text>
+  <text x="305" y="527" text-anchor="middle">verstärkt, 8 mm</text>
+  <text x="305" y="543" text-anchor="middle">+ Frässchlitz</text>
+  <text x="305" y="562" text-anchor="middle" font-size="11" fill="#555">4 hin · 2 zurück</text>
+  <line x1="330" y1="483" x2="330" y2="386" stroke="#333" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <line x1="350" y1="462" x2="350" y2="600" stroke="#d35400" stroke-width="3" stroke-dasharray="8 4"/>
+
+  <rect x="420" y="465" width="160" height="80" rx="6" fill="#fff" stroke="#333"/>
+  <text x="500" y="490" text-anchor="middle" font-weight="bold">SPI-Bausteine</text>
+  <text x="500" y="508" text-anchor="middle">Register · Messwandler</text>
+  <text x="500" y="526" text-anchor="middle" font-size="11" fill="#555">Wächter (74LVC1G123)</text>
+  <line x1="380" y1="530" x2="418" y2="515" stroke="#333" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <rect x="620" y="455" width="170" height="60" rx="6" fill="#fff" stroke="#333"/>
+  <text x="705" y="478" text-anchor="middle" font-weight="bold">Leistungsteil</text>
+  <text x="705" y="496" text-anchor="middle" font-size="11">Relais · MOSFET-PWM · Triacs</text>
+  <rect x="620" y="525" width="170" height="60" rx="6" fill="#fff" stroke="#333"/>
+  <text x="705" y="548" text-anchor="middle" font-weight="bold">Messung</text>
+  <text x="705" y="566" text-anchor="middle" font-size="10.5">Strom · Spannung · Nulldurchg.</text>
+  <line x1="580" y1="490" x2="618" y2="485" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="618" y1="555" x2="580" y2="525" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="820" y="455" width="145" height="130" rx="6" fill="#fff" stroke="#333"/>
+  <text x="892" y="478" text-anchor="middle" font-weight="bold">Versorgung Basis</text>
+  <text x="892" y="500" text-anchor="middle" font-size="11">Schaltaktor / HZA:</text>
+  <text x="892" y="515" text-anchor="middle" font-size="11">L L N N → Netzteilmodul</text>
+  <text x="892" y="540" text-anchor="middle" font-size="11">Dimmer:</text>
+  <text x="892" y="555" text-anchor="middle" font-size="11">+ + − − 24 V → Regler</text>
+  <text x="892" y="577" text-anchor="middle" font-size="11" fill="#555">Klemmen unten</text>
+
+  <!-- legend -->
+  <rect x="610" y="90" width="370" height="300" rx="8" fill="#fafafa" stroke="#bbb"/>
+  <text x="625" y="112" font-weight="bold">Kurz erklärt</text>
+  <text x="625" y="138">• Logik läuft nur über den KNX-Bus (≤ 40 mA).</text>
+  <text x="625" y="160">• Basis ohne Versorgung → Front bleibt online,</text>
+  <text x="637" y="178">meldet „Versorgung fehlt“ auf den Bus.</text>
+  <text x="625" y="202">• Isolator auf der Basis: Front sieht nie</text>
+  <text x="637" y="220">Netzspannung, X1 ist immer SELV.</text>
+  <text x="625" y="244">• Front macht auch Echtzeit (PWM,</text>
+  <text x="637" y="262">Nulldurchgang, Messung) über SPI.</text>
+  <text x="625" y="286">• Ein Update (ETS oder USB-C) aktualisiert</text>
+  <text x="637" y="304">die Front – Basis ohne Firmware.</text>
+  <text x="625" y="328">• Alle Status-LEDs adressierbar, nur PROG</text>
+  <text x="637" y="346">bleibt diskret.</text>
+  <line x1="625" y1="370" x2="660" y2="370" stroke="#d35400" stroke-width="3" stroke-dasharray="8 4"/>
+  <text x="668" y="374">Trennung KNX/SELV ↔ Leistungsteil</text>
+</svg>

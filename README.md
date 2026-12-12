@@ -1,66 +1,90 @@
-# OPENKNX-Dimmer – 12-fach LED-Dimmer 24 V mit Strommessung
+# OpenKNX LED-Dimmer 12-fach 24 V mit Strommessung
 
-Offener Nachbau eines KNX-LED-Dimmers (Constant Voltage, 12 Kanäle à 10 A) auf Basis von [OpenKNX](https://github.com/OpenKNX) mit NanoBCU. Vorbild ist der AB-SmartHouse-Dimmer. Hardware, Gehäuse und Druckdateien sind hier offen und **per Skript erzeugt**, damit sich Varianten mit wenig Aufwand ableiten lassen.
+KNX-LED-Dimmer auf OpenKNX-Basis für die Hutschiene (6 TE) oder Aufputz, für 24-V-LED-Streifen (Constant Voltage).
+
+- **12 Kanäle**, je **10 A**, Low-Side-PWM (16 bit, TLC59711), 60-V-MOSFETs, Freilaufdiode je Kanal
+- **Strommessung je Kanal** (2 mΩ, INA381) mit Überstromabschaltung in Hardware
+- **steckbare Mini-Flachsicherung je Kanal**, unten neben der Einspeisung, ohne Abnehmen der Kappe wechselbar
+- **Controllerfront** (gemeinsamer Baustein aller OpenKNX-Geräte): NanoBCU V2, RP2040, USB-C vorne, RGB-Lichtpunkt und Taster je Kanal, NETZ und HAND
+- **Basis ohne Mikrocontroller**: PWM-Baustein, Messwandler und Register am SPI der Front, galvanisch getrennt (ISO6762/ISO7762, 8 mm, Frässchlitz)
+- **Wächter in Hardware**: Ohne Übernahme-Impulse der Front sind alle Kanäle aus (Ausfallzustand)
+- Verpolschutz und TVS am 24-V-Eingang
+- WAGO-Hebelklemmen: **Abgänge oben**, unten **KNX**, **Einspeisung + + − −** und die Sicherungen F1…F12
+
+> **Status:** Entwicklung. Netzliste fertig (Regelprüfung ohne Fehler), Platzierung beider Platinen fertig, Verdrahtung (Routing) läuft, Fertigungsdaten folgen.
+> Kein zertifiziertes Gerät.
 
 ![Hutschienengehäuse](gehaeuse/bilder/c1_hutschiene.png)
 
-Das Gerät gehört zur **OpenKNX-Gerätefamilie** mit einheitlicher Optik und Anschlusslogik, siehe [docs/designrichtlinien.md](docs/designrichtlinien.md).
+## Gemeinsame Basis
 
-## Merkmale
+Alle OpenKNX-Geräte dieser Reihe (Schaltaktor, LED-Dimmer, Heizungsaktor …) folgen der
+**[OpenKNX-Designrichtlinie](docs/openknx-designrichtlinie.md)** (4. Fassung).
+Die Frontplatine ist der gemeinsame Baustein **[`common/controllerfront/`](common/controllerfront/README.md)**. Der Ordner `common/` ist in allen Geräte-Repositories gleich.
 
-- 12 Kanäle Low-Side-PWM, 10 A je Kanal, MOSFETs 60 V, Freilaufdiode je Kanal
-- Strommessung je Kanal (2 mΩ, INA381) mit Hardware-Überstromabschaltung
-- steckbare Mini-Flachsicherung je Kanal, Erkennung einer ausgelösten Sicherung
-- Schiebeschalter EIN / BUS / AUS je Kanal, wirkt direkt auf die Hardware
-- Duo-LED rot/grün je Kanal, Versorgungs- und HAND-LED
-- Verpolschutz am 24-V-Eingang, KNX galvanisch getrennt
-- USB-C an der Front zum Aufspielen der Firmware
-- WAGO-Hebelklemmen, Versorgung doppelt zum Durchbrücken
-- Gehäuse für Hutschiene (6 TE) oder Aufputz, 3D-gedruckt, Frontblende mehrfarbig
+### Gerätespezifisch
 
-## Projektstand
+| Punkt | Festlegung |
+|---|---|
+| Kennung der Basis (BASE_ID) | 4,7 kΩ |
+| PWM-Baustein | TLC59711 (12 × 16 bit) am isolierten SPI. Er hält den Wert, auch wenn die Front kurz nichts schickt |
+| Messwandler | ADS7953 (16 Kanäle, 12 bit): Strom 1–12, 24 V, Temperatur, 12 V |
+| Ausgaberegister | 74HC595 (OC_RESET, Reserve) |
+| Eingangskette | 2 × 74HC165: Sicherung 1–12 |
+| Ausfallzustand | alle Kanäle **aus** (Wächter sperrt die Gate-Treiber) |
+| Sicherung | im Massezweig hinter dem Shunt (siehe [docs/konzept.md](docs/konzept.md)) |
 
-| Teil | Stand |
-| --- | --- |
-| Netzliste / Bauteilauswahl | fertig (`hardware/design.py`), Regelprüfung ohne Fehler |
-| Gehäuse + Druckdateien | fertig für den aktuellen Platinenstand |
-| Leistungsplatine | Platzierung fertig, Routing in Arbeit |
-| Frontplatine | Platzierung fertig, Routing in Arbeit |
-| Anpassung an Designrichtlinie „Abgänge oben, Versorgung + KNX unten“ | offen: Klemmenseiten werden getauscht |
-| Fertigungsdaten JLCPCB (Gerber, BOM, CPL) | folgen, sobald beide Platinen fehlerfrei geroutet sind |
-| Firmware (OpenKNX-Hardwarevariante) | offen, siehe [firmware/README.md](firmware/README.md) |
+Abweichungen von der Richtlinie:
 
-## Ordner
+| Punkt | Richtlinie | LED-Dimmer | Grund |
+|---|---|---|---|
+| Isolator | ISO7762 | ISO6762DWR (pinkompatibel, verstärkt), ISO7762 als Ersatz | ISO7762 bei LCSC zeitweise nicht lieferbar |
+| Gehäusematerial | PC-FR bei 230 V | PETG/ASA | reine Kleinspannung (24 V) |
+| Lagen Basis | – | 6 Lagen, innen 2 oz | Kanalströme in den Innenlagen (Shunt → Sicherung) |
 
-| Ordner | Inhalt |
-| --- | --- |
-| `hardware/` | Platinen-Generator in Python (KiCad 7 pcbnew), Netzliste, Platzierung, Routing-Ablauf, Export JLCPCB |
-| `hardware/lib/lcsc.pretty` | Footprints exakt aus der JLC/EasyEDA-Bibliothek |
-| `hardware/kicad/` | aktuelle KiCad-Dateien (Zwischenstand) |
-| `gehaeuse/` | Gehäuse-Generator (CadQuery), Renderer, `druckdateien/` mit STL und 3MF |
-| `docs/` | Designrichtlinien, Aufbau, Varianten, Fertigung, Schaltplan-PDF |
-| `firmware/` | Hinweise zur OpenKNX-Hardwarekonfiguration |
+## Dokumentation
 
-## Schnellstart
+| Dokument | Inhalt |
+|---|---|
+| [docs/openknx-designrichtlinie.md](docs/openknx-designrichtlinie.md) | gemeinsame Regeln für alle Geräte |
+| [common/controllerfront/](common/controllerfront/README.md) | gemeinsame Controllerfront: X1, GPIO, Blockschaltbild, Frontoptik |
+| [docs/konzept.md](docs/konzept.md) | Funktionen, Bedienung, Sicherungs- und Überstromerkennung, Ausfallzustand |
+| [docs/hardware.md](docs/hardware.md) | Blöcke, Klemmenlage, SPI-Kette, Lagenaufbau |
+| [docs/sicherheit.md](docs/sicherheit.md) | Absicherung, Verpolschutz, KNX-Trennung, Prüfungen |
+| [docs/varianten.md](docs/varianten.md) | wie aus diesem Projekt weitere Varianten entstehen |
+| [docs/fertigung.md](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
+| [docs/generator.md](docs/generator.md) | wie die KiCad-Dateien aus den Python-Skripten erzeugt werden |
 
-```sh
-# Voraussetzungen: KiCad 7, Python 3 mit pcbnew, Java + Freerouting 1.9, CadQuery
-cd hardware
-./symbole_holen.sh              # Herstellersymbole + 3D-Modelle (easyeda2kicad)
-python3 build_power.py          # Leistungsplatine platzieren, Ebenen, Export für den Autorouter
-python3 build_front.py          # Frontplatine
-FREEROUTING_JAR=/pfad/freerouting-1.9.0.jar python3 route.py out/power_pre.kicad_pcb out/power_routed.kicad_pcb 30
-python3 finish.py out/power_final_pre.kicad_pcb out/power_routed.ses out/power.kicad_pcb out/drc_power.txt
-python3 export_jlc.py out/power.kicad_pcb P leistung out/jlc
-python3 schematic.py            # Schaltplan-PDF + Regelprüfung
+## Aufbau des Repositorys
 
-cd ../gehaeuse
-python3 export_case.py          # STL/STEP/3MF nach druckdateien/
-python3 render_case.py din      # Ansichten nach bilder/
+```
+common/      gemeinsame Bausteine, in allen Repositories gleich (Controllerfront, Designrichtlinie)
+docs/        Dokumentation (Deutsch)
+gen/         Python-Generatoren (KiCad 7): Netzliste, Platzierung, Lagen, Routing-Helfer, Export, Schaltplan-PDF
+lib/         Footprints exakt aus der JLC/EasyEDA-Bibliothek (lcsc.pretty)
+leistung/    KiCad-Platine Basis (6 Lagen), Schaltplan-PDF, Regelprüfung
+front/       KiCad-Platine Controllerfront (6 Lagen)
+fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB (folgt)
+gehaeuse/    3D-Druck-Gehäuse: Generator (CadQuery), Druckdateien, Bilder
+firmware/    OpenKNX-Firmware (nur auf der Front), Hardwarevariante (folgt)
 ```
 
-Details: [docs/aufbau.md](docs/aufbau.md) · [docs/varianten.md](docs/varianten.md) · [docs/fertigung.md](docs/fertigung.md) · [docs/gehaeuse.md](docs/gehaeuse.md)
+## Eckdaten
+
+| Merkmal | Wert |
+|---|---|
+| Breite | 6 TE (Basis 101 × 86 mm, Controllerfront 101 × 36 mm, Stapelabstand 22 mm) |
+| Kanäle | 12, Low-Side-PWM, gemeinsames +24 V (ein + je zwei Kanäle an den Abgängen) |
+| Strom | 10 A je Kanal; Summe begrenzt durch Netzteil und Einspeiseklemmen (2 × 4 mm² je Pol) |
+| Einspeisung | 24 V DC, Verpolschutz (N-MOSFET im Minuspfad), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer |
+| KNX | NanoBCU V2 auf der Front, Front nur aus dem Bus versorgt |
+| Firmware-Update | KNX (ETS/OpenKNX-Toolbox) oder USB-C vorne unter der Magnetkappe |
+
+## Vorbild und Dank
+
+- Funktionsumfang angelehnt an den AB-SmartHouse LED-Dimmer 12-fach mit Strommessung
+- [OpenKNX](https://github.com/OpenKNX): Stack, NanoBCU, Firmware OAM-LedDimmer
 
 ## Lizenz
 
-Hardware CERN-OHL-S-2.0, Skripte und Doku GPL-3.0, siehe [LICENSE.md](LICENSE.md). Kein zertifiziertes Gerät.
+Hardware CERN-OHL-S-2.0, Skripte und Doku GPL-3.0, siehe [LICENSE.md](LICENSE.md).

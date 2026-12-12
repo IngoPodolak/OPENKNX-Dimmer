@@ -1,0 +1,29 @@
+# Sicherheit
+
+Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (24 V DC SELV) und KNX (SELV). Es enthält keine 230-V-Teile. Das 24-V-Netzteil muss SELV-zertifiziert sein (z. B. Mean Well HLG-…-24).
+
+## Absicherung
+
+| Stelle | Schutz |
+|---|---|
+| Einspeisung | Absicherung vor dem Gerät (Netzteil mit Strombegrenzung bzw. LS), Leitungsquerschnitt passend |
+| je Kanal | Mini-Flachsicherung 10 A (steckbar, unten), Überstromabschaltung bei 12 A in Hardware |
+| Verpolung | N-MOSFET im Minuspfad |
+| Überspannung | TVS SMBJ30A, MOSFETs 60 V |
+| induktive Last | Freilaufdiode SS54 je Kanal |
+| Ausfall der Steuerung | Wächter sperrt alle Kanäle (aus) |
+
+## KNX-Trennung
+
+Die Front ist KNX-seitig und wird nur aus dem Bus versorgt. Die Trennung zur 24-V-Seite sitzt auf der Basis: Isolator ISO6762/ISO7762 (verstärkt), 8 mm Luft- und Kriechstrecke, Frässchlitz unter dem Isolator. In allen Lagen hält das 24-V-Kupfer 8 mm Abstand zur KNX-Insel.
+
+## Prüfungen vor der ersten Inbetriebnahme
+
+1. Widerstand +24 V ↔ GND messen (kein Kurzschluss).
+2. Isolationsprüfung KNX ↔ 24 V (z. B. 2,5 kV).
+3. Mit Labornetzteil und Strombegrenzung (0,5 A) einschalten, Verpolschutz prüfen.
+4. Ohne Front: alle Kanäle müssen aus bleiben (Wächter).
+5. Jeden Kanal mit Kleinlast testen, danach die Überstromabschaltung mit einer Last über 12 A.
+6. Wärmetest bei Volllast, Temperatur über den NTC beobachten.
+
+Kein zertifiziertes Gerät.

@@ -1,16 +1,19 @@
 # Firmware
 
-Grundlage ist das OpenKNX-Projekt **OAM-LedDimmer-AB** (GPL-3.0). Für diese Hardware ist eine eigene Hardwarevariante nötig:
+Es gibt **eine** Firmware, sie läuft nur auf dem RP2040 der Controllerfront. Grundlage ist das OpenKNX-Projekt **OAM-LedDimmer** (GPL-3.0) mit einer eigenen Hardwarevariante.
 
 | Thema | Umsetzung |
 | --- | --- |
-| PWM | RP2040 GPIO0–11 → Treiber-IN der Kanäle 1–12 (über Flachbandleitung) |
-| Strommessung | ADS7828 0x48/0x49 per I²C; 2 mΩ × Gain 100 → 0,2 V/A |
-| Überstrom | INA381-Komparator schaltet hart ab; Rücksetzen über OC_RESET (TCA9555 0x21) |
-| Sicherungserkennung | CHS-Eingänge (TCA9555 0x21) + Strom = 0 bei eingeschaltetem Kanal |
-| Schalterstellung | EN-Rücklesen (TCA9555 0x20): Schalter auf AUS oder Überstrom → EN low |
-| LEDs | AW9523B 0x58/0x59, Zuordnung siehe `hardware/design.py` |
+| KNX | NanoBCU V2 an UART0 (GPIO0/1), KNX_SAVE an GPIO2 |
+| Basis erkennen | BASE_ID an ADC2: 4,7 kΩ = LED-Dimmer-Basis |
+| SPI zur Basis | SPI0 (GPIO4/6/7), CS_ADC GPIO5, LATCH GPIO15, IRQ GPIO14 – siehe `common/controllerfront/gpio_front.csv` |
+| PWM | TLC59711 (224 Bit, Befehl 0x25) in der Kette hinter dem 74HC595; Ausgang an = IN low am invertierenden Treiber, daher Wert = Dimmwert |
+| Register | 74HC595 Bit 0 = OC_RESET (high = Überstrom-Speicher löschen) |
+| Eingänge | 2 × 74HC165: Bit 0..11 = Sicherung Kanal 1..12 (high bei ausgelöster Sicherung und eingeschaltetem Kanal) |
+| Messung | ADS7953 (CS_ADC low): Kanal 0..11 = Strom 1..12 (0,2 V/A, Referenz 2,5 V), 12 = 24 V (× 11), 13 = NTC (10 k an 2,5 V), 14 = 12 V (× 5,55) |
+| Wächter | spätestens alle 100 ms einen LATCH-Zyklus schicken, sonst schaltet die Basis alle Kanäle ab |
+| Anzeige | WS2812B-Kette an GPIO8: 0 = NETZ, 1 = HAND, 2..13 = Kanal 1..12; PROG-LED GPIO9 |
+| Taster | 74HC165-Kette an GPIO11..13: Bit 0 = HAND, Bit 1..12 = Kanal 1..12 |
 | Summenstrom | Firmware begrenzt die Summe aller Kanäle (Netzteilgrenze als Parameter) |
-| Phasenversatz | PWM der Kanäle zeitlich versetzt (schont Netzteil und Elkos) |
 
-Erstes Aufspielen: USB-C an der Front, Gerät dabei mit 24 V versorgt. Ein leerer RP2040 meldet sich automatisch als Laufwerk; später ist die BOOTSEL-Taste unter der Frontkappe zugänglich.
+Erstes Aufspielen: Magnetkappe abnehmen, BOOT halten, USB-C einstecken → der RP2040 meldet sich als Laufwerk (UF2). Die Front lässt sich so auch ohne Basis flashen.

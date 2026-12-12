@@ -1,24 +1,27 @@
-"""Druckbare Gehäuse für den LED-Dimmer 12x.
+"""Druckbare Gehäuse für den LED-Dimmer 12x (OpenKNX-Designrichtlinie 4. Fassung).
 
-Koordinaten: x = Breite (Hutschienenrichtung), y = Höhe (oben = +y), z = Tiefe (von der Wand/Schiene weg).
-Leistungsplatine (101 x 86) mittig, Frontplatine (101 x 30) auf 4 Abstandshülsen (Platinen-y 23..53).
-Sicherungsreihe (Platinen-y 49.5..65.5) liegt nach Abnehmen der Magnet-Frontkappe frei.
-Platinen-Koordinaten (px, py; py nach unten) -> Gehäuse: x = px - 50.5, y = 43 - py.
+Koordinaten: x = Breite (Hutschienenrichtung), y = Höhe (oben = +y), z = Tiefe (von der Schiene weg).
+Platinen-Koordinaten (px, py; Ansicht von vorne, py nach unten) -> Gehäuse: x = px - 50.5, y = 43 - py.
+Basis 101 x 86 mm: Abgänge oben, unten KNX, Einspeisung + + - - und Sicherungen F1..F12 (3 x 4).
+Controllerfront 101 x 36 mm über Basis-y 28..64, Abstand 22 mm (X1 2 x 7 + 3 Abstandshülsen).
 """
 import cadquery as cq
 import math
 
-FONT = "Open Sans"
+FONT = "Liberation Sans"
 
 # ---------------------------------------------------------------- gemeinsame Maße
-PW, PH, PT = 101.0, 86.0, 1.6           # Leistungsplatine
-FWD, FHT = 101.0, 30.0                  # Frontplatine
-FYOFF = 23.0                            # Frontplatine Versatz auf Leistungsplatine
+PW, PH, PT = 101.0, 86.0, 1.6           # Basis
+FWD, FHT = 101.0, 36.0                  # Controllerfront
+FYOFF = 28.0                            # Front: Basis-y = Front-y + 28
 MAG_D, MAG_H = 4.0, 3.0                 # Neodym-Scheibenmagnete 4 x 3 mm
-STANDOFFS = [(2.8, 10.0), (2.6, 27.0), (98.2, 12.0), (98.2, 27.0)]   # Frontplatinen-Koordinaten
-X0, PITCH = 9.0, 7.4                    # Kanalraster (Platine)
-CHX = [X0 + PITCH * i - 50.5 for i in range(12)]
+STANDOFFS = [(2.0, 31.0), (99.3, 41.5), (79.0, 62.5)]   # Basis-Koordinaten (gleiche Löcher in der Front)
+SVC_W, DEV_W = 13.5, 11.5
+PITCH = (FWD - SVC_W - DEV_W) / 12
+CHX = [SVC_W + PITCH * (i + 0.5) - 50.5 for i in range(12)]
 CLR = 0.3                                # Spiel Druckteile
+FUSE_CX = [22.4 + 16.1 * c for c in range(4)]
+FUSE_RY = [69.0 + 6.8 * r for r in range(3)]
 
 
 def pc(px, py):
@@ -42,35 +45,38 @@ def txt(s, size, x, y, z, h=0.6, halign="center", bold=False):
                                    halign=halign, valign="center").translate((x, y, z))
 
 
-# Klemmen (Platinenkoordinaten der Polmitten)
-J1_POLES = [94.7, 89.7, 84.7, 79.7]           # +, +, -, - (oben rechts)
-J2_POLES = [9.7, 4.7]                          # KNX +, - (oben links, wie Schaltaktor)
-J3_POLES = [6 + 5 * k for k in range(9)]       # unten links
-J4_POLES = [55 + 5 * k for k in range(9)]      # unten rechts
-WIRE_Z = 6.0                                   # Leitereinführung über Platinenoberkante (ca.)
+# Klemmen (Basis-Koordinaten der Polmitten)
+J1_POLES = [82.2, 87.2, 92.2, 97.2]            # + + - -  (unten rechts)
+J2_POLES = [6.6]                               # KNX-Busklemme (unten links)
+J3_POLES = [4.6 + 5 * k for k in range(9)]     # Abgänge oben links
+J4_POLES = [56.0 + 5 * k for k in range(9)]    # Abgänge oben rechts
+WIRE_Z = 6.0
 
 
-# ================================================================ Frontblende (für beide Gehäuse)
+# ================================================================ Frontblende (Variante 1 "Lichtpunkt")
 FP_W, FP_H, FP_T = 103.0, 44.0, 2.0
-# Lagen aus der Frontplatine (Frontplatinen-x/y -> Gehäuse: x - 50.5, 43 - (FYOFF + y))
 fx = lambda x: x - 50.5
 fy = lambda y: 43.0 - (FYOFF + y)
-LED_Y = fy(5.0)                    # Duo-LEDs (oben)
-SW_Y = fy(12.6)                    # Schiebeschalter (darunter)
-KNX_X = fx(4.3)                    # KNX-Spalte links
-KLED_X, KLED_Y = fx(4.4), fy(4.4)  # Prog-LED
-PROG_X, PROG_Y = fx(3.6), fy(15.0) # Prog-Taste
-USB_X, USB_Y = fx(4.2), fy(25.0)   # USB-C stehend
-DEV_X = fx(96.8)                   # Gerätespalte rechts (24V, HAND)
-FIELD_Y = -4.6                     # Beschriftungsfeld
-PLED_X, PLED_Y = KLED_X, KLED_Y
-SO_XY = [(fx(x), fy(y)) for x, y in STANDOFFS]
-COLORS_C = dict(grund="schwarz", schrift="weiß", fenster="klar/transparent", feld="grau")
+LED_Y = fy(6.4)                    # RGB-Lichtpunkte
+BTN_Y = fy(13.6)                   # Taster
+NUM_Y = LED_Y + 4.2                # Kanalnummern
+FIELD_Y = fy(22.6)                 # Beschriftungsfeld
+TITLE_Y = fy(31.6)                 # Typzeile unten
+DEV_X = fx(FWD - DEV_W / 2)        # Gerätespalte rechts (NETZ, HAND)
+HLED_Y, HBTN_Y = fy(19.2), fy(25.8)
+KNX_X = fx(6.4)                    # Servicefeld links
+PLED_X, PLED_Y = fx(6.4), fy(4.8)  # PROG-LED (diskret rot)
+PROG_X, PROG_Y = fx(5.0), fy(11.4) # PROG-Taster
+USB_X, USB_Y = fx(10.6), fy(15.6)  # USB-C stehend (unter der Kappe)
+SO_XY = [pc(x, y) for x, y in STANDOFFS]
+DOT_R = 1.1                        # Lichtpunkt Ø 2,2 mm
+STEM_R = 1.6                       # Tasterstößel
+COLORS_C = dict(grund="schwarz", schrift="weiß", fenster="klar/transparent", feld="dunkelgrau")
 
 
 def front_plate():
-    """Frontblende (Designlinie Dimmer/Schaltaktor) in Einbaulage (Sichtseite oben, z = FP_T).
-    Zum Drucken 180° um X drehen. Liefert (Grundkörper, Schrift, klare Fenster, Beschriftungsfeld)."""
+    """Frontblende in Einbaulage (Sichtseite oben, z = FP_T). Zum Drucken 180° um X drehen.
+    Liefert (Grundkörper, Schrift, klare Lichtpunkte mit Lichtleiter, Beschriftungsfeld)."""
     t = FP_T
     base = box(FP_W, FP_H, t)
     try:
@@ -79,35 +85,40 @@ def front_plate():
         pass
     win, txts = [], []
     zt = t - 0.6
-    lab = lambda s_, sz, x, y, b=False: txts.append(txt(s_, sz, x, y, zt, 0.6, bold=b))
+    lab = lambda s_, sz, x, y, b=False, ha="center": txts.append(txt(s_, sz, x, y, zt, 0.6, bold=b, halign=ha))
+    light = LIGHT_H
+
+    def dot(x, y, r=DOT_R):
+        nonlocal base
+        base = base.cut(cyl(r + 0.05, t + 1, x, y, -0.5))
+        win.append(cyl(r, t + light, x, y, -light))     # Lichtleiter bis kurz über die LED
+
+    def stem_hole(x, y):
+        nonlocal base
+        base = base.cut(cyl(STEM_R + CLR, t + 1, x, y, -0.5))
+
     for i, x in enumerate(CHX, 1):
-        lab(str(i), 2.2, x, 19.2, True)
-        base = base.cut(box(3.4, 2.0, t + 1, x, LED_Y, -0.5))
-        win.append(box(3.3, 1.9, t, x, LED_Y, 0))
-        base = base.cut(box(2.4, 9.2, t + 1, x, SW_Y, -0.5))
-    # Beschriftungsfeld (0,5 mm vertieft, eigenes Filament)
-    x0, x1 = CHX[0] - 2.6, CHX[-1] + 3.0
+        lab(str(i), 2.4, x, NUM_Y, True)
+        dot(x, LED_Y)
+        stem_hole(x, BTN_Y)
+    # Beschriftungsfeld (dunkelgrau, 0,5 mm vertieft, durchgehend unter den Kanälen)
+    x0, x1 = CHX[0] - PITCH / 2 + 0.4, CHX[-1] + PITCH / 2 - 0.4
     base = base.cut(box(x1 - x0, 6.0, 0.5, (x0 + x1) / 2, FIELD_Y, t - 0.5))
     field = box(x1 - x0, 6.0, 0.5, (x0 + x1) / 2, FIELD_Y, t - 0.5)
-    # KNX-Spalte: Prog-LED, Prog-Taste, USB-C
-    lab("KNX", 1.6, KNX_X, 19.2, True)
-    base = base.cut(box(2.2, 2.0, t + 1, KLED_X, KLED_Y, -0.5))
-    win.append(box(2.1, 1.9, t, KLED_X, KLED_Y, 0))
-    base = base.cut(cyl(2.0, t + 1, PROG_X, PROG_Y, -0.5))
-    lab("PROG", 1.1, PROG_X, PROG_Y - 3.6)
-    usb = cq.Workplane("XY").rect(3.6, 9.4).extrude(t + 1).edges("|Z").fillet(1.3).translate((USB_X, USB_Y, -0.5))
-    base = base.cut(usb)
-    lab("USB", 1.1, USB_X, USB_Y - 6.6)
-    # Gerätespalte: 24V, HAND
-    lab("24V", 1.4, DEV_X, 19.2, True)
-    base = base.cut(box(2.2, 2.0, t + 1, DEV_X, LED_Y, -0.5))
-    win.append(box(2.1, 1.9, t, DEV_X, LED_Y, 0))
-    base = base.cut(box(3.4, 2.0, t + 1, DEV_X, SW_Y, -0.5))
-    win.append(box(3.3, 1.9, t, DEV_X, SW_Y, 0))
-    lab("HAND", 1.1, DEV_X, SW_Y - 3.0)
-    lab("LED-DIMMER 12x  ·  24 V DC  ·  10 A/Kanal", 2.0, 0, -12.6, True)
-    lab("grün = an   rot blinkt = Sicherung   rot = Überstrom   orange = Hand   ·   "
-        "Schalter: oben EIN · Mitte BUS · unten AUS", 1.25, 0, -17.2)
+    # Servicefeld links: KNX, PROG-LED (rot), PROG-Taster (USB-C, BOOT, RESET unter der Kappe)
+    lab("KNX", 2.0, KNX_X, NUM_Y, True)
+    dot(PLED_X, PLED_Y, 0.8)
+    stem_hole(PROG_X, PROG_Y)
+    lab("PROG", 1.3, PROG_X, PROG_Y - 3.4)
+    # Gerätespalte rechts: NETZ, HAND
+    lab("NETZ", 1.6, DEV_X, NUM_Y, True)
+    dot(DEV_X, LED_Y)
+    lab("HAND", 1.6, DEV_X, HLED_Y + 3.0, True)
+    dot(DEV_X, HLED_Y)
+    stem_hole(DEV_X, HBTN_Y)
+    # Typzeile + OpenKNX
+    lab("LED-Dimmer 12×  ·  24 V  ·  10 A/Kanal", 2.0, -6.0, TITLE_Y)
+    lab("OpenKNX", 2.0, DEV_X - 1.0, TITLE_Y, True)
     tx = txts[0]
     for o in txts[1:]:
         tx = tx.union(o)
@@ -118,9 +129,14 @@ def front_plate():
     return base, tx, wn, field
 
 
+def btn_stem():
+    """Tasterstößel (13 x Kanal/HAND + 1 x PROG): Kopf in der Blende, Kragen darunter, drückt auf den Taster."""
+    L = STEM_L
+    return cyl(STEM_R, L, 0, 0, 0).union(cyl(STEM_R + 1.0, 0.8, 0, 0, L - FP_T - 0.8))
+
+
 def prog_pin():
-    """Betätigungsstift für den Prog-Taster."""
-    return cyl(1.7, 2.0, 0, 0, 0).union(cyl(2.6, 0.8, 0, 0, 0))
+    return btn_stem()
 
 
 # ================================================================ Hutschienengehäuse 6 TE
@@ -129,12 +145,15 @@ SH_Z = 44.0           # Schulterhöhe
 FR_Z = 58.8           # Frontfläche
 FW = 45.0             # Frontbreite (y)
 WALL = 1.8
-PCB_Z = 22.0          # Unterseite Leistungsplatine
-FPCB_Z = 51.6         # Unterseite Frontplatine
+PCB_Z = 22.0          # Unterseite Basis
+FPCB_Z = PCB_Z + PT + 22.0   # Unterseite Controllerfront (Stapelabstand 22 mm)
 BAY_Z = 27.0          # Oberkante Gehäusewand im Klemmenbereich (Platine 23.6, Leitereinführung ca. 29.6)
 
 
-MAG_Y = 16.0           # y-Lage der Magnetpaare
+# Lichtleiter- und Stößellänge aus der Bauhöhe (LED 0,9 mm, Taster 1,5 mm über der Front)
+LIGHT_H = (58.8 - 2.0) - (PCB_Z + PT + 22.0 + PT + 0.9) - 0.4
+STEM_L = (58.8 + 0.6) - (PCB_Z + PT + 22.0 + PT + 1.5)
+MAGNETS = [(-1, 4.0), (1, 6.0), (1, -10.0)]   # (Seite, y): frei von X1, Elkos und Abstandshülsen
 MAG_ZB = 37.4          # Oberkante Magnetblock Unterteil / Unterkante Magnetbock Kappe = +0.1
 MAG_W = MAG_D + 1.4    # Blockbreite (x), passt links neben die Sicherung F1
 
@@ -184,7 +203,7 @@ def din_base():
         cx, w = (x0 + x1) / 2, abs(x1 - x0) + 4.4
         y = DH / 2 if top else -DH / 2
         return box(w, 6, 11.0, cx, y, PCB_Z + PT + 1.0)
-    for (a, c, top) in ((6.5, 21.5, True), (92.5, 97.5, True), (6, 46, False), (55, 95, False)):
+    for (a, c, top) in ((82.2, 97.2, False), (6.6, 6.6, False), (4.6, 44.6, True), (56.0, 96.0, True)):
         b = b.cut(lever_win(a, c, top)).cut(wire_win(a, c, top))
     # NanoBCU / Flachbandstecker: Freiraum ist innen vorhanden; Lüftungsschlitze seitlich
     for k in range(6):
@@ -196,9 +215,8 @@ def din_base():
         d = DH / 2 - FW / 2 - CLR
         b = b.cut(box(DW - 2 * WALL, d + 1, SH_Z, 0, sy * (FW / 2 + CLR + d / 2 + 0.5), BAY_Z))
     # Magnetblöcke für die Frontkappe (Magnet von oben eingepresst, 45°-Stütze zum Drucken)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            b = b.union(mag_block(sx, sy * MAG_Y, MAG_ZB - 7.0, MAG_ZB, up=True))
+    for sx, y in MAGNETS:
+        b = b.union(mag_block(sx, y, MAG_ZB - 7.0, MAG_ZB, up=True))
     return b
 
 
@@ -232,22 +250,21 @@ def din_cap():
     for x, y in SO_XY:
         c = c.cut(cyl(3.0, 20, x, y, zin - 1))
     # Magnetböcke (Magnet von unten eingepresst), Gegenstück im Unterteil
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            blk = mag_block(sx, sy * MAG_Y, MAG_ZB + 0.1, SH_Z + 0.5, up=False)
-            c = c.union(blk.translate((-sx * CLR, 0, 0)))
+    for sx, y in MAGNETS:
+        blk = mag_block(sx, y, MAG_ZB + 0.1, SH_Z + 0.5, up=False)
+        c = c.union(blk.translate((-sx * CLR, 0, 0)))
     return c
 
 
 def standoff():
-    """Abstandshülse 28 mm (Frontplatine auf Leistungsplatine), für Schraube M2.5 x 35 + Mutter."""
+    """Abstandshülse 22 mm (Controllerfront auf Basis), für Schraube M2.5 x 25 + Mutter."""
     return cyl(2.5, FPCB_Z - (PCB_Z + PT), 0, 0, 0).cut(cyl(1.4, 40, 0, 0, -1))
 
 
 # ================================================================ Aufputzgehäuse
 AW, AH = 121.0, 134.0          # außen
 AWALL = 2.4
-A_PCB_Z = 20.0                 # Unterseite Leistungsplatine (Platz für 16,8-mm-Elko unten)
+A_PCB_Z = 12.0                 # Unterseite Basis
 A_FPCB_Z = A_PCB_Z + (FPCB_Z - PCB_Z)
 A_TOP = A_FPCB_Z + PT + (FR_Z - FP_T - (FPCB_Z + PT)) + FP_T   # Deckel-Außenfläche
 A_SPLIT = A_TOP - 8.0          # Trennebene Unterteil/Deckel
@@ -317,6 +334,6 @@ def ap_lid():
             l = l.union(cyl(4.2, h - 2.0, x, y, A_SPLIT))
             l = l.cut(cyl(1.7, h + 2, x, y, A_SPLIT - 1)).cut(cyl(3.0, 2.0, x, y, A_TOP - 2.0))
     # Beschriftung Klemmen (vertieft)
-    for s, x, y in (("KNX  -  +", -43.3, 56.0), ("-  -  +  +  24V", 36.7, 56.0)):
+    for s, x, y in (("KNX", -43.9, -56.0), ("24V  +  +  -  -", 39.2, -56.0)):
         l = l.cut(txt(s, 3.0, x, y, A_TOP - 0.6, 1.0))
     return l

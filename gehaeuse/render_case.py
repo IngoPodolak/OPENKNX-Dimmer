@@ -3,48 +3,69 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cadquery as cq
 import case as K
 from render import render, C
-C.update({"plate": (0.05, 0.05, 0.05), "white": (0.95, 0.95, 0.95), "clear": (0.85, 0.95, 0.9), "body": (0.07, 0.07, 0.075), "field": (0.30, 0.31, 0.33),
-          "tpu": (0.15, 0.15, 0.16)})
+C.update({"red": (0.75, 0.08, 0.08), "plate": (0.06, 0.06, 0.07), "white": (0.95, 0.95, 0.95), "clear": (0.85, 0.95, 0.9), "body": (0.10, 0.10, 0.11), "field": (0.17, 0.17, 0.18),
+          "tpu": (0.15, 0.15, 0.16), "pcb": (0.08, 0.08, 0.09)})
 
 
 def boards(pcb_z, fpcb_z, front=True):
     p = []
     p.append(("pcb", K.box(K.PW, K.PH, K.PT, 0, 0, pcb_z)))
     top = pcb_z + K.PT
-    # Klemmen
-    for poles, py in ((K.J1_POLES, 8.0), (K.J2_POLES, 8.0)):
+    # Klemmen: oben Abgänge (Einführung nach oben), unten Einspeisung (nach unten)
+    for poles in (K.J3_POLES, K.J4_POLES):
         xs = [K.pc(q, 0)[0] for q in poles]
         p.append(("wago", K.box(max(xs) - min(xs) + 7.4, 19.2, 16.7, sum(xs) / len(xs), 43 - 9.6, top)))
         for x in xs:
             p.append(("lever", K.box(3.4, 11, 2.6, x, 43 - 6.0, top + 16.7)))
-    for poles in (K.J3_POLES, K.J4_POLES):
-        xs = [K.pc(q, 0)[0] for q in poles]
-        p.append(("wago", K.box(max(xs) - min(xs) + 7.4, 19.2, 16.7, sum(xs) / len(xs), -43 + 9.6, top)))
-        for x in xs:
-            p.append(("lever", K.box(3.4, 11, 2.6, x, -43 + 6.0, top + 16.7)))
-    for x in K.CHX:
-        p.append(("black", K.box(6.7, 16, 8.6, x, 43 - 57.5, top)))
-        p.append(("fuse", K.box(3.8, 10.9, 10.5, x, 43 - 57.5, top + 8.6)))
-        p.append(("chip", K.box(5, 6, 1.1, x, 43 - 45.2, top)))
-    p.append(("chip", K.box(45.7, 8.9, 9, K.pc(51.4, 0)[0], 43 - 8.6, top)))
-    p.append(("pcb", K.box(1.6, 18, 18, K.pc(14.3, 0)[0], 43 - 9.5, top + 1)))   # NanoBCU stehend
-    p.append(("metal", K.box(10, 10, 16.8, K.pc(21.8, 0)[0], 43 - 7.4, top)))
-    if not front:
-        return p
-    # Frontplatine
-    fy = 43 - (K.FYOFF + K.FHT / 2)
-    p.append(("pcb", K.box(K.FWD, K.FHT, K.PT, 0, fy, fpcb_z)))
-    ft = fpcb_z + K.PT
-    for x in K.CHX:
-        p.append(("black", K.box(3.5, 9.0, 3.5, x, K.SW_Y, ft)))
-        p.append(("chip", K.box(1.8, 2.2, 2.0, x, K.SW_Y + 2.6, ft + 3.5)))
-        p.append(("led", K.box(1.0, 0.8, 0.6, x - 0.9, K.LED_Y, ft)))
-        p.append(("fuse", K.box(1.0, 0.8, 0.6, x + 0.9, K.LED_Y, ft)))
-    p.append(("chip", K.box(45.7, 8.9, 9, K.pc(51.4, 0)[0], 43 - K.FYOFF - 24.6, fpcb_z - 9)))
-    p.append(("metal", K.box(3.3, 8.9, 6.5, K.USB_X, K.USB_Y, ft)))                                   # USB-C stehend
-    p.append(("black", K.box(3.0, 3.0, 1.5, K.PROG_X, K.PROG_Y, ft)))
+    xs = [K.pc(q, 0)[0] for q in K.J1_POLES]
+    p.append(("wago", K.box(max(xs) - min(xs) + 7.4, 16.3, 16.7, sum(xs) / len(xs), -43 + 8.2, top)))
+    for x in xs:
+        p.append(("lever", K.box(3.4, 11, 2.6, x, -43 + 6.0, top + 16.7)))
+    kx, ky = K.pc(6.6, 78.5)
+    p.append(("red", K.box(5.0, 10.0, 12.0, kx - 2.5, ky, top)))           # KNX-Busklemme rot/schwarz
+    p.append(("black", K.box(5.0, 10.0, 12.0, kx + 2.5, ky, top)))
+    # Sicherungen 3 x 4 (Halter schwarz, Mini-Flachsicherung)
+    for cx in K.FUSE_CX:
+        for ry in K.FUSE_RY:
+            x, y = K.pc(cx, ry)
+            p.append(("black", K.box(16.0, 6.7, 7.0, x, y, top)))
+            p.append(("fuse", K.box(10.9, 3.8, 12.0, x, y, top + 4.0)))
+    # Leistungsteil, Logik, Elkos
+    for k in range(12):
+        x = 16.5 + (96.0 - 16.5) * k / 11
+        p.append(("chip", K.box(5, 6, 1.1, *K.pc(x, 23.4), top)))
+        p.append(("chip", K.box(3.2, 6.4, 0.8, *K.pc(x, 30.8), top)))
+    for x, y in ((80.0, 54.0), (90.5, 54.0)):
+        p.append(("metal", K.cyl(5.0, 10.2, *K.pc(x, y), top)))
+    p.append(("chip", K.box(4.4, 9.7, 1.1, *K.pc(54.0, 49.0), top)))
+    p.append(("chip", K.box(10.3, 7.5, 2.6, *K.pc(12.5, 52.0), top)))      # Isolator
+    x1x, x1y = K.pc(4.0, 54.6)
+    p.append(("black", K.box(5.1, 17.8, 2.5, x1x, x1y, top)))                # X1 Stiftleiste
     for x, y in K.SO_XY:
         p.append(("metal", K.cyl(2.5, fpcb_z - top, x, y, top)))
+    if not front:
+        return p
+    # Controllerfront
+    cy = K.fy(K.FHT / 2)
+    p.append(("pcb", K.box(K.FWD, K.FHT, K.PT, 0, cy, fpcb_z)))
+    ft = fpcb_z + K.PT
+    for x in K.CHX:
+        p.append(("led", K.box(2.0, 2.0, 0.9, x, K.LED_Y, ft)))
+        p.append(("black", K.box(5.1, 5.1, 1.5, x, K.BTN_Y, ft)))
+    for x, y in ((K.DEV_X, K.LED_Y), (K.DEV_X, K.HLED_Y)):
+        p.append(("led", K.box(2.0, 2.0, 0.9, x, y, ft)))
+    p.append(("black", K.box(5.1, 5.1, 1.5, K.DEV_X, K.HBTN_Y, ft)))
+    p.append(("black", K.box(5.1, 5.1, 1.5, K.PROG_X, K.PROG_Y, ft)))
+    p.append(("black", K.box(5.1, 5.1, 1.5, K.fx(10.4), K.fy(4.6), ft)))     # RESET
+    p.append(("black", K.box(5.1, 5.1, 1.5, K.fx(10.4), K.fy(26.8), ft)))    # BOOT
+    p.append(("metal", K.box(3.3, 8.9, 6.5, K.USB_X, K.USB_Y, ft)))          # USB-C stehend
+    p.append(("red", K.box(1.6, 0.8, 0.6, K.PLED_X, K.PLED_Y, ft)))
+    p.append(("black", K.box(5.1, 17.8, 8.5, x1x, x1y, fpcb_z - 8.5)))       # X1 Buchse
+    nx, ny = K.fx(25.4), K.fy(27.4)
+    p.append(("pcb", K.box(19.0, 17.0, 1.6, nx, ny, fpcb_z - 4.0)))          # NanoBCU liegend
+    # Tasterstößel
+    for x, y in [(x, K.BTN_Y) for x in K.CHX] + [(K.DEV_X, K.HBTN_Y), (K.PROG_X, K.PROG_Y)]:
+        p.append(("black", K.btn_stem().translate((x, y, ft + 1.5))))
     return p
 
 
@@ -80,6 +101,7 @@ def ap(open_=False):
 if __name__ == "__main__":
     w = sys.argv[1]
     o = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bilder") + os.sep
+    os.makedirs(o, exist_ok=True)
     if w == "din":
         render(din(), o + "c1_hutschiene.png", (-170, -190, 260), (0, -5, 30))
     elif w == "din_open":

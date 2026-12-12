@@ -6,15 +6,15 @@ Alles wird aus Python erzeugt. Eine Variante ist eine Kopie dieses Repos (oder e
 
 | Datei | Inhalt | typische Änderung für Varianten |
 | --- | --- | --- |
-| `hardware/design.py` | Netzliste: alle Bauteile mit Footprint, LCSC-Nummer und Pin → Netz | Kanalzahl, Bauteile, Strom (Shunt, MOSFET, Sicherung) |
-| `hardware/place_power.py` | Platzierung Leistungsplatine (`XS` = Kanalraster) | Platinengröße, Klemmenlage |
-| `hardware/build_power.py` | Leiterbahnbreiten, Kupferflächen, Sperrflächen, KNX-Insel | Strombelastbarkeit |
-| `hardware/place_front.py` | Platzierung Frontplatine | Bedienelemente (Schalter ↔ Taster) |
-| `hardware/build_front.py` | Lagenaufbau Front | – |
-| `hardware/pcbtool.py` | Bibliothek: Platzieren, Bahnen, Flächen, Fanout | gemeinsam für alle Geräte |
-| `hardware/route.py`, `ses.py`, `finish.py` | Autorouter-Ablauf (DSN → Freerouting → SES → DRC) | gemeinsam |
-| `hardware/export_jlc.py` | Gerber, Bohrdaten, BOM, CPL für JLCPCB | gemeinsam |
-| `hardware/schematic.py` | Schaltplan-PDF + Regelprüfung gegen Herstellersymbole | gemeinsam |
+| `gen/design.py` | Netzliste: alle Bauteile mit Footprint, LCSC-Nummer und Pin → Netz | Kanalzahl, Bauteile, Strom (Shunt, MOSFET, Sicherung) |
+| `gen/place_power.py` | Platzierung Basis (`XQ` = MOSFET-Raster, `FCX`/`FRY` = Sicherungsfeld, KNX-Insel) | Platinengröße, Klemmenlage |
+| `gen/build_power.py` | Leistungskupfer, Bahnen Shunt → Sicherung, Ebenen, KNX-Insel + Frässchlitz | Strombelastbarkeit |
+| `gen/place_front.py` | Platzierung Controllerfront (Servicefeld, Kanalfeld, Gerätespalte) | Kanalzahl, Breite |
+| `gen/build_front.py` | Lagenaufbau Front | – |
+| `gen/pcbtool.py` | Bibliothek: Platzieren, Bahnen, Flächen, Fanout | gemeinsam für alle Geräte |
+| `gen/route.py`, `ses.py`, `finish.py` | Autorouter-Ablauf (DSN → Freerouting → SES → DRC) | gemeinsam |
+| `gen/export_jlc.py` | Gerber, Bohrdaten, BOM, CPL für JLCPCB | gemeinsam |
+| `gen/schematic.py` | Schaltplan-PDF + Regelprüfung gegen Herstellersymbole | gemeinsam |
 | `gehaeuse/case.py` | Gehäuse (Breite in TE, Frontblende, Klemmenlage) | Breite, Frontlayout |
 | `gehaeuse/export_case.py` | Druckdateien | – |
 
@@ -22,10 +22,10 @@ Alles wird aus Python erzeugt. Eine Variante ist eine Kopie dieses Repos (oder e
 
 **6 Kanäle in 4 TE:** in `design.py` die Kanalschleife auf 6 setzen, in `place_power.py` `W` und `XS` anpassen, in `case.py` `DW` (Breite) und `CHX` anpassen. Dann Generator, Routing und Export erneut laufen lassen.
 
-**Taster statt Schiebeschalter:** In `design.py` statt `S{i}` einen Taster je Kanal an einen freien Eingang (z. B. zusätzlicher TCA9555) legen. In `case.py` den Schlitz durch eine quadratische Öffnung mit Tastenkappe ersetzen (siehe `preview_style.py`, Option `op="button"`).
+**12 TE / 24 Kanäle:** Controllerfront in 210 mm Breite (`W` in `place_front.py`), zweiter TLC59711 in der SPI-Kette hinter dem ersten, zweiter ADS7953 mit eigenem Chip-Select über ein Ausgaberegister-Bit.
 
 **12-V-Version:** TVS auf SMBJ15A, Gate-Treiber direkt aus 12 V, L78L12 entfällt.
 
 ## Gemeinsame Basis für weitere OpenKNX-Geräte
 
-`pcbtool.py`, `ses.py`, `route.py`, `finish.py`, `export_jlc.py`, `schematic.py` sowie die Frontblenden-Logik in `gehaeuse/case.py` sind geräteunabhängig. Neue Geräte (Schaltaktor, Heizungsaktor) übernehmen sie unverändert und halten sich an [designrichtlinien.md](designrichtlinien.md).
+`pcbtool.py`, `ses.py`, `route.py`, `finish.py`, `export_jlc.py`, `schematic.py` sowie die Frontblenden-Logik in `gehaeuse/case.py` sind geräteunabhängig. Neue Geräte (Schaltaktor, Heizungsaktor) übernehmen sie unverändert und halten sich an [openknx-designrichtlinie.md](openknx-designrichtlinie.md).

@@ -4,11 +4,12 @@
 
 ## Bestelloptionen
 
-| Option | Leistungsplatine | Frontplatine |
+| Option | Basis | Controllerfront |
 | --- | --- | --- |
 | Lagen | 6 | 6 |
 | Kupfer außen | 2 oz | 1 oz |
-| Lötstopp | grün (oder schwarz) | **schwarz** |
+| Kupfer innen | 2 oz (Kanalbahnen) | Standard |
+| Lötstopp | **schwarz** | **schwarz** |
 | Oberfläche | ENIG oder HASL bleifrei | ENIG |
 | Bestückung | beidseitig (Standard PCBA) | beidseitig |
 | Menge | 5 (Prototyp) | 5 |
@@ -18,7 +19,9 @@
 - `export_jlc.py` erzeugt das Gerber-ZIP, die BOM (gruppiert nach LCSC-Nummer) und die Bestückungsliste (CPL).
 - Nach dem Hochladen in der **3D-Vorschau von JLCPCB** die Drehung aller ICs, Dioden und Elkos prüfen.
 - **WAGO 2604-1109** (9-polig) ist nicht im LCSC-Lager: über „Global Sourcing“ bestellen oder selbst einlöten.
-- **NanoBCU** wird bei Ing-Dom bestellt und selbst eingelötet (stehend, 7-polig).
+- **NanoBCU V2** (VCC2 = 5 V) wird bei OpenKNX/Ing-Dom bestellt und auf der Unterseite der Front gesteckt bzw. eingelötet.
+- **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 22 mm, dazu 3 Abstandshülsen 20,4 mm (Druckteil) und M2.5 × 25.
+- **ISO7762DWR**: falls nicht lieferbar, den pinkompatiblen ISO6762DWR nehmen (Standard in der BOM).
 
 ## Nacharbeit
 

@@ -72,7 +72,7 @@ if __name__ == "__main__":
     save("Frontblende_3_Fenster_klar", fw)
     save("Frontblende_4_Beschriftungsfeld_grau", ff)
     write_3mf(f"{OUT}/Frontblende_Mehrfarbig.3mf",
-              [("Grund (schwarz)", fb, "#111111FF"), ("Schrift (weiß)", ft, "#F2F2F2FF"),
+              [("Grund (schwarz)", fb, "#111112FF"), ("Schrift (weiß)", ft, "#F2F2F2FF"),
                ("LED-Fenster (klar)", fw, "#D8F2E6FF"), ("Beschriftungsfeld (grau)", ff, "#4D4F54FF")])
     save("Hutschiene_Unterteil", onbed(K.din_base()))
     save("Hutschiene_Frontkappe", flip(K.din_cap()))

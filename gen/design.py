@@ -1,0 +1,365 @@
+"""Netzliste LED-Dimmer 12-fach (24 V CV, Low-Side, Strommessung) nach OpenKNX-Designrichtlinie 4. Fassung.
+
+P = Basis (Grundplatine): Klemmen (Abgänge oben, Einspeisung + KNX + Sicherungen unten), Leistungsteil,
+    Strommessung, Versorgung. KEIN Mikrocontroller: PWM-Baustein TLC59711, Messwandler ADS7953,
+    Ausgaberegister 74HC595, Eingangskette 74HC165 am SPI der Front, getrennt durch ISO6762/ISO7762.
+    Wächter 74LVC1G123 an LATCH: ohne Übernahme-Impulse sind alle Gate-Treiber gesperrt (Ausfallzustand = aus).
+F = Controllerfront (gemeinsamer Baustein, common/controllerfront): NanoBCU V2, RP2040 + 16 MB Flash,
+    USB-C vorne, RGB-Lichtpunkte (WS2812B-2020), Taster über 74HC165, PROG-LED diskret.
+Verbindung: X1 2 x 7, Raster 2,54 (Buchse Front, Stiftleiste Basis), Belegung siehe common/controllerfront.
+"""
+from collections import OrderedDict
+
+NCH = 12
+parts = OrderedDict()
+
+
+def add(ref, board, fp, value, pins, mpn="", lcsc="", side="F", note=""):
+    assert ref not in parts, ref
+    parts[ref] = dict(board=board, fp=fp, value=value, pins=pins, mpn=mpn, lcsc=lcsc, side=side, note=note)
+
+
+# ---------------------------------------------------------------- Footprints
+R0402 = "Resistor_SMD:R_0402_1005Metric"
+C0402 = "Capacitor_SMD:C_0402_1005Metric"
+C0603 = "Capacitor_SMD:C_0603_1608Metric"
+C0805 = "Capacitor_SMD:C_0805_2012Metric"
+C1206 = "Capacitor_SMD:C_1206_3216Metric"
+L = "lcsc:"  # EasyEDA/LCSC-Footprints (exakt passend zu den JLC-Teilen)
+SOIC8 = L + "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL"
+SOIC16 = L + "SOIC-16_L9.9-W3.9-P1.27-LS6.0-BL"
+SOT5 = L + "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+VSSOP10 = "Package_SO:VSSOP-10_3x3mm_P0.5mm"
+SW = L + "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"
+
+RES = {"10k": "C25744", "1k": "C11702", "100k": "C25741", "10R": "C25077", "2k2": "C25879", "4k7": "C25900",
+       "5k1": "C25905", "27R": "C25100", "12k": "C25752", "27k": "C25771", "47k": "C25792", "22k": "C25768"}
+CAP = {"100n": "C1525", "1u": "C52923", "10n": "C15195", "15p": "C1548"}
+
+
+def R(ref, board, val, a, b, fp=R0402, side="F"):
+    add(ref, board, fp, val, {"1": a, "2": b}, lcsc=RES[val], mpn=f"0402 {val} 1%", side=side)
+
+
+def C(ref, board, val, a, b, fp=C0402, side="F", lcsc=None, mpn=None):
+    add(ref, board, fp, val, {"1": a, "2": b}, lcsc=lcsc or CAP[val], mpn=mpn or f"{val}", side=side)
+
+
+# X1 Front <-> Basis (common/controllerfront/pinbelegung_X1.csv). Alles KNX-/SELV-seitig.
+X1_BASE = {1: "KNX+", 2: "KNX-", 3: "KNX-", 4: "KNX-", 5: "", 6: "+3V3_K", 7: "K_SCK", 8: "K_MOSI",
+           9: "K_MISO", 10: "K_CS", 11: "K_LATCH", 12: "K_IRQ", 13: "", 14: "BASE_ID"}
+X1_FRONT = {1: "KNX+", 2: "GND", 3: "GND", 4: "GND", 5: "+5V", 6: "+3V3", 7: "SPI_SCK", 8: "SPI_MOSI",
+            9: "SPI_MISO", 10: "CS_ADC", 11: "LATCH", 12: "IRQ", 13: "", 14: "BASE_ID"}
+
+# =========================================================== Basis (Leistungsplatine)
+P = "P"
+# ---- Klemmen: oben Abgänge, unten Einspeisung (+ + - -) und KNX
+add("J1", P, L + "WAGO_2604-1104", "2604-1104 24V", {"1": "+24V", "2": "+24V", "3": "VIN-", "4": "VIN-"},
+    mpn="WAGO 2604-1104", lcsc="C3309598")
+add("J2", P, L + "KNX_Busklemme", "KNX rot/schwarz", {"1": "KNX+", "2": "KNX-"}, mpn="WAGO 243-211 o. ä. (Stifte)",
+    note="Stifte für Standard-Busklemme")
+for blk, ref in ((0, "J3"), (1, "J4")):
+    # Klemme um 180° gedreht eingebaut (Leitereinführung nach oben): Pin 9 liegt links.
+    # Von links nach rechts: +24V, CHa, CHb, +24V, ... (ein + je zwei Kanäle, z. B. für CCT)
+    pins = {}
+    for idx in range(9):
+        g, k = divmod(idx, 3)
+        ch = blk * 6 + g * 2 + 1
+        pins[str(9 - idx)] = ["+24V", f"CH{ch}", f"CH{ch+1}"][k]
+    add(ref, P, L + "WAGO_2604-1109", "2604-1109 Abgänge", pins, mpn="WAGO 2604-1109", lcsc="",
+        note="bei JLC ggf. als Fremdteil (global sourcing)")
+
+# ---- Einspeisung, Verpolschutz, Puffer
+add("D1", P, "Diode_SMD:D_SMB", "SMBJ30A", {"1": "+24V", "2": "GND"}, mpn="SMBJ30A", lcsc="C3720247")
+add("CB1", P, L + "CAP-SMD_BD10.0-L10.3-W10.3-FD", "470u/35V Hybrid", {"1": "+24V", "2": "GND"},
+    mpn="EEH-ZS1V471P", lcsc="C403803")
+add("CB2", P, L + "CAP-SMD_BD10.0-L10.3-W10.3-FD", "470u/35V Hybrid", {"1": "+24V", "2": "GND"},
+    mpn="EEH-ZS1V471P", lcsc="C403803")
+add("QV1", P, L + "PG-TDSON-8-FL_L5.0-W6.0-P1.27-LS6.2-BL", "BSC010N04LS Verpolschutz",
+    {"1": "GND", "2": "GND", "3": "GND", "4": "VP_G", "5": "VIN-", "6": "VIN-", "7": "VIN-", "8": "VIN-"},
+    mpn="BSC010N04LS", lcsc="C501508", side="B")
+add("DZ1", P, L + "SOD-123_L2.8-W1.8-LS3.7-RD", "BZT52C12", {"1": "VP_G", "2": "GND"}, mpn="BZT52C12",
+    lcsc="C43491", side="B")
+R("RZ1", P, "10k", "+24V", "VP_G", side="B")
+R("RZ2", P, "100k", "VP_G", "GND", side="B")
+for k in range(6):
+    C(f"CM{k+1}", P, "10u/50V", "+24V", "GND", fp=C1206, lcsc="C13585", mpn="CL31A106KBHNNNE", side="B")
+
+# ---- Logikversorgung 24 V -> 5 V -> 3,3 V, 12 V für die Gate-Treiber
+add("D2", P, "Diode_SMD:D_SMA", "SS34", {"1": "V24L", "2": "+24V"}, mpn="SS34", lcsc="C8678")
+C("C1", P, "10u/50V", "V24L", "GND", fp=C1206, lcsc="C13585", mpn="CL31A106KBHNNNE")
+C("C2", P, "100n", "V24L", "GND")
+add("U1", P, L + "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR", "TPS560430XF",
+    {"1": "BUCK_CB", "2": "GND", "3": "BUCK_FB", "4": "V24L", "5": "V24L", "6": "BUCK_SW"},
+    mpn="TPS560430XFDBVR", lcsc="C523980")
+C("C3", P, "100n", "BUCK_CB", "BUCK_SW")
+add("L1", P, L + "IND-SMD_L4.0-W4.0", "10uH", {"1": "BUCK_SW", "2": "+5V"}, mpn="SWPA4030S100MT", lcsc="C38117")
+R("R1", P, "47k", "+5V", "BUCK_FB")
+R("R2", P, "12k", "BUCK_FB", "GND")
+C("C4", P, "22u", "+5V", "GND", fp=C0805, lcsc="C45783", mpn="CL21A226MAQNNNE")
+C("C5", P, "22u", "+5V", "GND", fp=C0805, lcsc="C45783", mpn="CL21A226MAQNNNE")
+add("U2", P, "Package_TO_SOT_SMD:SOT-223-3_TabPin2", "AMS1117-3.3", {"1": "GND", "2": "+3V3", "3": "+5V"},
+    mpn="AMS1117-3.3", lcsc="C6186")
+C("C6", P, "22u", "+3V3", "GND", fp=C0805, lcsc="C45783", mpn="CL21A226MAQNNNE")
+add("U3", P, L + "SOT-89-3_L4.5-W2.5-P1.50-LS4.2-TL", "L78L12", {"1": "+12V", "2": "GND", "3": "V24L"},
+    mpn="L78L12ACUTR", lcsc="C69601")
+C("C7", P, "1u", "V24L", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
+C("C8", P, "10u", "+12V", "GND", fp=C0805, lcsc="C15850", mpn="CL21A106KAYNNNE")
+
+# ---- KNX-/SELV-Insel: Busklemme, X1, Seite 1 des Isolators, Kennung
+add("X1", P, "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical", "X1 Stiftleiste 2x7",
+    {str(k): v for k, v in X1_BASE.items()}, mpn="Stiftleiste 2x7 RM 2,54, Stiftlänge 11,5 mm",
+    note="selbst einlöten (THT)")
+R("RID", P, "4k7", "BASE_ID", "KNX-")                     # Kennung Dimmer-Basis
+add("U20", P, L + "SOIC-16_L10.3-W7.5-P1.27-LS10.3-BL", "ISO6762 (ISO7762)",
+    {"1": "+3V3_K", "2": "K_SCK", "3": "K_MOSI", "4": "K_CS", "5": "K_LATCH", "6": "K_MISO", "7": "K_IRQ",
+     "8": "KNX-", "9": "GND", "10": "IRQ", "11": "MISO", "12": "LATCH", "13": "CS", "14": "MOSI", "15": "SCK",
+     "16": "+3V3"}, mpn="ISO6762DWR (pinkompatibel ISO7762DWR)", lcsc="C5216395")
+C("C20", P, "100n", "+3V3_K", "KNX-")
+C("C21", P, "1u", "+3V3_K", "KNX-", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
+C("C22", P, "100n", "+3V3", "GND")
+C("C23", P, "1u", "+3V3", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
+R("R20", P, "10k", "+3V3", "IRQ")                           # IRQ frei (Reserve), High = inaktiv
+R("R21", P, "10k", "CS", "+3V3")                            # ohne Front: Register/Wandler inaktiv
+R("R22", P, "10k", "LATCH", "GND")
+
+# ---- SPI-Bausteine (Seite 2): Register-Takt nur bei CS_ADC = high
+add("U21", P, SOT5, "74LVC1G08", {"1": "SCK", "2": "CS", "3": "GND", "4": "SCK_R", "5": "+3V3"},
+    mpn="SN74LVC1G08DBVR", lcsc="C7666")
+add("U22", P, SOIC16, "74HC595", {"15": "OC_RESET", "1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "",
+                                   "8": "GND", "9": "SER_TLC", "10": "+3V3", "11": "SCK_R", "12": "LATCH",
+                                   "13": "GND", "14": "MOSI", "16": "+3V3"}, mpn="74HC595D", lcsc="C5947")
+add("U23", P, L + "HTSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL-EP3.0", "TLC59711",
+    {"1": "IREF", "2": "GND", "3": "PW1", "4": "PW2", "5": "PW3", "6": "PW4", "7": "PW5", "8": "PW6",
+     "9": "SER_TLC", "10": "SCK_R", "11": "", "12": "", "13": "PW7", "14": "PW8", "15": "PW9", "16": "PW10",
+     "17": "PW11", "18": "PW12", "19": "+3V3", "20": "+3V3", "21": "GND"}, mpn="TLC59711PWPR", lcsc="C116842",
+    note="16-bit-PWM, hält den Wert; Ausgang zieht IN des invertierenden Treibers auf Low = Kanal an")
+R("R23", P, "27k", "IREF", "GND")                           # ca. 1,8 mA Senkenstrom
+C("C24", P, "100n", "+3V3", "GND")
+CHS_ORDER = [f"CHS{i}" for i in range(1, 13)] + ["GND", "GND", "GND", "GND"]
+D165 = ["11", "12", "13", "14", "3", "4", "5", "6"]          # D0..D7
+
+
+def hc165(ref, ser, q, d):
+    pins = {"1": "LATCH", "2": "SCK_R", "15": "GND", "8": "GND", "16": "+3V3", "10": ser, "9": q, "7": ""}
+    for k, pad in enumerate(D165):
+        pins[pad] = d[k]
+    add(ref, P, SOIC16, "74HC165", pins, mpn="MC74HC165ADR2G", lcsc="C7334")
+
+
+hc165("U24", "SR_MID", "SR_Q", CHS_ORDER[0:8])
+hc165("U25", "GND", "SR_MID", CHS_ORDER[8:16])
+add("U26", P, SOT5, "74LVC1G126", {"1": "CS", "2": "SR_Q", "3": "GND", "4": "MISO", "5": "+3V3"},
+    mpn="SN74LVC1G126DBVR", lcsc="C7834", note="Eingangskette nur bei CS_ADC = high auf MISO")
+C("C25", P, "100n", "+3V3", "GND")
+C("C26", P, "100n", "+3V3", "GND")
+C("C27", P, "100n", "+3V3", "GND")
+
+# ---- Messwandler ADS7953 (16 Kanäle, 12 bit), Referenz 2,5 V
+ads = {"1": "", "2": "", "3": "GND", "4": "VREF", "5": "+3V3", "6": "GND", "7": "MXO", "8": "MXO", "9": "GND",
+       "10": "GND", "19": "GND", "20": "GND", "29": "+3V3", "30": "GND", "31": "CS", "32": "SCK", "33": "MOSI",
+       "34": "MISO", "35": "GND", "36": "+3V3", "37": "", "38": ""}
+adc_in = [f"ISN{i}" for i in range(1, 13)] + ["V24_MON", "NTC", "V12_MON", "GND"]
+for k, pad in enumerate(["28", "27", "26", "25", "24", "23", "22", "21", "18", "17", "16", "15", "14", "13", "12", "11"]):
+    ads[pad] = adc_in[k]
+add("U27", P, L + "TSSOP-38_L9.7-W4.4-P0.50-LS6.4-BL", "ADS7953", ads, mpn="ADS7953SBDBTR", lcsc="C914119")
+C("C28", P, "100n", "+3V3", "GND")
+C("C29", P, "1u", "+3V3", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
+add("U28", P, L + "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR", "REF3025", {"1": "+3V3", "2": "VREF", "3": "GND"},
+    mpn="REF3025AIDBZR", lcsc="C11334")
+C("C30", P, "1u", "VREF", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
+R("R9", P, "100k", "V24L", "V24_MON")                       # 24 V -> 2,18 V
+R("R10", P, "10k", "V24_MON", "GND")
+C("C10", P, "100n", "V24_MON", "GND")
+R("R12", P, "100k", "+12V", "V12_MON")                      # 12 V -> 2,16 V
+R("R13", P, "22k", "V12_MON", "GND")
+add("TH1", P, R0402, "NTC 10k", {"1": "NTC", "2": "GND"}, mpn="NCP15XH103F03RC", lcsc="C77131")
+R("R11", P, "10k", "VREF", "NTC")
+R("R7", P, "10k", "+3V3", "OC_REF")                         # 3,3 V * 27k/37k = 2,41 V -> 12 A
+R("R8", P, "27k", "OC_REF", "GND")
+C("C9", P, "100n", "OC_REF", "GND")
+R("R6", P, "10k", "OC_RESET", "GND")
+
+# ---- Wächter: Q = high solange LATCH-Impulse kommen (ca. 220 ms), sonst alle Treiber gesperrt
+add("U29", P, L + "VSSOP-8_L2.3-W2.0-P0.50-LS3.1-BL", "74LVC1G123",
+    {"1": "GND", "2": "LATCH", "3": "+3V3", "4": "GND", "5": "DRV_EN", "6": "WD_C", "7": "WD_RC", "8": "+3V3"},
+    mpn="SN74LVC1G123DCUR", lcsc="C352969")
+R("R24", P, "100k", "+3V3", "WD_RC")
+C("C31", P, "2u2", "WD_C", "WD_RC", fp=C0603, lcsc="C23630", mpn="CL10A225KO8NNNC")
+C("C32", P, "100n", "+3V3", "GND")
+
+# ---- Gate-Treiber (invertierend): IN high (TLC aus, Pull-up) -> Gate low -> Kanal aus
+for k in range(6):
+    a, b = 2 * k + 1, 2 * k + 2
+    add(f"U{10+k}", P, SOIC8, "UCC27523",
+        {"1": f"EN{a}", "2": f"PW{a}", "3": "GND", "4": f"PW{b}", "5": f"GD{b}", "6": "+12V", "7": f"GD{a}",
+         "8": f"EN{b}"}, mpn="UCC27523D", lcsc="C206023", side="B")
+    C(f"C{40+k}", P, "1u", "+12V", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC", side="B")
+
+# ---- Kanäle: Abgang CH (oben) -> MOSFET -> Shunt -> SF -> Sicherung (unten, im Massezweig) -> GND
+# Die Sicherung sitzt im Low-Side-Pfad hinter dem Shunt: sie schützt bei Kurzschluss der Last (CH an +24 V)
+# genauso und ihre zweite Seite ist GND (Fläche). Ausgelöst: SF geht bei eingeschaltetem Kanal auf ~24 V.
+for i in range(1, NCH + 1):
+    add(f"F{i}", P, L + "FUSE_3568", "Mini-Flachsicherung", {"1": f"SF{i}", "2": "GND"},
+        mpn="Keystone 3568", lcsc="C5249699")
+    add(f"Q{i}", P, L + "PG-TDSON-8-FL_L5.0-W6.0-P1.27-LS6.2-BL", "BSC016N06NS 60V",
+        {"1": f"SH{i}", "2": f"SH{i}", "3": f"SH{i}", "4": f"G{i}", "5": f"CH{i}", "6": f"CH{i}",
+         "7": f"CH{i}", "8": f"CH{i}"}, mpn="BSC016N06NS", lcsc="C454269")
+    add(f"DF{i}", P, L + "SMA_L4.4-W2.8-LS5.4-R-RD", "SS54 Freilauf", {"1": f"CH{i}", "2": "+24V"},
+        mpn="SS54", lcsc="C22452", side="B")
+    add(f"RS{i}", P, L + "RES-SMD_L6.4-W3.2-1", "2mR 3W", {"1": f"SH{i}", "2": f"SF{i}"},
+        mpn="HoLLR2512-3W-2mR-1%", lcsc="C2994640")
+    add(f"UA{i}", P, VSSOP10, "INA381A3",
+        {"1": f"SH{i}", "2": "+3V3", "3": f"EN{i}", "4": "OC_RESET", "5": "GND", "6": "",
+         "7": "OC_REF", "8": f"ISN{i}", "9": f"ISN{i}", "10": f"SF{i}"}, mpn="INA381A3IDGSR", lcsc="C1849466",
+        side="B")
+    C(f"CA{i}", P, "100n", "+3V3", "GND", side="B")
+    R(f"RG{i}", P, "10R", f"GD{i}", f"G{i}", side="B")
+    R(f"RGP{i}", P, "10k", f"G{i}", "GND", side="B")
+    R(f"RPU{i}", P, "4k7", "+3V3", f"PW{i}", side="B")
+    R(f"RE{i}", P, "10k", "DRV_EN", f"EN{i}", side="B")
+    R(f"RT{i}", P, "100k", f"SF{i}", f"CHS{i}", side="B")
+    R(f"RB{i}", P, "12k", f"CHS{i}", "GND", side="B")
+    C(f"CT{i}", P, "100n", f"CHS{i}", "GND", side="B")
+
+# ================================================================ Controllerfront
+FB = "F"
+def x1_rev(k):
+    """Buchse auf der Unterseite der Front ist gespiegelt: Footprint-Pin k sitzt über X1-Kontakt x1_rev(k)."""
+    r, c = divmod(k - 1, 2)
+    return 2 * (6 - r) + c + 1
+
+
+add("X101", FB, L + "HDR-TH_14P-P2.54-V-F-R2-C7-S2.54-1", "X1 Buchse 2x7",
+    {str(k): X1_FRONT[x1_rev(k)] for k in range(1, 15)}, mpn="Buchsenleiste 2x7 RM 2,54, 8,5 mm", lcsc="C38844", side="B",
+    note="selbst einlöten (THT)")
+add("M101", FB, L + "NanoBCU", "NanoBCU V2 (VCC2 5 V)",
+    {"1": "KNX+", "2": "GND", "3": "KNX_SAVE", "4": "KNX_TX", "5": "KNX_RX", "6": "", "7": "BCU_5V"},
+    mpn="OpenKNX NanoBCU V2, VCC2 = 5 V", note="steckbar, Unterseite; Pin 6/7 laut NanoBCU-V2-Doku prüfen")
+add("D101", FB, L + "SOD-123_L2.8-W1.8-LS3.7-RD", "Schottky", {"1": "+5V", "2": "BCU_5V"}, mpn="B5819W",
+    lcsc="C8598", side="B")
+add("D102", FB, L + "SOD-123_L2.8-W1.8-LS3.7-RD", "Schottky", {"1": "+5V", "2": "VBUS"}, mpn="B5819W",
+    lcsc="C8598", side="B")
+C("C101", FB, "10u", "+5V", "GND", fp=C0805, lcsc="C15850", mpn="CL21A106KAYNNNE", side="B")
+add("U103", FB, L + "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL", "ME6211C33",
+    {"1": "+5V", "2": "GND", "3": "+5V", "4": "", "5": "+3V3"}, mpn="ME6211C33M5G-N", lcsc="C82942", side="B")
+C("C102", FB, "1u", "+5V", "GND", side="B")
+C("C103", FB, "10u", "+3V3", "GND", fp=C0805, lcsc="C15850", mpn="CL21A106KAYNNNE", side="B")
+R("R112", FB, "100k", "KNX+", "VKNX_MON", side="B")        # 30 V -> 2,7 V
+R("R113", FB, "10k", "VKNX_MON", "GND", side="B")
+R("R114", FB, "10k", "+5V", "V5_MON", side="B")
+R("R115", FB, "10k", "V5_MON", "GND", side="B")
+R("R116", FB, "10k", "+3V3", "BASE_ID", side="B")
+R("R117", FB, "10k", "+3V3", "IRQ", side="B")
+
+# USB-C vorne (stehend, unter der Magnetkappe)
+add("J102", FB, L + "USB-C-SMD_SOUHAN_TYPE-C-16PLT-H6.5", "USB-C stehend",
+    {"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS",
+     "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DM", "B7": "USB_DM", "A8": "", "B8": "",
+     "0": "GND"}, mpn="TYPE-C 16PLT-H6.5", lcsc="C3151748")
+R("R105", FB, "5k1", "CC1", "GND", side="B")
+R("R106", FB, "5k1", "CC2", "GND", side="B")
+add("U109", FB, L + "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL", "USBLC6-2SC6",
+    {"1": "USB_DP", "2": "GND", "3": "USB_DM", "4": "USB_DM", "5": "VBUS", "6": "USB_DP"},
+    mpn="USBLC6-2SC6", lcsc="C7519", side="B")
+
+# RP2040 (GPIO nach common/controllerfront/gpio_front.csv)
+gpio_pad = {0: "2", 1: "3", 2: "4", 3: "5", 4: "6", 5: "7", 6: "8", 7: "9", 8: "11", 9: "12", 10: "13", 11: "14",
+            12: "15", 13: "16", 14: "17", 15: "18", 16: "27", 17: "28", 18: "29", 19: "30", 20: "31", 21: "32",
+            22: "34", 23: "35", 24: "36", 25: "37", 26: "38", 27: "39", 28: "40", 29: "41"}
+gpio_net = {0: "KNX_TX", 1: "KNX_RX", 2: "KNX_SAVE", 4: "SPI_MISO", 5: "CS_ADC", 6: "SPI_SCK", 7: "SPI_MOSI",
+            8: "LED_DATA3", 9: "PROG_LED", 10: "PROG_BTN", 11: "IN_CLK", 12: "IN_LOAD", 13: "IN_DATA", 14: "IRQ",
+            15: "LATCH", 26: "VKNX_MON", 27: "V5_MON", 28: "BASE_ID"}
+rp = {"1": "+3V3", "10": "+3V3", "22": "+3V3", "33": "+3V3", "42": "+3V3", "49": "+3V3",
+      "23": "+1V1", "50": "+1V1", "45": "+1V1", "44": "+3V3", "43": "+3V3", "48": "+3V3",
+      "19": "GND", "57": "GND", "20": "XIN", "21": "XOUT_R", "24": "SWCLK", "25": "SWDIO", "26": "RUN",
+      "46": "USB_DM_C", "47": "USB_DP_C",
+      "51": "QSPI_SD3", "52": "QSPI_SCLK", "53": "QSPI_SD0", "54": "QSPI_SD2", "55": "QSPI_SD1", "56": "QSPI_SS"}
+for g, pad in gpio_pad.items():
+    rp[pad] = gpio_net.get(g, "")
+add("U101", FB, L + "LQFN-56_L7.0-W7.0-P0.4-EP", "RP2040", rp, mpn="RP2040", lcsc="C2040", side="B")
+for k in range(6):
+    C(f"C{110+k}", FB, "100n", "+3V3", "GND", side="B")
+C("C116", FB, "1u", "+1V1", "GND", side="B")
+C("C117", FB, "100n", "+1V1", "GND", side="B")
+C("C118", FB, "1u", "+3V3", "GND", side="B")
+add("U102", FB, L + "SOIC-8_L5.3-W5.3-P1.27-LS8.0-BL", "W25Q128JVS",
+    {"1": "QSPI_SS", "2": "QSPI_SD1", "3": "QSPI_SD2", "4": "GND", "5": "QSPI_SD0", "6": "QSPI_SCLK",
+     "7": "QSPI_SD3", "8": "+3V3"}, mpn="W25Q128JVSIQ", lcsc="C97521", side="B")
+C("C119", FB, "100n", "+3V3", "GND", side="B")
+R("R101", FB, "10k", "+3V3", "QSPI_SS", side="B")
+R("R102", FB, "1k", "QSPI_SS", "BOOT_R", side="B")
+add("SW101", FB, SW, "BOOT", {"1": "BOOT_R", "2": "", "3": "", "4": "GND"}, mpn="TS-1187A-B-A-B", lcsc="C318884")
+add("SW103", FB, SW, "RESET", {"1": "RUN", "2": "", "3": "", "4": "GND"}, mpn="TS-1187A-B-A-B", lcsc="C318884")
+R("R103", FB, "10k", "+3V3", "RUN", side="B")
+C("C120", FB, "100n", "RUN", "GND", side="B")
+add("Y101", FB, "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", "12MHz", {"1": "XIN", "2": "GND", "3": "XOUT", "4": "GND"},
+    mpn="X322512MSB4SI", lcsc="C9002", side="B")
+R("R104", FB, "1k", "XOUT_R", "XOUT", side="B")
+C("C121", FB, "15p", "XIN", "GND", side="B")
+C("C122", FB, "15p", "XOUT", "GND", side="B")
+R("R107", FB, "27R", "USB_DP", "USB_DP_C", side="B")
+R("R108", FB, "27R", "USB_DM", "USB_DM_C", side="B")
+for n, net in (("TP101", "SWCLK"), ("TP102", "SWDIO"), ("TP103", "GND")):
+    add(n, FB, "TestPoint:TestPoint_Pad_D1.0mm", net, {"1": net}, side="B")
+
+# PROG
+add("LED13", FB, L + "LED-SMD_L1.6-W0.8-R-RD", "rot PROG", {"1": "GND", "2": "PROG_LED_K"}, mpn="KT-0603R", lcsc="C2286")
+R("R110", FB, "1k", "PROG_LED", "PROG_LED_K", side="B")
+add("SW102", FB, SW, "PROG", {"1": "PROG_BTN", "2": "", "3": "", "4": "GND"}, mpn="TS-1187A-B-A-B", lcsc="C318884")
+R("R111", FB, "10k", "+3V3", "PROG_BTN", side="B")
+C("C123", FB, "100n", "PROG_BTN", "GND", side="B")
+
+# RGB-Lichtpunkte: Index 0 NETZ, 1 HAND, 2..13 Kanal 1..12
+add("U106", FB, SOT5, "74AHCT1G125", {"1": "GND", "2": "LED_DATA3", "3": "GND", "4": "LED_D0", "5": "+5V"},
+    mpn="SN74AHCT1G125DBVR", lcsc="C7484", side="B")
+C("C124", FB, "100n", "+5V", "GND", side="B")
+chain = ["NETZ", "HAND"] + [f"K{i}" for i in range(1, 13)]
+for k, name in enumerate(chain):
+    din = f"LED_D{k}"
+    dout = f"LED_D{k+1}" if k + 1 < len(chain) else ""
+    add(f"LD{k}", FB, L + "LED-SMD_4P-L2.0-W2.0-TL_WS2812B-2020", f"RGB {name}",
+        {"1": dout, "2": "GND", "3": din, "4": "+5V"}, mpn="WS2812B-2020", lcsc="C965555")
+    C(f"CL{k}", FB, "100n", "+5V", "GND", side="B")
+
+# Taster: HAND + 12 Kanäle über 2 x 74HC165 (Bit 0 = HAND, Bit 1..12 = Kanal 1..12)
+btn = ["B_HAND"] + [f"B{i}" for i in range(1, 13)] + ["+3V3", "+3V3", "+3V3"]
+add("SW104", FB, SW, "HAND", {"1": "B_HAND", "2": "", "3": "", "4": "GND"}, mpn="TS-1187A-B-A-B", lcsc="C318884")
+R("RBH", FB, "10k", "+3V3", "B_HAND", side="B")
+for i in range(1, 13):
+    add(f"S{i}", FB, SW, f"Taster {i}", {"1": f"B{i}", "2": "", "3": "", "4": "GND"}, mpn="TS-1187A-B-A-B",
+        lcsc="C318884")
+    R(f"RB1{i:02d}", FB, "10k", "+3V3", f"B{i}", side="B")
+
+
+def hc165f(ref, ser, q, d):
+    pins = {"1": "IN_LOAD", "2": "IN_CLK", "15": "GND", "8": "GND", "16": "+3V3", "10": ser, "9": q, "7": ""}
+    for k, pad in enumerate(D165):
+        pins[pad] = d[k]
+    add(ref, FB, SOIC16, "74HC165", pins, mpn="MC74HC165ADR2G", lcsc="C7334", side="B")
+
+
+hc165f("U107", "IN_MID", "IN_DATA", btn[0:8])
+hc165f("U108", "GND", "IN_MID", btn[8:16])
+C("C125", FB, "100n", "+3V3", "GND", side="B")
+C("C126", FB, "100n", "+3V3", "GND", side="B")
+
+
+def nets(board):
+    s = set()
+    for r, p in parts.items():
+        if p["board"] == board:
+            s |= {n for n in p["pins"].values() if n}
+    return sorted(s)
+
+
+if __name__ == "__main__":
+    from collections import Counter
+    for b in "PF":
+        refs = [r for r, p in parts.items() if p["board"] == b]
+        c = Counter()
+        for r in refs:
+            for n in parts[r]["pins"].values():
+                if n:
+                    c[n] += 1
+        print(b, len(refs), "Bauteile,", len(c), "Netze; Einzelnetze:", [n for n, k in c.items() if k == 1])

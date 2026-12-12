@@ -1,0 +1,122 @@
+# OpenKNX-Designrichtlinie (gemeinsame Basis aller Geräte)
+
+> Stand 12.12.2026, **4. Fassung**. Gilt gleichlautend in allen Geräte-Repositories (Schaltaktor, LED-Dimmer, Heizungsaktor, …).
+> Neu gegenüber der 3. Fassung:
+> - **Es gibt nur noch einen Controller: den RP2040 der Controllerfront.** Die Basis hat **keinen eigenen Mikrocontroller** mehr (spart Platz, zweite Firmware und das LINK-Protokoll).
+> - Die Front steuert die Basis direkt über **SPI durch einen 6-Kanal-Isolator ISO7762** auf der Basis (4 Leitungen hin, 2 zurück, verstärkt, 8 mm + Frässchlitz).
+> - Auf der Basis sitzen nur noch einfache Bausteine an diesem SPI: Ausgaberegister (74HC595/TPIC6B595/TLC5925), Messwandler (z. B. ADS131M08, MCP3204), Eingangskette (74HC165).
+> - **Ausfallzustand in Hardware:** Ein Wächter (74LVC1G123) auf der Basis schaltet die Ausgaberegister ab, wenn die Front 200 ms lang keine Übernahme-Impulse schickt (Busausfall, Absturz). Was „ab“ je Gerät bedeutet, steht in der Geräte-README.
+> - X1 (2 × 7) bekommt dafür eine neue Belegung, Pin 14 ist eine **Kennung der Basis** (Widerstand → ADC der Front).
+>
+> Unverändert aus der 3. Fassung: Controllerfront mit NanoBCU, RP2040, USB-C vorne unter der Magnetkappe, RGB-Lichtpunkt je Kanal, Taster bei allen Geräten, KNX-Klemme unten auf der Basis, alle Anschlüsse unten (Eingänge) bzw. oben (Abgänge).
+
+Jedes neue Gerät und jede Variante wird zuerst gegen diese Liste geprüft.
+Abweichungen stehen begründet in der README des jeweiligen Geräts.
+
+## 1. Optik
+
+| Punkt | Festlegung |
+|---|---|
+| Lötstopplack | **schwarz** (beide Platinen, beide Seiten) |
+| Bestückungsdruck | **weiß** |
+| Gehäuse | 3D-Druck **schwarz**, Beschriftung **weiß** (Mehrfarbdruck, Schrift als eigener Körper bzw. 3MF), Material PC-FR (UL 94 V-0) für 230-V-Geräte, PETG/ASA für reine Kleinspannung, **kein PLA** |
+| Schrift | Liberation Sans (Bold für Nummern/Titel) |
+| Beschriftungsfeld | dunkelgrau, 0,5 mm vertieft, durchgehend unter den Kanälen |
+| LED-Fenster | klar (transparentes Filament) |
+| Frontkappe | magnetisch, mit Gerätename, Kanalnummern, „OpenKNX“ |
+| Frontblende | links Servicefeld (KNX, PROG-LED, PROG, USB-C, BOOT, RESET), Mitte Kanalfeld, rechts Gerätespalte (NETZ, HAND), Typzeile unten |
+| Kanalanzeige | **Variante 1 „Lichtpunkt“** (festgelegt 12.12.2026): **ein runder RGB-Lichtpunkt je Kanal** (adressierbare LED hinter klarem, rundem Fenster Ø 2,2 mm), Kanalnummer darüber, Bedienelement darunter, Beschriftungsfeld darunter. Der Zustand wird nur über die Farbe gezeigt. Vorlage: `common/controllerfront/vorschau/Frontoptik_01_lichtpunkt.png` |
+| Geräte-LEDs | NETZ und HAND als runde RGB-Lichtpunkte (wie Kanäle) in derselben Kette, rechte Gerätespalte; PROG diskret rot im Servicefeld links |
+| Bedienelement je Kanal | **Taster** unter dem Lichtpunkt, bei **allen** Geräten (auch beim Dimmer, keine Schiebeschalter mehr); dazu HAND-Taster, PROG, BOOT und RESET im Servicefeld |
+| LED-Farben (Standard) | grün = ein; grün gedimmt = Dimmwert < 50 %; rot = Fehler (Sicherung/FI/Überstrom/Antrieb fehlt); rot blinkend = Grenzwert; gelb = Handbetrieb; blau = Info |
+
+## 2. Anschlüsse und ihre Lage
+
+Ansicht **von vorne im eingebauten Zustand**:
+
+```
+          OBEN  ── Abgänge zu den Reihenklemmen / Verbrauchern (WAGO-Hebelklemmen)
+   ┌────────────────────────────────────────────────────────────┐
+   │  K1   K2   K3   …                                     Kn   │   ← Grundplatine (Schulter oben)
+   ├────────────────────────────────────────────────────────────┤
+   │ KNX    1    2    3    …   Kanalnummern            n   NETZ │
+   │ PROG●  ●    ●    ●    RGB-Lichtpunkt je Kanal     ●   ●    │   ← Frontplatine (Buckel)
+   │ [P]   [T]  [T]  [T]   Taster                     [T]  HAND │      = Controllerfront
+   │ USB-C                                                      │
+   │ BOOT RST   ▭▭▭▭▭▭▭▭  Beschriftungsfeld                     │
+   ├────────────────────────────────────────────────────────────┤
+   │  KNX  ·  L L N N / + + − −  ·  Sicherungen F1…Fn  ·  Sens. │   ← Grundplatine (Schulter unten)
+   └────────────────────────────────────────────────────────────┘
+          UNTEN ── Eingänge von Sicherung (LS/FI, auch 24 V), Einspeisung, KNX
+```
+
+| Regel | Festlegung |
+|---|---|
+| Eingänge (von LS/FI) | **immer unten**, auch Kleinspannungs-Einspeisungen (z. B. 24 V für Stellantriebe) |
+| Abgänge (zu Reihenklemmen/Verbraucher) | **immer oben** |
+| Versorgung L + N | **unten** (wenn das Gerät eine hat), je **2 Klemmstellen** pro Leiter zum Durchbrücken |
+| Lastspannungs-Einspeisung | ebenfalls doppelt: 24-V-Geräte **+ + − −**, Lastspannung z. B. **Ux Ux Nx Nx** |
+| Klemmenschächte | oben und unten offen bis knapp über die Platine, damit die Hebel frei aufschwenken |
+| Kanalsicherungen (wenn vorhanden) | **unten auf der Schulter neben den Eingangsklemmen**, stehend, von vorne ohne Abnehmen der Front oder Kappe wechselbar; Kanalnummer neben jeder Sicherung. Nicht mehr hinter der Frontkappe |
+| KNX-Klemme | **immer unten**, auf der Grundplatine, auf der SELV-Insel |
+| USB-C | **vorne im Servicefeld der Front**, unter der Magnetkappe; BOOT und RESET daneben |
+| Klemmen | WAGO-Hebelklemmen (Serie 2604 für 230 V/16–20 A, Serie 2601 bis 1,5 mm² für Signale/Kleinspannung) |
+| KNX-Anschluss | Standard-Busklemme rot/schwarz, steckbar |
+
+## 3. Mechanik
+
+- Hutschiene (TH35), Breite in TE (1 TE = 17,5 mm), DIN 43880; Aufputz-Variante mit anderem Gehäuseunterteil.
+- **Zwei Platinen übereinander:**
+  - **Grundplatine (Basis):** Klemmen oben/unten, Versorgung, Leistungsteil, Messung, SELV-Insel mit KNX-Klemme und Isolator ISO7762, Ausgaberegister, Messwandler, Wächter – **kein Mikrocontroller**.
+  - **Frontplatine (Controllerfront):** NanoBCU, RP2040 (einziger Controller des Geräts), Flash, USB-C, RGB-LEDs, Taster. Bei allen Geräten gleich, nur Breite (6 TE / 12 TE) und Kanalzahl ändern sich.
+  - Verbindung über **X1: 2 × 7 Pins, Raster 2,54 mm**, einheitliche Belegung siehe [`common/controllerfront/`](../common/controllerfront/README.md#3-verbinder-x1-front--basis).
+
+Alle Signale an X1 sind SELV (KNX-Seite). Netzspannung kommt nie auf die Frontplatine.
+
+## 4. Elektronik-Basis
+
+| Block | Festlegung |
+|---|---|
+| KNX | OpenKNX **NanoBCU V2** (NCN5130, VCC2 = 5 V) auf der Front |
+| Front-Controller | RP2040 + 16 MB QSPI-Flash, **nur busversorgt**, USB-C direkt am RP2040 (UF2) |
+| Handbetrieb | **nur mit Busspannung** (festgelegt 12.12.2026): ohne KNX-Bus sind Taster und Anzeige aus; der Wächter auf der Basis schaltet die Ausgänge in den Ausfallzustand des Geräts (z. B. bistabile Relais halten, Ventile stromlos). Keine zusätzliche Versorgung der Front aus der Basis |
+| Anzeige | adressierbare RGB-LEDs (WS2812B-2020 o. ä.) in einer Kette; PROG-LED diskret |
+| Bedienung | 74HC165 in Kette (bis 32 Eingänge) |
+| Basis | **kein Controller** (4. Fassung): Ausgaberegister, Messwandler und Eingangskette am SPI der Front; Nulldurchgang, PWM und Messung macht der RP2040 der Front (Isolator-Laufzeit < 20 ns) |
+| Verbindung Front ↔ Basis | **SPI über ISO7762** auf der Basis (SCK, MOSI, CS_ADC, LATCH hin · MISO, IRQ zurück), Wächter an LATCH |
+| Netzspannung im Gerät | nur gekapseltes Netzteilmodul (z. B. Hi-Link) mit Feinsicherung träge und Varistor, **kein** Kondensatornetzteil |
+| Trennung Netz ↔ KNX/SELV | verstärkte Isolierung: **ISO7762** (breites SOIC-16, 4/2 Kanäle) mit **8 mm** Luft-/Kriechstrecke plus Frässchlitz darunter; auch beim 24-V-Dimmer (KNX bleibt potentialfrei) |
+| Firmware | OpenKNX-Stack, **eine** Firmware je Gerät (nur auf der Front), Updates über KNX (ETS) und USB-C |
+
+## 5. Isolationsabstände (Layout)
+
+| Zwischen | Mindestabstand |
+|---|---|
+| Netz (230 V) ↔ netzbezogene Kleinspannung | 3,0 mm (Basisisolierung) |
+| Phase ↔ andere Phase (400 V), auch Netzteil-Einspeisung ↔ Lastspannung | 4,0 mm |
+| offener Relaiskontakt (Eingang ↔ Ausgang) | 3,0 mm |
+| Netzseite ↔ KNX/SELV-Insel | **8,0 mm** (verstärkt) + Frässchlitz |
+| Prüfung | Hochspannungstest 2,5–4 kV zwischen Netz und KNX vor der ersten Inbetriebnahme |
+
+## 6. Fertigung (JLCPCB)
+
+- FR4, 1,6 mm, Kupfer außen 2 oz bei Laststrom-Platinen, sonst 1 oz.
+- Lötstopp schwarz, Druck weiß, Oberfläche HASL bleifrei oder ENIG.
+- Bestückung: SMD durch JLCPCB (Teile aus der LCSC-Basisbibliothek bevorzugen), THT (Klemmen, Relais, Stiftleisten, Module) selbst.
+- Für jede Platine im Ordner `fertigung/`: Gerber, Bohrdaten, BOM und CPL im JLCPCB-Format.
+
+## 7. Repository-Aufbau (Ziel, für alle Geräte gleich)
+
+```
+common/      gemeinsame Bausteine, in allen Repositories gleich (Controllerfront, diese Richtlinie)
+docs/        Konzept, Sicherheit, Hardware, Varianten, Fertigung, Generator
+gen/         Python-Generatoren: Bibliothek, Schaltpläne, Platzierung, Regeln, Routing-Helfer
+lib/         Symbole und Footprints (KiCad)
+leistung/    KiCad-Projekt Grundplatine (Basis)
+front/       KiCad-Projekt Frontplatine (Controllerfront)
+fertigung/   Ausgabe für JLCPCB (wird erzeugt)
+gehaeuse/    3D-Druck-Dateien
+firmware/    OpenKNX-Firmware (läuft nur auf der Front)
+```
+
+Sobald die Controllerfront als KiCad-Block existiert, wird `common/` in ein eigenes Repository ausgelagert und als Git-Submodul eingebunden.

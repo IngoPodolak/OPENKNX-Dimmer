@@ -10,3 +10,7 @@ gehaeuse/vorschau/
 fp-info-cache
 __pycache__/
 *.pyc
+gen/out/
+lib/symbole/
+lib/lcsc.3dshapes/
+gehaeuse/vorschau/
