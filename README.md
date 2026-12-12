@@ -4,12 +4,12 @@ KNX-LED-Dimmer auf OpenKNX-Basis für die Hutschiene (6 TE) oder Aufputz, für 2
 
 - **12 Kanäle**, je **10 A**, Low-Side-PWM (16 bit, TLC59711), 60-V-MOSFETs, Freilaufdiode je Kanal
 - **Strommessung je Kanal** (2 mΩ, INA381) mit Überstromabschaltung in Hardware
-- **steckbare Mini-Flachsicherung je Kanal**, unten neben der Einspeisung, ohne Abnehmen der Kappe wechselbar
+- **steckbare Mini-Flachsicherung je Kanal**, unten in einer Reihe neben der Einspeisung, ohne Abnehmen der Kappe wechselbar
 - **Controllerfront** (gemeinsamer Baustein aller OpenKNX-Geräte): NanoBCU V2, RP2040, USB-C vorne, RGB-Lichtpunkt und Taster je Kanal, NETZ und HAND
 - **Basis ohne Mikrocontroller**: PWM-Baustein, Messwandler und Register am SPI der Front, galvanisch getrennt (ISO6762/ISO7762, 8 mm, Frässchlitz)
 - **Wächter in Hardware**: Ohne Übernahme-Impulse der Front sind alle Kanäle aus (Ausfallzustand)
 - Verpolschutz und TVS am 24-V-Eingang
-- WAGO-Hebelklemmen: **Abgänge oben**, unten **KNX**, **Einspeisung + + − −** und die Sicherungen F1…F12
+- WAGO-Hebelklemmen: **Abgänge oben**, unten **KNX · Einspeisung + + − − · Sicherungen F1…F12**
 
 > **Status:** Entwicklung. Netzliste fertig (Regelprüfung ohne Fehler), Platzierung beider Platinen fertig, Verdrahtung (Routing) läuft, Fertigungsdaten folgen.
 > Kein zertifiziertes Gerät.

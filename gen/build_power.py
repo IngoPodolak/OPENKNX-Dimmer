@@ -8,7 +8,7 @@ import os
 import sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcbnew
-from place_power import build, W, H, XQ, YQ, FCX, FRY, LANE_DX, fuse_xy, lane_x, ISO_X
+from place_power import build, W, H, XQ, YQ, fuse_xy, lane_x, ISO_X, F_DY
 from pcbtool import FromMM
 
 F, B, I1, I2, I3, I4 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu
@@ -19,7 +19,7 @@ SEP_X = 16.0         # 24-V-Kupfer ab hier (unterhalb SEP_Y)
 SEP_Y = 36.5
 ISL_Y = 44.0
 LANE_W = 1.8
-YA, YB = 36.2, 62.9  # Schrägbereich der SF-Bahnen
+YA, YB = 36.2, 64.0  # Schrägbereich der SF-Bahnen
 
 
 def rect(x0, y0, x1, y1):
@@ -43,8 +43,7 @@ def lane_path(i):
     x = XQ[i - 1]
     lx = lane_x(i)
     fx, fy = fuse_xy(i)
-    px, py = fx - 4.96, fy - 1.7
-    return [(x, 34.6), (x, YA), (lx, YB), (lx, py), (px, py)]
+    return [(x, 34.6), (x, YA), (lx, YB), (lx, fy - F_DY - 1.7)]
 
 
 def make(stage="route"):
@@ -111,23 +110,19 @@ def make(stage="route"):
         for L in (I2, I3):
             for a, c in zip(path, path[1:]):
                 bd.track(a, c, LANE_W, L, sf)
-        # im Sicherungsfeld (kein SMD) zusätzlich außen
-        fx, fy = fuse_xy(i)
+        # unterhalb der Logik zusätzlich auf den Außenlagen
         for L in (F, B):
-            for a, c in zip(path[3:4] + path[3:], path[4:]):
-                pass
-            a, c = (path[3][0], YB + 1.5), path[3]
-            bd.track(a, c, LANE_W, L, sf)
-            bd.track(path[3], path[4], LANE_W, L, sf)
-        # Kennzeichnung der Sicherung (Kanalnummer)
-        bd.text(str(i), fx, fy, 1.4, pcbnew.F_SilkS, bold=True)
+            bd.track((path[-2][0], YB + 1.5), path[-1], LANE_W, L, sf)
+        # Kanalnummer unter der Sicherung
+        fx, fy = fuse_xy(i)
+        bd.text(str(i), fx, fy + F_DY + 4.0, 1.2, pcbnew.F_SilkS, bold=True)
 
     # ---- Einspeisung: J1 (+ + - -), Verpolschutz QV1 (Unterseite), TVS, Puffer
-    vin = [(89.6, 66.9), (100.6, 66.9), (100.6, 85.6), (89.6, 85.6)]
+    vin = [(25.6, 68.9), (34.6, 68.9), (34.6, 85.6), (25.6, 85.6)]
     fixed.append((vin, (B, F), "VIN-"))
-    fixed.append((rect(88.6, 59.4, 95.4, 63.2), (B,), "GND"))
-    for vx in (89.4, 90.6, 91.8):
-        bd.via(vx, 59.9, "GND", drill=0.4, size=0.8)
+    fixed.append((rect(26.4, 59.2, 33.6, 63.4), (B,), "GND"))
+    for vx in (27.4, 28.6, 29.8, 31.0, 32.2):
+        bd.via(vx, 59.8, "GND", drill=0.4, size=0.8)
     (d1x, d1y), = bd.pad_xy("D1", "1")
     (d2x, d2y), = bd.pad_xy("D1", "2")
     for dy in (-1.6, 1.6):
@@ -156,7 +151,7 @@ def make(stage="route"):
 
     # ---- Beschriftung (Ansicht von vorne)
     T = pcbnew.F_SilkS
-    bd.text("+    +    -    -", 89.7, 68.4, 1.0, T)
+    bd.text("+    +    -    -", 24.8, 68.6, 1.0, T)
     bd.text("KNX", 3.6, 70.6, 1.0, T)
     bd.text("LED-DIMMER 12x  Basis  V2.0", 58.0, 39.0, 1.0, T)
     bd.text("X1", 4.0, 44.6, 0.9, T)

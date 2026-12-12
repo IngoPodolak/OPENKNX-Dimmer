@@ -5,7 +5,7 @@
 ```
  OBEN    Abgänge (WAGO 2604-1109, 2 x 9):  +  1  2  +  3  4  +  5  6 | +  7  8  +  9 10  + 11 12
  FRONT   Servicefeld (KNX, PROG-LED, PROG; USB-C, BOOT, RESET unter der Kappe) | 12 x Lichtpunkt + Taster | NETZ, HAND
- UNTEN   KNX-Busklemme | Sicherungen F1..F12 (3 Reihen x 4 Spalten, Kanalnummer daneben) | Einspeisung + + - -
+ UNTEN   KNX-Busklemme | Einspeisung + + - - | Sicherungen F1 … F12 in einer Reihe (Raster 5,4 mm, Kanalnummer darunter)
 ```
 
 Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen und lassen sich von vorne ohne Abnehmen der Frontkappe wechseln.
@@ -16,7 +16,7 @@ Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen u
 |---|---|---|
 | Einspeisung | WAGO 2604-1104 (+ + − −), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer | je Pol zwei Klemmen zum Durchbrücken |
 | Verpolschutz | N-MOSFET BSC010N04LS im Minuspfad, Z-Diode 12 V | |
-| Kanal (12×) | MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ → Mini-Flachsicherung 10 A (Keystone 3568) → GND | Freilaufdiode SS54 je Kanal |
+| Kanal (12×) | MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ → Mini-Flachsicherung 10 A (ATM) in 2 Clips Keystone 3557 → GND | Freilaufdiode SS54 je Kanal |
 | Strommessung | INA381A3 je Kanal (Komparator 12 A) | |
 | Gate-Treiber | UCC27523 × 6 (invertierend) an 12 V (L78L12) | IN ohne Ansteuerung high → Kanal aus |
 | PWM | TLC59711, Ausgänge ziehen IN der Treiber auf Low = Kanal an | |
@@ -47,4 +47,4 @@ Die Buchse sitzt auf der Unterseite der Front. In ihrem Footprint ist die Nummer
 | In4 | +24-V-Fläche | +3V3-Fläche |
 | B | Bauteile, Leistung (2 oz) | RP2040, Flash, NanoBCU, Register |
 
-Die Bahnen Shunt → Sicherung (SF1–SF12) liegen in In2 und In3 parallel (je 1,8 mm, 2 oz) und im Sicherungsfeld zusätzlich auf den Außenlagen.
+Die Bahnen Shunt → Sicherung (SF1–SF12) liegen in In2 und In3 parallel (je 1,8 mm, 2 oz) und vor der Sicherungsreihe zusätzlich auf den Außenlagen. Sie laufen schräg und kreuzungsfrei vom MOSFET-Raster (7,2 mm) auf das Sicherungsraster (5,4 mm).

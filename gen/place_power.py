@@ -18,28 +18,24 @@ FRONT_Y0 = 28.0                       # Frontplatine liegt über y 28..64 (Gehä
 XQ0, XQ1 = 16.5, 96.0
 XQ = [XQ0 + (XQ1 - XQ0) * i / 11 for i in range(12)]
 YQ, YRS = 23.4, 30.8
-# Sicherungen: 4 Spalten x 3 Reihen, Kanal = 3*Spalte + Reihe + 1
-FCX = [22.4 + 16.1 * c for c in range(4)]
-FRY = [69.0 + 6.8 * r for r in range(3)]
-# Bahnspur je Sicherung (Innenlagen): Reihe 0 direkt auf Pin 1, Reihe 1/2 zwischen den Pins
-LANE_DX = [-4.96, -2.2, 1.0]
+# Sicherungen: eine Reihe rechts neben der Einspeisung (KNX · + + - - · F1..F12), Raster 5,4 mm
+F_X0, F_P, F_Y = 37.7, 5.4, 76.5
+F_DY = 3.2                            # Clipmitte über/unter der Sicherungsmitte (Messerabstand 6,4 mm)
 # KNX-Insel
 ISO_X = 12.5                          # Mitte Isolator / Frässchlitz
 ISL_X1 = 8.4                          # Inselkupfer bis x = 8.4
 SEP_X = 16.4                          # Netzseite (24 V) ab x = 16.4 (8 mm)
 ISL_Y0 = 38.0                         # ab hier gilt die Trennung
 X1_X, X1_Y = 2.73, 47.0               # Pin 1 von X1
-HOLES = [(2.0, 31.0), (99.3, 41.5), (79.0, 62.5)]
+HOLES = [(2.0, 31.0), (99.3, 41.5)]
 
 
 def fuse_xy(i):
-    c, r = divmod(i - 1, 3)
-    return FCX[c], FRY[r]
+    return F_X0 + F_P * (i - 1), F_Y
 
 
 def lane_x(i):
-    c, r = divmod(i - 1, 3)
-    return FCX[c] + LANE_DX[r]
+    return fuse_xy(i)[0]
 
 
 def build():
@@ -52,12 +48,13 @@ def build():
     # ---- Klemmen
     pl("J3", 24.6, 12.2, 180)
     pl("J4", 76.0, 12.2, 180)
-    pl("J1", 89.7, 76.7, 0)
+    pl("J1", 24.8, 76.7, 0)
     pl("J2", 6.2, 78.3, 180)                    # KNX-Busklemme
     # ---- Sicherungen
     for i in range(1, 13):
         x, y = fuse_xy(i)
-        pl(f"F{i}", x, y, 0)
+        pl(f"F{i}A", x, y - F_DY, 180)       # SF-Seite oben
+        pl(f"F{i}B", x, y + F_DY, 180)       # GND unten
     # ---- Leistungsteil je Kanal
     for i, x in enumerate(XQ, 1):
         pl(f"Q{i}", x, YQ, 0)
@@ -80,11 +77,11 @@ def build():
         pl(f"CM{k+1}", xa, 40.6, 0, "B")
 
     # ---- Versorgung (rechts, über der Einspeisung)
-    pl("D1", 82.6, 65.2, 0, "B")
-    pl("QV1", 92.0, 65.0, 0, "B")
-    pl("DZ1", 96.8, 61.8, 0, "B")
-    pl("RZ1", 86.4, 62.0, 0, "B")
-    pl("RZ2", 86.4, 60.6, 0, "B")
+    pl("D1", 20.6, 64.6, 0, "B")
+    pl("QV1", 30.0, 65.8, 0, "B")
+    pl("DZ1", 35.6, 61.4, 90, "B")
+    pl("RZ1", 35.6, 64.4, 90, "B")
+    pl("RZ2", 35.6, 66.6, 90, "B")
     pl("CB1", 80.0, 54.0, 0)
     pl("CB2", 90.5, 54.0, 0)
     pl("D2", 78.6, 42.2, 90)

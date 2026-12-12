@@ -17,7 +17,9 @@ def boards(pcb_z, fpcb_z, front=True):
         p.append(("wago", K.box(max(xs) - min(xs) + 7.4, 19.2, 16.7, sum(xs) / len(xs), 43 - 9.6, top)))
         for x in xs:
             p.append(("lever", K.box(3.4, 11, 2.6, x, 43 - 6.0, top + 16.7)))
-    xs = [K.pc(q, 0)[0] for q in K.J1_POLES]
+    ROW = True
+    j1 = K.J1_POLES
+    xs = [K.pc(q, 0)[0] for q in j1]
     p.append(("wago", K.box(max(xs) - min(xs) + 7.4, 16.3, 16.7, sum(xs) / len(xs), -43 + 8.2, top)))
     for x in xs:
         p.append(("lever", K.box(3.4, 11, 2.6, x, -43 + 6.0, top + 16.7)))
@@ -25,11 +27,12 @@ def boards(pcb_z, fpcb_z, front=True):
     p.append(("red", K.box(5.0, 10.0, 12.0, kx - 2.5, ky, top)))           # KNX-Busklemme rot/schwarz
     p.append(("black", K.box(5.0, 10.0, 12.0, kx + 2.5, ky, top)))
     # Sicherungen 3 x 4 (Halter schwarz, Mini-Flachsicherung)
-    for cx in K.FUSE_CX:
-        for ry in K.FUSE_RY:
-            x, y = K.pc(cx, ry)
-            p.append(("black", K.box(16.0, 6.7, 7.0, x, y, top)))
-            p.append(("fuse", K.box(10.9, 3.8, 12.0, x, y, top + 4.0)))
+    if ROW:      # eine Reihe, Einzelclips (Keystone 3557), Raster 5,3 mm
+        for k in range(12):
+            x, y = K.pc(K.FUSE_X[k], K.FUSE_Y)
+            for dy in (-3.4, 3.4):
+                p.append(("metal", K.box(3.8, 3.2, 7.0, x, y + dy, top)))
+            p.append(("fuse", K.box(3.8, 10.9, 12.0, x, y, top + 4.0)))
     # Leistungsteil, Logik, Elkos
     for k in range(12):
         x = 16.5 + (96.0 - 16.5) * k / 11
@@ -113,6 +116,9 @@ if __name__ == "__main__":
         render(din(45), o + "c2_hutschiene_explosion.png", (-260, -270, 270), (0, 0, 60), view_angle=34)
     elif w == "din_front":
         render(din(), o + "c3_frontblende.png", (0, -40, 250), (0, 0, 58), view_angle=30)
+    elif w == "fuse_cmp":
+        name = "vergleich_reihe.png" if os.environ.get("FUSE_ROW") == "1" else "vergleich_feld.png"
+        render(din(), o + name, (0, -150, 200), (0, -30, 30), view_angle=30)
     elif w == "ap":
         render(ap(), o + "c4_aufputz.png", (-200, -240, 300), (0, 0, 25))
     elif w == "ap_open":

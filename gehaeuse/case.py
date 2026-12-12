@@ -2,8 +2,8 @@
 
 Koordinaten: x = Breite (Hutschienenrichtung), y = Höhe (oben = +y), z = Tiefe (von der Schiene weg).
 Platinen-Koordinaten (px, py; Ansicht von vorne, py nach unten) -> Gehäuse: x = px - 50.5, y = 43 - py.
-Basis 101 x 86 mm: Abgänge oben, unten KNX, Einspeisung + + - - und Sicherungen F1..F12 (3 x 4).
-Controllerfront 101 x 36 mm über Basis-y 28..64, Abstand 22 mm (X1 2 x 7 + 3 Abstandshülsen).
+Basis 101 x 86 mm: Abgänge oben, unten KNX · Einspeisung + + - - · Sicherungen F1..F12 in einer Reihe.
+Controllerfront 101 x 36 mm über Basis-y 28..64, Abstand 22 mm (X1 2 x 7 + 2 Abstandshülsen).
 """
 import cadquery as cq
 import math
@@ -15,13 +15,13 @@ PW, PH, PT = 101.0, 86.0, 1.6           # Basis
 FWD, FHT = 101.0, 36.0                  # Controllerfront
 FYOFF = 28.0                            # Front: Basis-y = Front-y + 28
 MAG_D, MAG_H = 4.0, 3.0                 # Neodym-Scheibenmagnete 4 x 3 mm
-STANDOFFS = [(2.0, 31.0), (99.3, 41.5), (79.0, 62.5)]   # Basis-Koordinaten (gleiche Löcher in der Front)
+STANDOFFS = [(2.0, 31.0), (99.3, 41.5)]   # Basis-Koordinaten (gleiche Löcher in der Front); dritter Halt ist X1
 SVC_W, DEV_W = 13.5, 11.5
 PITCH = (FWD - SVC_W - DEV_W) / 12
 CHX = [SVC_W + PITCH * (i + 0.5) - 50.5 for i in range(12)]
 CLR = 0.3                                # Spiel Druckteile
-FUSE_CX = [22.4 + 16.1 * c for c in range(4)]
-FUSE_RY = [69.0 + 6.8 * r for r in range(3)]
+FUSE_X = [37.7 + 5.4 * k for k in range(12)]   # eine Reihe, Mini-Flachsicherungen in Einzelclips
+FUSE_Y = 76.5
 
 
 def pc(px, py):
@@ -46,7 +46,7 @@ def txt(s, size, x, y, z, h=0.6, halign="center", bold=False):
 
 
 # Klemmen (Basis-Koordinaten der Polmitten)
-J1_POLES = [82.2, 87.2, 92.2, 97.2]            # + + - -  (unten rechts)
+J1_POLES = [17.3, 22.3, 27.3, 32.3]            # + + - -  (unten, rechts neben KNX)
 J2_POLES = [6.6]                               # KNX-Busklemme (unten links)
 J3_POLES = [4.6 + 5 * k for k in range(9)]     # Abgänge oben links
 J4_POLES = [56.0 + 5 * k for k in range(9)]    # Abgänge oben rechts
@@ -203,7 +203,7 @@ def din_base():
         cx, w = (x0 + x1) / 2, abs(x1 - x0) + 4.4
         y = DH / 2 if top else -DH / 2
         return box(w, 6, 11.0, cx, y, PCB_Z + PT + 1.0)
-    for (a, c, top) in ((82.2, 97.2, False), (6.6, 6.6, False), (4.6, 44.6, True), (56.0, 96.0, True)):
+    for (a, c, top) in ((17.3, 32.3, False), (6.6, 6.6, False), (4.6, 44.6, True), (56.0, 96.0, True)):
         b = b.cut(lever_win(a, c, top)).cut(wire_win(a, c, top))
     # NanoBCU / Flachbandstecker: Freiraum ist innen vorhanden; Lüftungsschlitze seitlich
     for k in range(6):

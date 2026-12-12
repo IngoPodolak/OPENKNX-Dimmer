@@ -39,7 +39,7 @@ Handbetrieb gibt es nur mit Busspannung (Richtlinie). Die Front wird ausschließ
 ## Überstrom und Sicherung
 
 - **Überstrom:** Der Komparator des INA381 zieht EN des Treibers sofort auf Low, ohne Firmware. Zurücksetzen über OC_RESET (74HC595).
-- **Sicherung:** Sie sitzt im **Massezweig hinter dem Shunt** (CH → MOSFET → Shunt → Sicherung → GND). Bei einem Kurzschluss der Last (Abgang an +24 V) schützt sie genauso wie vor dem MOSFET. Ihre zweite Seite ist GND, deshalb liegen alle Sicherungen unten neben der Einspeisung, ohne lange Rückleitungen.
+- **Sicherung:** Sie sitzt im **Massezweig hinter dem Shunt** (CH → MOSFET → Shunt → Sicherung → GND). Bei einem Kurzschluss der Last (Abgang an +24 V) schützt sie genauso wie vor dem MOSFET. Ihre zweite Seite ist GND, deshalb liegen alle Sicherungen unten in einer Reihe neben der Einspeisung, ohne lange Rückleitungen.
 - **Erkennung:** Ist die Sicherung ausgelöst und der Kanal eingeschaltet, steigt die Spannung zwischen Shunt und Sicherung auf ca. 24 V. Ein Teiler meldet das an die Eingangskette (74HC165). Dazu misst der Strom 0 A.
 - **Strommessung:** 2 mΩ × Verstärkung 100 → 0,2 V/A, ADS7953 mit Referenz 2,5 V → bis 12,5 A.
 

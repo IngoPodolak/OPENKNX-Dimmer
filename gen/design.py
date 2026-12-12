@@ -200,8 +200,11 @@ for k in range(6):
 # Die Sicherung sitzt im Low-Side-Pfad hinter dem Shunt: sie schützt bei Kurzschluss der Last (CH an +24 V)
 # genauso und ihre zweite Seite ist GND (Fläche). Ausgelöst: SF geht bei eingeschaltetem Kanal auf ~24 V.
 for i in range(1, NCH + 1):
-    add(f"F{i}", P, L + "FUSE_3568", "Mini-Flachsicherung", {"1": f"SF{i}", "2": "GND"},
-        mpn="Keystone 3568", lcsc="C5249699")
+    # Mini-Flachsicherung 10 A (ATM) stehend in zwei Einzelclips, alle 12 in einer Reihe (Raster 5,4 mm)
+    add(f"F{i}A", P, L + "CONN-TH_3557", f"F{i} Clip", {"1": f"SF{i}", "2": f"SF{i}"},
+        mpn="Keystone 3557", lcsc="C2680614", note="Sicherung ATM 10 A separat")
+    add(f"F{i}B", P, L + "CONN-TH_3557", f"F{i} Clip", {"1": "GND", "2": "GND"},
+        mpn="Keystone 3557", lcsc="C2680614")
     add(f"Q{i}", P, L + "PG-TDSON-8-FL_L5.0-W6.0-P1.27-LS6.2-BL", "BSC016N06NS 60V",
         {"1": f"SH{i}", "2": f"SH{i}", "3": f"SH{i}", "4": f"G{i}", "5": f"CH{i}", "6": f"CH{i}",
          "7": f"CH{i}", "8": f"CH{i}"}, mpn="BSC016N06NS", lcsc="C454269")
