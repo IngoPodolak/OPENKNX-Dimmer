@@ -5,7 +5,8 @@
 > - **Die Frontplatine ist ein kompletter KNX-Controller** (NanoBCU, RP2040, Flash, USB-C, Anzeige, Bedienung), gleich in allen Geräten → [`common/controllerfront/`](../common/controllerfront/README.md).
 > - **USB-C sitzt vorne in der Front unter der Magnetkappe**, nicht mehr neben der KNX-Klemme. Die **KNX-Klemme bleibt unten** auf der Grundplatine.
 > - **Status-LEDs sind adressierbare RGB-LEDs** (eine Datenleitung). Nur die PROG-LED bleibt eine einzelne rote LED.
-> - **Frontoptik: Variante 1 „Lichtpunkt“** – ein runder RGB-Lichtpunkt je Kanal.
+> - **Frontoptik: Variante 1 „Lichtpunkt“** – ein runder RGB-Lichtpunkt je Kanal, **Taster bei allen Geräten**.
+> - **Kanalsicherungen** sitzen unten auf der Schulter bei den Eingangsklemmen, nicht hinter der Front.
 > - Die **galvanische Trennung** (ISO7741) sitzt auf der Grundplatine. Am Verbinder Front ↔ Basis liegen nur KNX-/SELV-Signale.
 
 Jedes neue Gerät und jede Variante wird zuerst gegen diese Liste geprüft.
@@ -25,7 +26,7 @@ Abweichungen stehen begründet in der README des jeweiligen Geräts.
 | Frontblende | links Servicefeld (KNX, PROG-LED, PROG, USB-C, BOOT, RESET), Mitte Kanalfeld, rechts Gerätespalte (NETZ, HAND), Typzeile unten |
 | Kanalanzeige | **Variante 1 „Lichtpunkt“** (festgelegt 12.12.2026): **ein runder RGB-Lichtpunkt je Kanal** (adressierbare LED hinter klarem, rundem Fenster Ø 2,2 mm), Kanalnummer darüber, Bedienelement darunter, Beschriftungsfeld darunter. Der Zustand wird nur über die Farbe gezeigt. Vorlage: `common/controllerfront/vorschau/Frontoptik_01_lichtpunkt.png` |
 | Geräte-LEDs | NETZ und HAND als runde RGB-Lichtpunkte (wie Kanäle) in derselben Kette, rechte Gerätespalte; PROG diskret rot im Servicefeld links |
-| Bedienelement je Kanal | Taster unter der Anzeige (geräteabhängig auch Schiebeschalter EIN/BUS/AUS), dazu PROG, BOOT und RESET im Servicefeld |
+| Bedienelement je Kanal | **Taster** unter dem Lichtpunkt, bei **allen** Geräten (auch beim Dimmer, keine Schiebeschalter mehr); dazu HAND-Taster, PROG, BOOT und RESET im Servicefeld |
 | LED-Farben (Standard) | grün = ein; grün gedimmt = Dimmwert < 50 %; rot = Fehler (Sicherung/FI/Überstrom/Antrieb fehlt); rot blinkend = Grenzwert; gelb = Handbetrieb; blau = Info |
 
 ## 2. Anschlüsse und ihre Lage
@@ -43,7 +44,7 @@ Ansicht **von vorne im eingebauten Zustand**:
    │ USB-C                                                      │
    │ BOOT RST   ▭▭▭▭▭▭▭▭  Beschriftungsfeld                     │
    ├────────────────────────────────────────────────────────────┤
-   │  KNX  ·  L L N N  ·  Ux Ux Nx Nx  ·  Sensoren              │   ← Grundplatine (Schulter unten)
+   │  KNX  ·  L L N N / + + − −  ·  Sicherungen F1…Fn  ·  Sens. │   ← Grundplatine (Schulter unten)
    └────────────────────────────────────────────────────────────┘
           UNTEN ── Eingänge von Sicherung (LS/FI, auch 24 V), Einspeisung, KNX
 ```
@@ -55,6 +56,7 @@ Ansicht **von vorne im eingebauten Zustand**:
 | Versorgung L + N | **unten** (wenn das Gerät eine hat), je **2 Klemmstellen** pro Leiter zum Durchbrücken |
 | Lastspannungs-Einspeisung | ebenfalls doppelt: 24-V-Geräte **+ + − −**, Lastspannung z. B. **Ux Ux Nx Nx** |
 | Klemmenschächte | oben und unten offen bis knapp über die Platine, damit die Hebel frei aufschwenken |
+| Kanalsicherungen (wenn vorhanden) | **unten auf der Schulter neben den Eingangsklemmen**, stehend, von vorne ohne Abnehmen der Front oder Kappe wechselbar; Kanalnummer neben jeder Sicherung. Nicht mehr hinter der Frontkappe |
 | KNX-Klemme | **immer unten**, auf der Grundplatine, auf der SELV-Insel |
 | USB-C | **vorne im Servicefeld der Front**, unter der Magnetkappe; BOOT und RESET daneben |
 | Klemmen | WAGO-Hebelklemmen (Serie 2604 für 230 V/16–20 A, Serie 2601 bis 1,5 mm² für Signale/Kleinspannung) |

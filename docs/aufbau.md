@@ -1,5 +1,28 @@
 # Aufbau LED-Dimmer 12x (24 V, Constant Voltage)
 
+> **Zielstand (Designrichtlinie 3. Fassung, 12.12.2026)** – die Tabellen weiter unten beschreiben noch den alten KiCad-Stand.
+>
+> | Punkt | Neu |
+> | --- | --- |
+> | Frontplatine | gemeinsame Controllerfront (`common/controllerfront/`): NanoBCU, RP2040, USB-C, RGB-Lichtpunkte, **Taster je Kanal** (Schiebeschalter EIN/BUS/AUS entfallen, Handbetrieb über HAND-Taster + Kanaltaster) |
+> | Kanalsicherungen | **unten auf der Schulter neben der 24-V-Einspeisung**, stehend, von vorne wechselbar ohne Abnehmen von Front oder Kappe |
+> | Basis | Basis-Controller (RP2040) für PWM, Strommessung und Sicherungsüberwachung; ISO7741 zur Front |
+>
+> **Schulter unten (von links nach rechts, Ansicht von vorne):**
+>
+> ```
+> │ KNX │ + + − − (24 V, 4 mm²) │ F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 │
+> ```
+>
+> **Platzbedarf:** Board 101 mm breit. KNX-Klemme ca. 9 mm + Einspeisung WAGO 2604-1104 ca. 15 mm + Abstände → für die Sicherungen bleiben ca. 72 mm.
+> Die 12 Mini-Flachsicherungen stehen mit der schmalen Seite (3,6 mm) quer in einer Reihe, Raster **6,0 mm** = 72 mm.
+> Dafür werden **Einzelclips für Mini-Flachsicherungen** (stehend, je 2 Clips pro Sicherung) statt des breiten Halters Keystone 3568 (ca. 10 mm Raster) verwendet; genaues Teil mit LCSC-Verfügbarkeit wird bei der KiCad-Umstellung festgelegt.
+> Die Sicherung ragt ca. 11 mm in die Schultertiefe, die Klemme ca. 16 mm – beide passen in die Schulter, weil sie nebeneinander und nicht hintereinander liegen.
+>
+> **Stromweg:** Abgang oben → Leitung auf der Basis nach unten → Sicherung → MOSFET → Shunt → GND (unten bei der Einspeisung). MOSFETs und Shunts rücken damit nach unten neben die Sicherungen; der Weg ist nicht länger als heute, weil der Strom ohnehin zur GND-Einspeisung unten zurück muss.
+>
+> **Gehäuse:** Über den Sicherungen eine offene Aussparung in der unteren Schulter mit Kanalnummern 1–12 daneben (24 V = SELV, kein Berührungsschutz nötig). Die Frontplatine muss nicht mehr kürzer sein als die Basis.
+
 ## Eckdaten
 
 | Merkmal | Wert |

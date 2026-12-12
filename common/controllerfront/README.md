@@ -32,7 +32,7 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | USB-C | direkt am RP2040 (UF2), Buchse **stehend in der Front, unter der Magnetkappe**, daneben BOOT und RESET |
 | Anzeige | **adressierbare RGB-LEDs** (WS2812B-2020 o. ä., 5 V) in einer Kette, Pegelwandler 74AHCT1G125 (3,3 V → 5 V) |
 | PROG-LED | **diskrete rote LED** direkt am GPIO (muss auch bei hängender LED-Kette/Firmware gehen) |
-| Taster/Schalter | Schieberegister **74HC165** in Kette (1–4 Stück = bis 32 Eingänge): Kanaltaster, HAND, Schiebeschalter EIN/BUS/AUS |
+| Taster | Schieberegister **74HC165** in Kette (2 Stück = 16 Eingänge bei 12 Kanälen, erweiterbar bis 4): Kanaltaster und HAND |
 | 1-Wire | optional **DS2484** (I²C 0x18) auf der Front, kompatibel zum OpenKNX-OneWire-Modul; Sensorklemme sitzt auf der Basis |
 | Verbindung zur Basis | **X1: 2 × 7 Pins, Raster 2,54 mm** (Buchsenleiste Front, Stiftleiste Basis) |
 
@@ -96,7 +96,7 @@ Alle Signale sind **KNX-/SELV-seitig**. Die Trennung zum Leistungsteil (Isolator
 | 1 | HAND |
 | 2 … n+1 | Kanal 1 … n (ein Lichtpunkt je Kanal) |
 
-**Eingangskette (74HC165):** Bit 0 = HAND-Taster, Bit 1 … n = Kanaltaster 1 … n, danach geräteabhängig (z. B. Schiebeschalter EIN/AUS je Kanal beim Dimmer).
+**Eingangskette (74HC165):** Bit 0 = HAND-Taster, Bit 1 … n = Kanaltaster 1 … n. Alle Geräte haben Taster, keine Schiebeschalter.
 
 **Farbschema (Firmware-Standard, in der ETS änderbar):** grün = ein · grün gedimmt = Dimmwert < 50 % · aus = dunkel · rot = Fehler (Sicherung, FI, Überstrom, Antrieb fehlt) · rot blinkend = Grenzwert · gelb = Handbetrieb · blau = Info (z. B. Messwert-Meldung).
 

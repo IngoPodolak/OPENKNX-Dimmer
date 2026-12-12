@@ -13,4 +13,4 @@ Grundlage ist das OpenKNX-Projekt **OAM-LedDimmer-AB** (GPL-3.0). Für diese Har
 | Summenstrom | Firmware begrenzt die Summe aller Kanäle (Netzteilgrenze als Parameter) |
 | Phasenversatz | PWM der Kanäle zeitlich versetzt (schont Netzteil und Elkos) |
 
-Erstes Aufspielen: USB-C an der Front, Gerät dabei mit 24 V versorgt. Ein leerer RP2040 meldet sich automatisch als Laufwerk; später ist die BOOTSEL-Taste unter der Frontkappe zugänglich.
+Erstes Aufspielen: USB-C an der Front, Gerät dabei mit 24 V versorgt. Ein leerer RP2040 meldet sich automatisch als Laufwerk; später sind BOOT- und RESET-Taste im Servicefeld unter der Frontkappe zugänglich.

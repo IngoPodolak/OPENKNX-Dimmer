@@ -12,9 +12,9 @@ Das Gerät gehört zur **OpenKNX-Gerätefamilie** mit einheitlicher Optik und An
 
 - 12 Kanäle Low-Side-PWM, 10 A je Kanal, MOSFETs 60 V, Freilaufdiode je Kanal
 - Strommessung je Kanal (2 mΩ, INA381) mit Hardware-Überstromabschaltung
-- steckbare Mini-Flachsicherung je Kanal, Erkennung einer ausgelösten Sicherung
-- Schiebeschalter EIN / BUS / AUS je Kanal, wirkt direkt auf die Hardware
-- Duo-LED rot/grün je Kanal, Versorgungs- und HAND-LED
+- steckbare Mini-Flachsicherung je Kanal, **unten bei den Eingangsklemmen von vorne wechselbar** (ohne Abnehmen der Front), Erkennung einer ausgelösten Sicherung
+- Taster je Kanal (wie Schaltaktor und Heizungsaktor), HAND-Taster für Handbetrieb
+- RGB-Lichtpunkt je Kanal (Designrichtlinie Variante 1), NETZ- und HAND-LED
 - Verpolschutz am 24-V-Eingang, KNX galvanisch getrennt
 - USB-C an der Front zum Aufspielen der Firmware
 - WAGO-Hebelklemmen, Versorgung doppelt zum Durchbrücken
