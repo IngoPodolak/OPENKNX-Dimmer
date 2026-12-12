@@ -41,10 +41,10 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | Verbraucher | 5 V | Bemerkung |
 |---|---|---|
 | RP2040 + Flash (über LDO) | ca. 30 mA | bei 125 MHz, beide Kerne |
-| 26 RGB-LEDs Ruhestrom | ca. 20 mA | 2 Geräte-LEDs + 24 Kanal-Lichtpunkte (Variante „Doppelpunkt“) |
-| 26 RGB-LEDs leuchtend | ca. 30–50 mA | Firmware begrenzt die Helligkeit (Standard 15 %, nachts dimmbar) |
+| 14 RGB-LEDs Ruhestrom | ca. 10–14 mA | 2 Geräte-LEDs + 12 Kanal-Lichtpunkte (Variante 1) |
+| 14 RGB-LEDs leuchtend | ca. 20–30 mA | Firmware begrenzt die Helligkeit (Standard 15 %, nachts dimmbar) |
 | 74HC165, DS2484, Isolator-Seite 1 | < 5 mA | |
-| **Summe** | **ca. 85–105 mA** | entspricht ca. 0,5 W → ca. 20–25 mA Busstrom (mit Wandlerverlusten) |
+| **Summe** | **ca. 65–80 mA** | entspricht ca. 0,4 W → ca. 15–20 mA Busstrom (mit Wandlerverlusten) |
 
 Die Firmware begrenzt die Summe der LED-Helligkeit, damit 40 mA Busstrom nie überschritten werden.
 
@@ -94,7 +94,7 @@ Alle Signale sind **KNX-/SELV-seitig**. Die Trennung zum Leistungsteil (Isolator
 |---|---|
 | 0 | NETZ (Basis versorgt und Verbindung zur Basis aktiv) |
 | 1 | HAND |
-| 2 … | Kanal 1 … n (bei „Doppelpunkt“: je Kanal Zustand, dann Fehler/Info) |
+| 2 … n+1 | Kanal 1 … n (ein Lichtpunkt je Kanal) |
 
 **Eingangskette (74HC165):** Bit 0 = HAND-Taster, Bit 1 … n = Kanaltaster 1 … n, danach geräteabhängig (z. B. Schiebeschalter EIN/AUS je Kanal beim Dimmer).
 
@@ -125,7 +125,8 @@ Alle Signale sind **KNX-/SELV-seitig**. Die Trennung zum Leistungsteil (Isolator
 - Gerätespalte rechts: NETZ- und HAND-LED, ca. 11,5 mm.
 - Dazwischen das Kanalfeld, Raster je Gerät (z. B. 6 TE: 12 Kanäle).
 - Zwei Breiten: **6 TE (105 mm)** und **12 TE (210 mm)**. Der Kern ist in KiCad ein wiederverwendbarer Block (hierarchisches Blatt + gleiche Platzierung).
-- Die Frontoptik (Lichtpunkt, Doppelpunkt, Leuchttaster usw.) wird nach Auswahl der Vorschaubilder festgelegt.
+- **Frontoptik: Variante 1 „Lichtpunkt“** (festgelegt 12.12.2026): je Kanal ein runder RGB-Lichtpunkt hinter klarem Fenster Ø 2,2 mm, Nummer darüber, Bedienelement darunter. Vorlage: `vorschau/Frontoptik_01_lichtpunkt.png`. Die übrigen Vorschaubilder bleiben nur als Referenz.
+- Die Geräte-LED oben rechts heißt **NETZ** (in den Vorschaubildern noch „BUS“ beschriftet).
 
 ## 9. Umstellung der Geräte
 
@@ -138,7 +139,7 @@ Alle Signale sind **KNX-/SELV-seitig**. Die Trennung zum Leistungsteil (Isolator
 ## 10. Vor der Umsetzung prüfen
 
 1. NanoBCU V2, Variante VCC2 = 5 V: maximal entnehmbarer Strom an VCC2 laut OpenKNX-Wiki.
-2. WS2812B-2020 bzw. Alternative: Ruhestrom und Verfügbarkeit bei JLCPCB.
+2. WS2812B-2020 bzw. Alternative: Ruhestrom, Verfügbarkeit bei JLCPCB und Lichtausbeute durch das Ø-2,2-mm-Fenster.
 3. ISO7741: Kanalrichtung (3 hin, 1 zurück) gegen die Belegung in Abschnitt 3.
 4. UART-Bootloader für den Basis-RP2040 (zweite Stufe im Flash) auswählen.
 5. Bauhöhe USB-C stehend unter der Magnetkappe.

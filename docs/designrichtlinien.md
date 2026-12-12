@@ -5,6 +5,7 @@
 > - **Die Frontplatine ist ein kompletter KNX-Controller** (NanoBCU, RP2040, Flash, USB-C, Anzeige, Bedienung), gleich in allen Geräten → [`common/controllerfront/`](../common/controllerfront/README.md).
 > - **USB-C sitzt vorne in der Front unter der Magnetkappe**, nicht mehr neben der KNX-Klemme. Die **KNX-Klemme bleibt unten** auf der Grundplatine.
 > - **Status-LEDs sind adressierbare RGB-LEDs** (eine Datenleitung). Nur die PROG-LED bleibt eine einzelne rote LED.
+> - **Frontoptik: Variante 1 „Lichtpunkt“** – ein runder RGB-Lichtpunkt je Kanal.
 > - Die **galvanische Trennung** (ISO7741) sitzt auf der Grundplatine. Am Verbinder Front ↔ Basis liegen nur KNX-/SELV-Signale.
 
 Jedes neue Gerät und jede Variante wird zuerst gegen diese Liste geprüft.
@@ -22,8 +23,8 @@ Abweichungen stehen begründet in der README des jeweiligen Geräts.
 | LED-Fenster | klar (transparentes Filament) |
 | Frontkappe | magnetisch, mit Gerätename, Kanalnummern, „OpenKNX“ |
 | Frontblende | links Servicefeld (KNX, PROG-LED, PROG, USB-C, BOOT, RESET), Mitte Kanalfeld, rechts Gerätespalte (NETZ, HAND), Typzeile unten |
-| Kanalanzeige | adressierbare RGB-LED(s) je Kanal. **Form und Anzahl der Lichtpunkte je Kanal: offen**, Auswahl aus den Vorschaubildern (Lichtpunkt, Doppelpunkt, Lichtbalken, Leuchttaster, …) |
-| Geräte-LEDs | NETZ und HAND als RGB-LEDs in derselben Kette; PROG diskret rot |
+| Kanalanzeige | **Variante 1 „Lichtpunkt“** (festgelegt 12.12.2026): **ein runder RGB-Lichtpunkt je Kanal** (adressierbare LED hinter klarem, rundem Fenster Ø 2,2 mm), Kanalnummer darüber, Bedienelement darunter, Beschriftungsfeld darunter. Der Zustand wird nur über die Farbe gezeigt. Vorlage: `common/controllerfront/vorschau/Frontoptik_01_lichtpunkt.png` |
+| Geräte-LEDs | NETZ und HAND als runde RGB-Lichtpunkte (wie Kanäle) in derselben Kette, rechte Gerätespalte; PROG diskret rot im Servicefeld links |
 | Bedienelement je Kanal | Taster unter der Anzeige (geräteabhängig auch Schiebeschalter EIN/BUS/AUS), dazu PROG, BOOT und RESET im Servicefeld |
 | LED-Farben (Standard) | grün = ein; grün gedimmt = Dimmwert < 50 %; rot = Fehler (Sicherung/FI/Überstrom/Antrieb fehlt); rot blinkend = Grenzwert; gelb = Handbetrieb; blau = Info |
 
@@ -37,7 +38,7 @@ Ansicht **von vorne im eingebauten Zustand**:
    │  K1   K2   K3   …                                     Kn   │   ← Grundplatine (Schulter oben)
    ├────────────────────────────────────────────────────────────┤
    │ KNX    1    2    3    …   Kanalnummern            n   NETZ │
-   │ PROG●  ●    ●    ●    RGB-Anzeige                 ●   ●    │   ← Frontplatine (Buckel)
+   │ PROG●  ●    ●    ●    RGB-Lichtpunkt je Kanal     ●   ●    │   ← Frontplatine (Buckel)
    │ [P]   [T]  [T]  [T]   Taster                     [T]  HAND │      = Controllerfront
    │ USB-C                                                      │
    │ BOOT RST   ▭▭▭▭▭▭▭▭  Beschriftungsfeld                     │
