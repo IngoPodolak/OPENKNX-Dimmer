@@ -8,6 +8,8 @@
 > - **Ausfallzustand in Hardware:** Ein Wächter (74LVC1G123) auf der Basis schaltet die Ausgaberegister ab, wenn die Front 200 ms lang keine Übernahme-Impulse schickt (Busausfall, Absturz). Was „ab“ je Gerät bedeutet, steht in der Geräte-README.
 > - X1 (2 × 7) bekommt dafür eine neue Belegung, Pin 14 ist eine **Kennung der Basis** (Widerstand → ADC der Front).
 >
+> - **Gehäuse (Ergänzung 12.12.2026):** gleiche Höhen für alle Geräte, Klemmenblende (nur Klemmen sichtbar), runde Tastenkappen – siehe Abschnitt 3.1.
+>
 > Unverändert aus der 3. Fassung: Controllerfront mit NanoBCU, RP2040, USB-C vorne unter der Magnetkappe, RGB-Lichtpunkt je Kanal, Taster bei allen Geräten, KNX-Klemme unten auf der Basis, alle Anschlüsse unten (Eingänge) bzw. oben (Abgänge).
 
 Jedes neue Gerät und jede Variante wird zuerst gegen diese Liste geprüft.
@@ -72,6 +74,24 @@ Ansicht **von vorne im eingebauten Zustand**:
   - Verbindung über **X1: 2 × 7 Pins, Raster 2,54 mm**, einheitliche Belegung siehe [`common/controllerfront/`](../common/controllerfront/README.md#3-verbinder-x1-front--basis).
 
 Alle Signale an X1 sind SELV (KNX-Seite). Netzspannung kommt nie auf die Frontplatine.
+
+### 3.1 Gehäuse (gemeinsame Vorgabe, Stand 12.12.2026)
+
+Gilt für alle Geräte der Familie; nach dem ersten Prototyp sind Anpassungen nur am Gehäuse möglich.
+
+| Maß (über der Hutschienen-Auflage) | mm |
+|---|---|
+| Unterkante Basisplatine | 22,0 |
+| Stapelabstand Basis → Controllerfront | 22,0 (Unterkante Front 45,6) |
+| Schulter (Unterkante Frontteil) | 44,0 |
+| Frontfläche (Oberkante Magnetkappe) | 58,8 |
+
+- **Klemmenbereich oben und unten:** Das Oberteil ist über den Klemmen offen. Eine **Klemmenblende** (eigenes Druckteil, 1,6 mm, flach gedruckt, Schrift weiß) liegt auf Höhe der Klemmenoberkante und deckt die Basisplatine vollständig ab – **sichtbar sind nur die WAGO-Klemmen** (mit 0,3 mm Luft ringsum), der KNX-Stecker und ggf. die Kanalsicherungen. Hebel lassen sich ganz aufschwenken. Beschriftung direkt an den Klemmen auf der Blende.
+- Die Außenwand hat je Klemmenleiste eine Leitereinführung; die Blende liegt auf Leisten an Seitenwänden, Außenwand und unter dem Frontteil.
+- **KNX-Stecker:** Fenster mit seitlicher Griffmulde zum Abziehen.
+- **Tasten:** runde Tastenkappen (Ø 4,4 mm, Fase oben), im Frontdeckel geführt, Kragen unter dem Deckel, Stößel direkt auf den SMD-Taster der Front. **Keine Federzungen.** Die Kappe steht 0,4 mm über die Magnetkappe.
+- PROG, BOOT und RESET bleiben versenkt (mit Stift bedienen).
+- Bauteile, die unter der Basis hängen (z. B. Netzteilmodul), bekommen bei Bedarf eine Tasche im Boden.
 
 ## 4. Elektronik-Basis
 
