@@ -6,6 +6,8 @@ Offener Nachbau eines KNX-LED-Dimmers (Constant Voltage, 12 Kanäle à 10 A) auf
 
 Das Gerät gehört zur **OpenKNX-Gerätefamilie** mit einheitlicher Optik und Anschlusslogik, siehe [docs/designrichtlinien.md](docs/designrichtlinien.md).
 
+> **Umstellung auf die gemeinsame Controllerfront (Designrichtlinie 3. Fassung, 12.12.2026):** NanoBCU, RP2040, USB-C und adressierbare RGB-LEDs wandern auf die Frontplatine, die Trennung (ISO7741) auf die Basis. Konzept, Blockschaltbild und Pinbelegung: [`common/controllerfront/`](common/controllerfront/README.md). Die KiCad-Daten dieses Geräts sind noch auf dem alten Stand und werden nachgezogen.
+
 ## Merkmale
 
 - 12 Kanäle Low-Side-PWM, 10 A je Kanal, MOSFETs 60 V, Freilaufdiode je Kanal

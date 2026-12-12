@@ -1,0 +1,15 @@
+Pin;Signal;Richtung;Bemerkung
+1;KNX+;Basis->Front;von der KNX-Klemme unten auf der Basis
+2;KNX-;Basis->Front;
+3;GND;-;GND der KNX-/SELV-Seite
+4;GND;-;GND der KNX-/SELV-Seite
+5;+5V_F;Front->Basis;max. 50 mA, nur SELV-Insel
+6;+3V3_F;Front->Basis;max. 20 mA, Seite 1 ISO7741
+7;LINK_TX;Front->Basis;UART1 TX, ISO7741 Kanal A
+8;LINK_RX;Basis->Front;UART1 RX, ISO7741 Kanal D (Rueckkanal)
+9;BASE_RUN;Front->Basis;low = Reset Basis-Controller, ISO7741 Kanal B
+10;BASE_BOOT;Front->Basis;high = UART-Bootloader, ISO7741 Kanal C
+11;I2C_SDA;bidirektional;nur SELV-Insel
+12;I2C_SCL;Front->Basis;nur SELV-Insel
+13;1WIRE;bidirektional;zur 1-Wire-Klemme auf der Basis (DS2484 auf der Front)
+14;IRQ;Basis->Front;open drain, low-aktiv, nur SELV-Insel
