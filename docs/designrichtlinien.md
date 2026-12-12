@@ -1,13 +1,14 @@
 # OpenKNX-Designrichtlinie (gemeinsame Basis aller Geräte)
 
-> Stand 12.12.2026, **3. Fassung**. Gilt gleichlautend in allen Geräte-Repositories (Schaltaktor, LED-Dimmer, Heizungsaktor, …).
-> Neu gegenüber der 2. Fassung:
-> - **Die Frontplatine ist ein kompletter KNX-Controller** (NanoBCU, RP2040, Flash, USB-C, Anzeige, Bedienung), gleich in allen Geräten → [`common/controllerfront/`](../common/controllerfront/README.md).
-> - **USB-C sitzt vorne in der Front unter der Magnetkappe**, nicht mehr neben der KNX-Klemme. Die **KNX-Klemme bleibt unten** auf der Grundplatine.
-> - **Status-LEDs sind adressierbare RGB-LEDs** (eine Datenleitung). Nur die PROG-LED bleibt eine einzelne rote LED.
-> - **Frontoptik: Variante 1 „Lichtpunkt“** – ein runder RGB-Lichtpunkt je Kanal, **Taster bei allen Geräten**.
-> - **Kanalsicherungen** sitzen unten auf der Schulter bei den Eingangsklemmen, nicht hinter der Front.
-> - Die **galvanische Trennung** (ISO7741) sitzt auf der Grundplatine. Am Verbinder Front ↔ Basis liegen nur KNX-/SELV-Signale.
+> Stand 12.12.2026, **4. Fassung**. Gilt gleichlautend in allen Geräte-Repositories (Schaltaktor, LED-Dimmer, Heizungsaktor, …).
+> Neu gegenüber der 3. Fassung:
+> - **Es gibt nur noch einen Controller: den RP2040 der Controllerfront.** Die Basis hat **keinen eigenen Mikrocontroller** mehr (spart Platz, zweite Firmware und das LINK-Protokoll).
+> - Die Front steuert die Basis direkt über **SPI durch einen 6-Kanal-Isolator ISO7762** auf der Basis (4 Leitungen hin, 2 zurück, verstärkt, 8 mm + Frässchlitz).
+> - Auf der Basis sitzen nur noch einfache Bausteine an diesem SPI: Ausgaberegister (74HC595/TPIC6B595/TLC5925), Messwandler (z. B. ADS131M08, MCP3204), Eingangskette (74HC165).
+> - **Ausfallzustand in Hardware:** Ein Wächter (74LVC1G123) auf der Basis schaltet die Ausgaberegister ab, wenn die Front 200 ms lang keine Übernahme-Impulse schickt (Busausfall, Absturz). Was „ab“ je Gerät bedeutet, steht in der Geräte-README.
+> - X1 (2 × 7) bekommt dafür eine neue Belegung, Pin 14 ist eine **Kennung der Basis** (Widerstand → ADC der Front).
+>
+> Unverändert aus der 3. Fassung: Controllerfront mit NanoBCU, RP2040, USB-C vorne unter der Magnetkappe, RGB-Lichtpunkt je Kanal, Taster bei allen Geräten, KNX-Klemme unten auf der Basis, alle Anschlüsse unten (Eingänge) bzw. oben (Abgänge).
 
 Jedes neue Gerät und jede Variante wird zuerst gegen diese Liste geprüft.
 Abweichungen stehen begründet in der README des jeweiligen Geräts.
@@ -66,8 +67,8 @@ Ansicht **von vorne im eingebauten Zustand**:
 
 - Hutschiene (TH35), Breite in TE (1 TE = 17,5 mm), DIN 43880; Aufputz-Variante mit anderem Gehäuseunterteil.
 - **Zwei Platinen übereinander:**
-  - **Grundplatine (Basis):** Klemmen oben/unten, Versorgung, Leistungsteil, Messung, Basis-Controller, SELV-Insel mit KNX-Klemme und Isolator.
-  - **Frontplatine (Controllerfront):** NanoBCU, RP2040, Flash, USB-C, RGB-LEDs, Taster. Bei allen Geräten gleich, nur Breite (6 TE / 12 TE) und Kanalzahl ändern sich.
+  - **Grundplatine (Basis):** Klemmen oben/unten, Versorgung, Leistungsteil, Messung, SELV-Insel mit KNX-Klemme und Isolator ISO7762, Ausgaberegister, Messwandler, Wächter – **kein Mikrocontroller**.
+  - **Frontplatine (Controllerfront):** NanoBCU, RP2040 (einziger Controller des Geräts), Flash, USB-C, RGB-LEDs, Taster. Bei allen Geräten gleich, nur Breite (6 TE / 12 TE) und Kanalzahl ändern sich.
   - Verbindung über **X1: 2 × 7 Pins, Raster 2,54 mm**, einheitliche Belegung siehe [`common/controllerfront/`](../common/controllerfront/README.md#3-verbinder-x1-front--basis).
 
 Alle Signale an X1 sind SELV (KNX-Seite). Netzspannung kommt nie auf die Frontplatine.
@@ -78,14 +79,14 @@ Alle Signale an X1 sind SELV (KNX-Seite). Netzspannung kommt nie auf die Frontpl
 |---|---|
 | KNX | OpenKNX **NanoBCU V2** (NCN5130, VCC2 = 5 V) auf der Front |
 | Front-Controller | RP2040 + 16 MB QSPI-Flash, **nur busversorgt**, USB-C direkt am RP2040 (UF2) |
-| Handbetrieb | **nur mit Busspannung** (festgelegt 12.12.2026): ohne KNX-Bus sind Taster und Anzeige aus, die Ausgänge behalten ihren Zustand bzw. gehen in den Ausfallzustand des Basis-Controllers. Keine zusätzliche Versorgung der Front aus der Basis |
+| Handbetrieb | **nur mit Busspannung** (festgelegt 12.12.2026): ohne KNX-Bus sind Taster und Anzeige aus; der Wächter auf der Basis schaltet die Ausgänge in den Ausfallzustand des Geräts (z. B. bistabile Relais halten, Ventile stromlos). Keine zusätzliche Versorgung der Front aus der Basis |
 | Anzeige | adressierbare RGB-LEDs (WS2812B-2020 o. ä.) in einer Kette; PROG-LED diskret |
 | Bedienung | 74HC165 in Kette (bis 32 Eingänge) |
-| Basis-Controller | RP2040 + Flash auf der Basis: Schalten (auch im Nulldurchgang), PWM, Messung, Sicherungsüberwachung |
-| Verbindung Front ↔ Basis | UART (LINK) über **ISO7741** auf der Basis, Lebenszeichen alle 100 ms, Basis-Firmware wird von der Front aus aktualisiert |
+| Basis | **kein Controller** (4. Fassung): Ausgaberegister, Messwandler und Eingangskette am SPI der Front; Nulldurchgang, PWM und Messung macht der RP2040 der Front (Isolator-Laufzeit < 20 ns) |
+| Verbindung Front ↔ Basis | **SPI über ISO7762** auf der Basis (SCK, MOSI, CS_ADC, LATCH hin · MISO, IRQ zurück), Wächter an LATCH |
 | Netzspannung im Gerät | nur gekapseltes Netzteilmodul (z. B. Hi-Link) mit Feinsicherung träge und Varistor, **kein** Kondensatornetzteil |
-| Trennung Netz ↔ KNX/SELV | verstärkte Isolierung: ISO7741 (breites SOIC-16) mit **8 mm** Luft-/Kriechstrecke plus Frässchlitz darunter; auch beim 24-V-Dimmer (KNX bleibt potentialfrei) |
-| Firmware | OpenKNX-Stack, Updates über KNX (ETS) und USB-C, beide aktualisieren auch die Basis |
+| Trennung Netz ↔ KNX/SELV | verstärkte Isolierung: **ISO7762** (breites SOIC-16, 4/2 Kanäle) mit **8 mm** Luft-/Kriechstrecke plus Frässchlitz darunter; auch beim 24-V-Dimmer (KNX bleibt potentialfrei) |
+| Firmware | OpenKNX-Stack, **eine** Firmware je Gerät (nur auf der Front), Updates über KNX (ETS) und USB-C |
 
 ## 5. Isolationsabstände (Layout)
 
@@ -115,7 +116,7 @@ leistung/    KiCad-Projekt Grundplatine (Basis)
 front/       KiCad-Projekt Frontplatine (Controllerfront)
 fertigung/   Ausgabe für JLCPCB (wird erzeugt)
 gehaeuse/    3D-Druck-Dateien
-firmware/    OpenKNX-Firmware (Front) und Basis-Firmware
+firmware/    OpenKNX-Firmware (läuft nur auf der Front)
 ```
 
 Sobald die Controllerfront als KiCad-Block existiert, wird `common/` in ein eigenes Repository ausgelagert und als Git-Submodul eingebunden.

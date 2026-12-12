@@ -3,10 +3,10 @@ GPIO;Funktion
 1;KNX_RX (UART0) <- NanoBCU
 2;KNX_SAVE (Busspannungsausfall)
 3;Reserve (Testpad)
-4;LINK_TX (UART1)
-5;LINK_RX (UART1)
-6;BASE_RUN
-7;BASE_BOOT
+4;SPI0 MISO <- X1 (Basis)
+5;CS_ADC -> X1
+6;SPI0 SCK -> X1
+7;SPI0 MOSI -> X1
 8;LED_DATA -> 74AHCT1G125 -> RGB-Kette
 9;PROG_LED (diskret rot)
 10;PROG_BTN
@@ -14,11 +14,11 @@ GPIO;Funktion
 12;IN_LOAD (74HC165 /PL)
 13;IN_DATA (74HC165 QH)
 14;IRQ von X1
-15;Reserve (Testpad)
-16;I2C0 SDA
+15;LATCH -> X1 (Uebernahme + Waechter)
+16;I2C0 SDA (DS2484)
 17;I2C0 SCL
 18-25;Reserve
 26;ADC0 KNX-Busspannung (Teiler)
 27;ADC1 +5V-Ueberwachung
-28;ADC2 NTC Fronttemperatur (optional)
+28;ADC2 BASE_ID
 29;Reserve

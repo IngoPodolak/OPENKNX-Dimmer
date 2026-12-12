@@ -4,7 +4,7 @@
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
   </defs>
   <text x="20" y="30" font-size="20" font-weight="bold">OpenKNX-Controllerfront – Blockschaltbild</text>
-  <text x="20" y="50" fill="#555">Front = kompletter KNX-Controller (busversorgt) · Basis = Klemmen, Versorgung, Leistungsteil · Trennung auf der Basis</text>
+  <text x="20" y="50" fill="#555">Front = einziger Controller (busversorgt) · Basis ohne MCU: Klemmen, Versorgung, Leistungsteil, SPI-Bausteine · Trennung auf der Basis</text>
 
   <!-- Front -->
   <rect x="20" y="70" width="560" height="330" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="2"/>
@@ -63,7 +63,7 @@
   <rect x="40" y="350" width="520" height="34" rx="4" fill="#ffd966" stroke="#8a6d00"/>
   <text x="300" y="372" text-anchor="middle" font-weight="bold">X1 · 2 × 7 · 2,54 mm · nur KNX-/SELV-Signale</text>
   <path d="M380,165 H405 V348" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
-  <text x="412" y="325" font-size="10">LINK (UART1) · RUN · BOOT</text><text x="412" y="338" font-size="10">I²C · 1WIRE · IRQ</text>
+  <text x="412" y="325" font-size="10">SPI (4 hin · 2 zurück)</text><text x="412" y="338" font-size="10">1WIRE · BASE_ID</text>
 
   <!-- Base -->
   <rect x="20" y="420" width="960" height="185" rx="10" fill="#f6f6f6" stroke="#555" stroke-width="2"/>
@@ -79,17 +79,17 @@
   <text x="122" y="410" font-size="10">KNX+/−</text>
 
   <rect x="230" y="485" width="150" height="90" rx="5" fill="#fff" stroke="#d35400" stroke-width="2"/>
-  <text x="305" y="510" text-anchor="middle" font-weight="bold">ISO7741</text>
+  <text x="305" y="510" text-anchor="middle" font-weight="bold">ISO7762</text>
   <text x="305" y="527" text-anchor="middle">verstärkt, 8 mm</text>
   <text x="305" y="543" text-anchor="middle">+ Frässchlitz</text>
-  <text x="305" y="562" text-anchor="middle" font-size="11" fill="#555">3 hin · 1 zurück</text>
+  <text x="305" y="562" text-anchor="middle" font-size="11" fill="#555">4 hin · 2 zurück</text>
   <line x1="330" y1="483" x2="330" y2="386" stroke="#333" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
   <line x1="350" y1="462" x2="350" y2="600" stroke="#d35400" stroke-width="3" stroke-dasharray="8 4"/>
 
   <rect x="420" y="465" width="160" height="80" rx="6" fill="#fff" stroke="#333"/>
-  <text x="500" y="490" text-anchor="middle" font-weight="bold">Basis-Controller</text>
-  <text x="500" y="508" text-anchor="middle">RP2040 + Flash</text>
-  <text x="500" y="526" text-anchor="middle" font-size="11" fill="#555">UART-Bootloader</text>
+  <text x="500" y="490" text-anchor="middle" font-weight="bold">SPI-Bausteine</text>
+  <text x="500" y="508" text-anchor="middle">Register · Messwandler</text>
+  <text x="500" y="526" text-anchor="middle" font-size="11" fill="#555">Wächter (74LVC1G123)</text>
   <line x1="380" y1="530" x2="418" y2="515" stroke="#333" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
 
   <rect x="620" y="455" width="170" height="60" rx="6" fill="#fff" stroke="#333"/>
@@ -117,10 +117,10 @@
   <text x="637" y="178">meldet „Versorgung fehlt“ auf den Bus.</text>
   <text x="625" y="202">• Isolator auf der Basis: Front sieht nie</text>
   <text x="637" y="220">Netzspannung, X1 ist immer SELV.</text>
-  <text x="625" y="244">• Basis-Controller macht Echtzeit (PWM,</text>
-  <text x="637" y="262">Nulldurchgang, Messung).</text>
+  <text x="625" y="244">• Front macht auch Echtzeit (PWM,</text>
+  <text x="637" y="262">Nulldurchgang, Messung) über SPI.</text>
   <text x="625" y="286">• Ein Update (ETS oder USB-C) aktualisiert</text>
-  <text x="637" y="304">Front und Basis über LINK.</text>
+  <text x="637" y="304">die Front – Basis ohne Firmware.</text>
   <text x="625" y="328">• Alle Status-LEDs adressierbar, nur PROG</text>
   <text x="637" y="346">bleibt diskret.</text>
   <line x1="625" y1="370" x2="660" y2="370" stroke="#d35400" stroke-width="3" stroke-dasharray="8 4"/>

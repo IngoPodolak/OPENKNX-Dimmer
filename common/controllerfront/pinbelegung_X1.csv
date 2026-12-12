@@ -4,12 +4,12 @@ Pin;Signal;Richtung;Bemerkung
 3;GND;-;GND der KNX-/SELV-Seite
 4;GND;-;GND der KNX-/SELV-Seite
 5;+5V_F;Front->Basis;max. 50 mA, nur SELV-Insel
-6;+3V3_F;Front->Basis;max. 20 mA, Seite 1 ISO7741
-7;LINK_TX;Front->Basis;UART1 TX, ISO7741 Kanal A
-8;LINK_RX;Basis->Front;UART1 RX, ISO7741 Kanal D (Rueckkanal)
-9;BASE_RUN;Front->Basis;low = Reset Basis-Controller, ISO7741 Kanal B
-10;BASE_BOOT;Front->Basis;high = UART-Bootloader, ISO7741 Kanal C
-11;I2C_SDA;bidirektional;nur SELV-Insel
-12;I2C_SCL;Front->Basis;nur SELV-Insel
+6;+3V3_F;Front->Basis;max. 20 mA, Seite 1 ISO7762
+7;SPI_SCK;Front->Basis;ISO7762 Kanal A
+8;SPI_MOSI;Front->Basis;ISO7762 Kanal B
+9;SPI_MISO;Basis->Front;ISO7762 Kanal E (Rueckkanal)
+10;CS_ADC;Front->Basis;low = Messwandler aktiv, ISO7762 Kanal C
+11;LATCH;Front->Basis;Uebernahme Ausgaenge/Eingaenge + Waechter, ISO7762 Kanal D
+12;IRQ;Basis->Front;low-aktiv (z. B. DRDY), ISO7762 Kanal F (Rueckkanal)
 13;1WIRE;bidirektional;zur 1-Wire-Klemme auf der Basis (DS2484 auf der Front)
-14;IRQ;Basis->Front;open drain, low-aktiv, nur SELV-Insel
+14;BASE_ID;Basis->Front;Widerstand nach GND auf der Basis, ADC2 der Front
