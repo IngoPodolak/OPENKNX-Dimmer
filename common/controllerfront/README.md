@@ -20,6 +20,7 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | Einzeln prüfbar | Die Front lässt sich allein über USB-C flashen und am KNX testen, ohne Netzspannung. |
 | Front sieht nie Netzspannung | Die galvanische Trennung sitzt auf der **Basis**. Am Verbinder X1 liegen nur KNX-/SELV-Signale. |
 | Logik am Bus versorgt | Fällt die Versorgung der Basis aus (L+N bzw. 24 V), bleibt das Gerät in der ETS erreichbar und meldet „Versorgung fehlt“ bzw. „Vorsicherung ausgelöst“ auf den Bus. |
+| Handbetrieb nur mit Bus | Bewusst so festgelegt: Die Front wird **nur** aus dem Bus versorgt, ohne Busspannung gibt es keinen Handbetrieb. Das hält den Aufbau einfach (kein zweiter, isolierter Wandler). Der Basis-Controller bestimmt bei Busausfall den Zustand der Ausgänge (Parameter „Verhalten bei Busspannungsausfall“, Lebenszeichen über LINK). |
 | Echtzeit bleibt auf der Basis | Schalten im Nulldurchgang, PWM und Messung macht der Basis-Controller. Die Front schickt nur Befehle. |
 
 ## 2. Aufbau

@@ -78,6 +78,7 @@ Alle Signale an X1 sind SELV (KNX-Seite). Netzspannung kommt nie auf die Frontpl
 |---|---|
 | KNX | OpenKNX **NanoBCU V2** (NCN5130, VCC2 = 5 V) auf der Front |
 | Front-Controller | RP2040 + 16 MB QSPI-Flash, **nur busversorgt**, USB-C direkt am RP2040 (UF2) |
+| Handbetrieb | **nur mit Busspannung** (festgelegt 12.12.2026): ohne KNX-Bus sind Taster und Anzeige aus, die Ausgänge behalten ihren Zustand bzw. gehen in den Ausfallzustand des Basis-Controllers. Keine zusätzliche Versorgung der Front aus der Basis |
 | Anzeige | adressierbare RGB-LEDs (WS2812B-2020 o. ä.) in einer Kette; PROG-LED diskret |
 | Bedienung | 74HC165 in Kette (bis 32 Eingänge) |
 | Basis-Controller | RP2040 + Flash auf der Basis: Schalten (auch im Nulldurchgang), PWM, Messung, Sicherungsüberwachung |
