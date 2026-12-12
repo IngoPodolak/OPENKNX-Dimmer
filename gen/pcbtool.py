@@ -162,8 +162,8 @@ class Board:
 
     def rules(self, clearance=0.2, track=0.25, via_d=0.3, via_s=0.6):
         ds = self.b.GetDesignSettings()
-        ds.m_MinClearance = FromMM(0.15)
-        ds.m_TrackMinWidth = FromMM(0.15)
+        ds.m_MinClearance = FromMM(min(0.15, clearance))
+        ds.m_TrackMinWidth = FromMM(min(0.15, track))
         ds.m_ViasMinSize = FromMM(0.45)
         ds.m_MinThroughDrill = FromMM(0.2)
         ds.m_CopperEdgeClearance = FromMM(0.3)
@@ -215,6 +215,20 @@ def fanout(bd, nets, via_d=0.3, via_s=0.6, clr=0.22, ep_nets=None, layers_ok=Non
             m = r + (0.05 if n == net else clr)
             if a - m < x < d + m and c - m < y < e + m:
                 return False
+        return True
+
+    def path_free(x0, y0, x1, y1, w, net, own, layer):
+        """Bahn vom Pad zum Via darf keine fremden Pads/Bahnen schneiden."""
+        m = w / 2 + clr
+        n_s = max(2, int(math.hypot(x1 - x0, y1 - y0) / 0.1))
+        for k in range(1, n_s + 1):
+            x = x0 + (x1 - x0) * k / n_s
+            y = y0 + (y1 - y0) * k / n_s
+            for (a, c, d, e, n, o) in obst:
+                if n == net or (o is not None and o == own):
+                    continue
+                if a - m < x < d + m and c - m < y < e + m:
+                    return False
         return True
 
     added = 0
@@ -269,8 +283,9 @@ def fanout(bd, nets, via_d=0.3, via_s=0.6, clr=0.22, ep_nets=None, layers_ok=Non
             for dist in dists:
                 for ang in angs:
                     x, y = px + dist * math.cos(ang), py + dist * math.sin(ang)
-                    if free(x, y, n, (f.GetReference(), p.GetNumber(), p.GetPosition().x, p.GetPosition().y)):
-                        L = pcbnew.F_Cu if p.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu
+                    own = (f.GetReference(), p.GetNumber(), p.GetPosition().x, p.GetPosition().y)
+                    L = pcbnew.F_Cu if p.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu
+                    if free(x, y, n, own) and path_free(px, py, x, y, tw, n, own, L):
                         tr = bd.track((px, py), (x, y), tw, L, n)
                         bd.via(x, y, n, via_d, via_s)
                         obst.append((x - r, y - r, x + r, y + r, n, None))

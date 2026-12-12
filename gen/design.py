@@ -208,8 +208,8 @@ for i in range(1, NCH + 1):
     add(f"Q{i}", P, L + "PG-TDSON-8-FL_L5.0-W6.0-P1.27-LS6.2-BL", "BSC016N06NS 60V",
         {"1": f"SH{i}", "2": f"SH{i}", "3": f"SH{i}", "4": f"G{i}", "5": f"CH{i}", "6": f"CH{i}",
          "7": f"CH{i}", "8": f"CH{i}"}, mpn="BSC016N06NS", lcsc="C454269")
-    add(f"DF{i}", P, L + "SMA_L4.4-W2.8-LS5.4-R-RD", "SS54 Freilauf", {"1": f"CH{i}", "2": "+24V"},
-        mpn="SS54", lcsc="C22452", side="B")
+    add(f"DF{i}", P, L + "SOD-123FL_L2.8-W1.9-LS3.7-RD", "Schottky 60V 3A Freilauf", {"1": f"CH{i}", "2": "+24V"},
+        mpn="S-LMBR360FT1G", lcsc="C5383051", side="B")
     add(f"RS{i}", P, L + "RES-SMD_L6.4-W3.2-1", "2mR 3W", {"1": f"SH{i}", "2": f"SF{i}"},
         mpn="HoLLR2512-3W-2mR-1%", lcsc="C2994640")
     add(f"UA{i}", P, VSSOP10, "INA381A3",

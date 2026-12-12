@@ -19,7 +19,7 @@ SEP_X = 16.0         # 24-V-Kupfer ab hier (unterhalb SEP_Y)
 SEP_Y = 36.5
 ISL_Y = 44.0
 LANE_W = 1.8
-YA, YB = 36.2, 64.0  # Schrägbereich der SF-Bahnen
+YA, YB = 37.4, 64.0  # Schrägbereich der SF-Bahnen
 
 
 def rect(x0, y0, x1, y1):
@@ -43,7 +43,7 @@ def lane_path(i):
     x = XQ[i - 1]
     lx = lane_x(i)
     fx, fy = fuse_xy(i)
-    return [(x, 34.6), (x, YA), (lx, YB), (lx, fy - F_DY - 1.7)]
+    return [(x, 35.6), (x, YA), (lx, YB), (lx, fy - F_DY - 1.7)]
 
 
 def make(stage="route"):
@@ -94,17 +94,17 @@ def make(stage="route"):
         # Freilaufdiode (Unterseite): Anode -> CH-Via, Kathode -> +24V-Ebene
         (ax, ay), = bd.pad_xy(f"DF{i}", "1")
         (kx, ky), = bd.pad_xy(f"DF{i}", "2")
-        bd.track((ax, ay), (ax, 19.9), 1.0, B, ch)
-        bd.via(ax, 19.9, ch, drill=0.4, size=0.8)
-        bd.via(kx, ky + 1.6, "+24V", drill=0.4, size=0.8)
-        bd.track((kx, ky), (kx, ky + 1.6), 1.0, B, "+24V")
+        # Anode (CH) liegt unten, direkt am Drain-Via; Kathode oben -> Via zur +24V-Ebene
+        bd.track((ax, ay), (x, 22.2), 1.0, B, ch)
+        bd.via(kx, ky + 1.4, "+24V", drill=0.4, size=0.8)
+        bd.track((kx, ky), (kx, ky + 1.4), 1.0, B, "+24V")
 
         # ---- SH: Source -> Shunt
-        fixed.append((rect(x - 2.7, 25.2, x + 1.3, 29.6), (F,), sh))
+        fixed.append((rect(x - 2.7, 25.2, x + 1.3, 30.6), (F,), sh))
 
         # ---- SF: Shunt -> Vias -> Innenlagen -> Sicherung
         for vx in (x - 0.8, x, x + 0.8):
-            for vy in (34.5, 35.3):
+            for vy in (35.4, 36.2):
                 bd.via(vx, vy, sf, drill=0.3, size=0.6)
         path = lane_path(i)
         for L in (I2, I3):
@@ -161,8 +161,9 @@ def make(stage="route"):
             keep.append((pts, ALL))
         for pts, layers in keep:
             bd.keepout(pts, layers, tracks=True, vias=True, name="PWRKEEP")
-    from pcbtool import fanout
-    print("Fanout", fanout(bd, {"GND", "+24V", "KNX-"}, 0.3, 0.6, 0.22))
+    if stage == "route":
+        from pcbtool import fanout
+        print("Fanout", fanout(bd, {"GND", "+24V", "KNX-"}, 0.3, 0.6, 0.22))
     return bd
 
 

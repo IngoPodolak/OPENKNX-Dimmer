@@ -15,7 +15,7 @@ def rect(x0, y0, x1, y1):
 def make(stage="route"):
     bd = build()
     b = bd.b
-    bd.rules(clearance=0.15, track=0.2, via_d=0.3, via_s=0.55)
+    bd.rules(clearance=0.13, track=0.15, via_d=0.2, via_s=0.45)
     # 6 Lagen: F Signal | In1 GND | In2 Signal | In3 Signal | In4 +3V3 | B Signal
     b.SetLayerType(I1, pcbnew.LT_POWER)
     b.SetLayerType(I2, pcbnew.LT_SIGNAL)
@@ -31,9 +31,15 @@ def make(stage="route"):
         e = 0.6
         for pts in (rect(0, 0, W, e), rect(0, H - e, W, H), rect(0, 0, e, H), rect(W - e, 0, W, H)):
             bd.keepout(pts, (F, B, I1, I2, I3, I4), tracks=True, vias=True, name="EDGE")
-    if True:
+    if stage == "route":
+        # TESTEN (U101.19) fest zur Massefläche unter dem Chip führen (wird nach dem SES-Import wieder eingesetzt)
+        u = b.FindFootprintByReference("U101")
+        p19 = [p for p in u.Pads() if p.GetNumber() == "19"][0].GetPosition()
+        ep = [p for p in u.Pads() if p.GetNetname() == "GND" and p.GetSize().x > pcbnew.FromMM(1)][0].GetPosition()
+        t = pcbnew.PCB_TRACK(b); t.SetStart(p19); t.SetEnd(pcbnew.VECTOR2I(p19.x, ep.y)); t.SetWidth(pcbnew.FromMM(0.2))
+        t.SetLayer(B); t.SetNet(b.FindNet("GND")); t.SetLocked(True); b.Add(t)
         from pcbtool import fanout
-        print("Fanout", fanout(bd, {"GND", "+3V3"}, 0.3, 0.55, 0.2))
+        print("Fanout", fanout(bd, {"GND", "+3V3"}, 0.2, 0.45, 0.15))
     T = pcbnew.F_SilkS
     for i, x in enumerate(XC, 1):
         bd.text(str(i), x, 2.0, 0.9, T)

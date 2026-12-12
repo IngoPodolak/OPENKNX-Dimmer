@@ -17,7 +17,7 @@ FRONT_Y0 = 28.0                       # Frontplatine liegt über y 28..64 (Gehä
 # MOSFET-Raster (Kanal 1..12 von links nach rechts)
 XQ0, XQ1 = 16.5, 96.0
 XQ = [XQ0 + (XQ1 - XQ0) * i / 11 for i in range(12)]
-YQ, YRS = 23.4, 30.8
+YQ, YRS = 23.4, 32.0
 # Sicherungen: eine Reihe rechts neben der Einspeisung (KNX · + + - - · F1..F12), Raster 5,4 mm
 F_X0, F_P, F_Y = 37.7, 5.4, 76.5
 F_DY = 3.2                            # Clipmitte über/unter der Sicherungsmitte (Messerabstand 6,4 mm)
@@ -59,31 +59,31 @@ def build():
     for i, x in enumerate(XQ, 1):
         pl(f"Q{i}", x, YQ, 0)
         pl(f"RS{i}", x, YRS, 270)
-        pl(f"DF{i}", x, 18.6, 0, "B")
+        pl(f"DF{i}", x, 18.5, 0, "B")
         pl(f"UA{i}", x, YRS + 0.4, 0, "B")
-        pl(f"CA{i}", x - 2.4, 37.4, 90, "B")
-        pl(f"RT{i}", x + 0.2, 37.0, 0, "B")
-        pl(f"RB{i}", x + 0.2, 38.2, 0, "B")
-        pl(f"CT{i}", x + 2.4, 37.6, 90, "B")
+        pl(f"CA{i}", x - 2.4, 38.6, 90, "B")
+        pl(f"RT{i}", x + 0.2, 38.2, 0, "B")
+        pl(f"RB{i}", x + 0.2, 39.4, 0, "B")
+        pl(f"CT{i}", x + 2.4, 38.8, 90, "B")
         s = 1 if i % 2 else -1                  # zum Treiber hin
-        pl(f"RG{i}", x - 2.4 * s, 21.2, 0, "B")
-        pl(f"RGP{i}", x - 2.4 * s, 22.5, 0, "B")
-        pl(f"RPU{i}", x + 2.4 * s, 21.2, 0, "B")
-        pl(f"RE{i}", x + 2.4 * s, 22.5, 0, "B")
+        pl(f"RG{i}", x - 2.4 * s, 21.8, 0, "B")
+        pl(f"RGP{i}", x - 2.4 * s, 23.1, 0, "B")
+        pl(f"RPU{i}", x + 2.4 * s, 21.8, 0, "B")
+        pl(f"RE{i}", x + 2.4 * s, 23.1, 0, "B")
     for k in range(6):
         xa = (XQ[2 * k] + XQ[2 * k + 1]) / 2
         pl(f"U{10+k}", xa, 26.4, 90, "B")
-        pl(f"C{40+k}", xa, 18.6, 90, "B")
-        pl(f"CM{k+1}", xa, 40.6, 0, "B")
+        pl(f"C{40+k}", xa, 20.1, 0, "B")
+        pl(f"CM{k+1}", xa, 42.0, 0, "B")
 
     # ---- Versorgung (rechts, über der Einspeisung)
     pl("D1", 20.6, 64.6, 0, "B")
     pl("QV1", 30.0, 65.8, 0, "B")
     pl("DZ1", 35.6, 61.4, 90, "B")
-    pl("RZ1", 35.6, 64.4, 90, "B")
-    pl("RZ2", 35.6, 66.6, 90, "B")
-    pl("CB1", 80.0, 54.0, 0)
-    pl("CB2", 90.5, 54.0, 0)
+    pl("RZ1", 35.6, 65.0, 90, "B")
+    pl("RZ2", 35.6, 67.0, 90, "B")
+    pl("CB1", 78.0, 54.0, 0)
+    pl("CB2", 92.0, 54.0, 0)
     pl("D2", 78.6, 42.2, 90)
     pl("C1", 83.4, 39.0, 0)
     pl("C2", 81.8, 41.6, 0)
@@ -115,20 +115,20 @@ def build():
     # ---- Logik am SPI (Mitte, rechts neben dem Isolator)
     pl("U21", 21.0, 40.4, 0)
     pl("U26", 21.0, 43.6, 0)
-    pl("U29", 25.4, 40.6, 0)
-    pl("R24", 28.0, 40.6, 90)
-    pl("C31", 29.6, 40.6, 90)
-    pl("C32", 25.4, 43.0, 0)
-    pl("R6", 31.6, 40.6, 90)
-    pl("U22", 28.4, 46.6, 0)                # 74HC595
-    pl("U24", 28.4, 52.2, 0)                # 74HC165
-    pl("U25", 28.4, 57.8, 0)
-    pl("C25", 34.6, 46.6, 90)
-    pl("C26", 34.6, 52.2, 90)
-    pl("C27", 34.6, 57.8, 90)
+    pl("U29", 38.6, 40.6, 0)
+    pl("R24", 41.0, 40.4, 90)
+    pl("C31", 42.4, 38.4, 0)
+    pl("C32", 36.2, 40.6, 90)
+    pl("R6", 36.8, 45.4, 0)
+    pl("U22", 28.4, 44.6, 0)                # 74HC595
+    pl("U24", 28.4, 53.4, 0)                # 74HC165
+    pl("U25", 28.4, 62.2, 0)
+    pl("C25", 34.6, 44.6, 90)
+    pl("C26", 34.6, 53.4, 90)
+    pl("C27", 34.6, 62.2, 90)
     pl("U23", 42.0, 47.0, 0)                # TLC59711
     pl("R23", 42.0, 51.4, 0)
-    pl("C24", 42.0, 43.6, 0)
+    pl("C24", 42.0, 42.2, 0)
     pl("U27", 54.0, 49.0, 90)               # ADS7953
     pl("C28", 50.8, 42.2, 90)
     pl("C29", 52.4, 42.2, 90)
@@ -141,7 +141,7 @@ def build():
     pl("R11", 61.6, 55.6, 90)
     pl("R7", 46.6, 56.4, 90)
     pl("R8", 48.0, 56.4, 90)
-    pl("C9", 49.4, 56.4, 90)
+    pl("C9", 49.4, 54.2, 90)
     pl("U28", 51.6, 57.6, 0)
     pl("C30", 54.4, 57.6, 90)
     return bd

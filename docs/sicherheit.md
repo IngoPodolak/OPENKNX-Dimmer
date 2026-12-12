@@ -10,7 +10,7 @@ Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (24 V DC SELV) und K
 | je Kanal | Mini-Flachsicherung 10 A (steckbar, unten), Überstromabschaltung bei 12 A in Hardware |
 | Verpolung | N-MOSFET im Minuspfad |
 | Überspannung | TVS SMBJ30A, MOSFETs 60 V |
-| induktive Last | Freilaufdiode SS54 je Kanal |
+| induktive Last | Freilaufdiode LMBR360FT1G je Kanal |
 | Ausfall der Steuerung | Wächter sperrt alle Kanäle (aus) |
 
 ## KNX-Trennung

@@ -16,7 +16,7 @@ Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen u
 |---|---|---|
 | Einspeisung | WAGO 2604-1104 (+ + − −), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer | je Pol zwei Klemmen zum Durchbrücken |
 | Verpolschutz | N-MOSFET BSC010N04LS im Minuspfad, Z-Diode 12 V | |
-| Kanal (12×) | MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ → Mini-Flachsicherung 10 A (ATM) in 2 Clips Keystone 3557 → GND | Freilaufdiode SS54 je Kanal |
+| Kanal (12×) | MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ → Mini-Flachsicherung 10 A (ATM) in 2 Clips Keystone 3557 → GND | Freilaufdiode LMBR360FT1G je Kanal |
 | Strommessung | INA381A3 je Kanal (Komparator 12 A) | |
 | Gate-Treiber | UCC27523 × 6 (invertierend) an 12 V (L78L12) | IN ohne Ansteuerung high → Kanal aus |
 | PWM | TLC59711, Ausgänge ziehen IN der Treiber auf Low = Kanal an | |
