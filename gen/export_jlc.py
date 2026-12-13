@@ -6,6 +6,7 @@ from design import parts
 
 ROT_FIX = {  # bekannte Drehkorrekturen KiCad -> JLC für KiCad-Standardfootprints
     "Package_TO_SOT_SMD:SOT-223-3_TabPin2": 180,
+    "Package_QFP:LQFP-64_10x10mm_P0.5mm": 270,  # JLC-Footprint: Pin 1 unten links, KiCad: links oben
 }
 
 

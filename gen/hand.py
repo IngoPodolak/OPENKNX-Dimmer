@@ -16,16 +16,19 @@ for op in sys.argv[3:]:
         x, y = a[1].split(",")
         v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y))); v.SetWidth(pcbnew.FromMM(0.45)); v.SetDrill(pcbnew.FromMM(0.2)); v.SetNet(net); b.Add(v)
     elif k == "r":
-        x, y = [float(v) for v in a[2].split(",")]; n = 0
+        x, y = [float(v) for v in a[2].split(",")]; n = 0; kill = []
         for t in list(b.GetTracks()):
             if t.GetNetname() != a[0]:
                 continue
             isv = t.GetClass() == "PCB_VIA"
             if isv != (a[1] == "V") or (not isv and t.GetLayer() != LN[a[1]]):
                 continue
-            pts = [t.GetPosition()] if isv else [t.GetStart(), t.GetEnd()]
-            if any(abs(pcbnew.ToMM(q.x) - 100 - x) < 0.03 and abs(pcbnew.ToMM(q.y) - 100 - y) < 0.03 for q in pts):
-                b.Remove(t); n += 1
+            pts = [(t.GetPosition().x, t.GetPosition().y)] if isv else [(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)]
+            if any(abs(pcbnew.ToMM(qx) - 100 - x) < 0.03 and abs(pcbnew.ToMM(qy) - 100 - y) < 0.03 for qx, qy in pts):
+                kill.append(t)
+        for t in kill:
+            b.Remove(t); n += 1
+        _tmp = tempfile.mktemp(suffix=".kicad_pcb"); b.Save(_tmp); b = pcbnew.LoadBoard(_tmp)   # sonst liefert GetTracks() danach unbrauchbare Objekte
         print("entfernt", n, op)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save(out)
 t = tempfile.mktemp(); pcbnew.WriteDRCReport(b, t, pcbnew.EDA_UNITS_MILLIMETRES, True); s = open(t).read()

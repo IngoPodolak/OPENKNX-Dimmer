@@ -6,6 +6,7 @@
 > - Die Front steuert die Basis direkt über **SPI durch einen 6-Kanal-Isolator ISO7762** auf der Basis (4 Leitungen hin, 2 zurück, verstärkt, 8 mm + Frässchlitz).
 > - Auf der Basis sitzen nur noch einfache Bausteine an diesem SPI: Ausgaberegister (74HC595/TPIC6B595/TLC5925), Messwandler (z. B. ADS131M08, MCP3204), Eingangskette (74HC165).
 > - **Ausfallzustand in Hardware:** Ein Wächter (74LVC1G123) auf der Basis schaltet die Ausgaberegister ab, wenn die Front 200 ms lang keine Übernahme-Impulse schickt (Busausfall, Absturz). Was „ab“ je Gerät bedeutet, steht in der Geräte-README.
+> - **Ausnahme LED-Dimmer (13.12.2026):** Die Dimmer-Basis hat einen eigenen Controller (STM32G0B1) für PWM und Messung. Grund: flackerfreies Dimmen bis 0,1 % und zeitlich versetzte Kanäle sind mit einem PWM-Baustein am SPI nicht erreichbar. Die Regel „Basis ohne Mikrocontroller“ gilt weiter für Schaltaktor und Heizungsaktor. X1, Controllerfront und Isolator sind beim Dimmer unverändert; LATCH ist dort der Reset des Basis-Controllers, CS rahmt die Daten.
 > - X1 (2 × 7) bekommt dafür eine neue Belegung, Pin 14 ist eine **Kennung der Basis** (Widerstand → ADC der Front).
 >
 > - **Gehäuse (Ergänzung 12.12.2026):** gleiche Höhen für alle Geräte, Klemmenblende (nur Klemmen sichtbar), runde Tastenkappen – siehe Abschnitt 3.1.

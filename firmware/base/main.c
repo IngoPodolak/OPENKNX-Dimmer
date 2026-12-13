@@ -202,9 +202,12 @@ static void pwmAllOff(void)
         pwmWrite(ch, 0);
 }
 
-// Zeitgeber neu einteilen. Alle Ausgänge sind dabei kurz aus.
+// Zeitgeber neu einteilen. Die Treiber werden dafür gesperrt: während des Umstellens sind die PWM-Anschlüsse
+// hochohmig, und die Leitungen der Kanäle 9 bis 11 haben einen Widerstand nach GND (alle anderen nach +3,3 V).
 static void pwmConfigure(uint16_t hz)
 {
+    uint32_t wasEnabled = DRV_EN_PORT->ODR & (1UL << DRV_EN_PIN);
+    pinWrite(DRV_EN_PORT, DRV_EN_PIN, 0);
     timing = basisPwmTiming(hz);
 
     for (uint8_t t = 0; t < PWM_TIMERS; t++)
@@ -254,6 +257,8 @@ static void pwmConfigure(uint16_t hz)
         pinAf(o->port, o->pin, o->af);
         pinMode(o->port, o->pin, 2);
     }
+    if (wasEnabled)
+        pinWrite(DRV_EN_PORT, DRV_EN_PIN, 1);
 }
 
 // ------------------------------------------------------------------ ADC mit DMA, Mittelung in der Unterbrechung

@@ -34,30 +34,10 @@ CL_X, CR_X, CV_X = 2.3, 4.8, 3.55     # Kleinteil-Spalten und GND-Via-Spalte rel
 CM_X0, CM_Y = F_X0 + F_P / 2, 67.4
 
 
-# TLC59711 (um 180° gedreht): oben PW6..PW1, unten PW7..PW12 (jeweils von links nach rechts).
-# Jeder PWM-Anschluss bekommt ein Via in der Lücke zwischen den SF-Bahnen; von dort geht es auf der Unterseite
-# zum Pull-up und (Autorouter) weiter zum Treiber.
-TLC_TOP = [6, 5, 4, 3, 2, 1]
-TLC_BOT = [7, 8, 9, 10, 11, 12]
+MCU_X, MCU_Y = 50.5, 51.0             # Basis-Controller (LQFP-64, um 90° gedreht: ADC-Seite rechts zu den Filtern)
 
 
-def pw_via(i):
-    """Via des PWM-Anschlusses: Treppe rechts neben dem TLC59711, in der Lücke zwischen den SF-Bahnen."""
-    if i in TLC_TOP:
-        k = TLC_TOP.index(i)
-        return 44.6 - 0.28 * (5 - k), 42.9 - 0.6 * (5 - k)
-    k = TLC_BOT.index(i)
-    return 44.1 + 0.3465 * (5 - k), 52.6 + 0.55 * (5 - k)
-
-
-def rpu_xy(i):
-    """Pull-ups auf der Unterseite als Kamm: oben-Gruppe unter dem TLC, unten-Gruppe darunter; PW-Pad oben."""
-    if i in TLC_TOP:
-        k = TLC_TOP.index(i)
-        return 43.0 - 1.1 * (5 - k), 45.0, 270
-    k = TLC_BOT.index(i)
-    return 43.0 - 1.1 * k, 57.2, 270
-
+RPU_MOVED = {9: (21.39, 38.2), 10: (40.38, 47.1), 11: (52.3, 47.0)}
 
 def filt_xy(i):
     """Masse-Via des Filterstreifens von Kanal i (Zeile i-1, Raster 1,4 mm)."""
@@ -99,7 +79,7 @@ def build():
         pl(f"UA{i}", x, YRS + 0.4, 0, "B")
         # Kanalzelle (alles relativ zur Kanalmitte x, Verdrahtung fest in build_power.cell):
         last = i == len(XQ)
-        pl(f"RB{i}", x + 2.3, 34.8, 180, "B")       # SF | +5V   (SF zur Shunt-Via-Spalte)
+        pl(f"RB{i}", x + 2.3, 34.8, 180, "B")       # SF | +12V  (SF zur Shunt-Via-Spalte)
         pl(f"RT{i}", x + 2.3, 36.0, 0, "B")         # SF | CHS
         if not last:
             pl(f"CA{i}", x + 4.8, 34.8, 180, "B")   # GND | +3V3
@@ -115,11 +95,14 @@ def build():
         pl(f"U{10+k}", xa, 26.4, 270, "B")          # Eingänge links (ungerader Kanal), Ausgänge rechts
         pl(f"C{40+k}", xa, 22.3, 270, "B")
         pl(f"CM{k+1}", CM_X0 + 2 * F_P * k, CM_Y, 90, "B")   # zwischen den senkrechten SF-Bahnen vor den Sicherungen
-    # Pull-ups der PWM-Leitungen am TLC59711, Mittelwertfilter am Messwandler (Unterseite)
+    # Pull-ups, Teilerwiderstände und Mittelwertfilter
     for i in range(1, len(XQ) + 1):
         k = i - 1
-        rx, ry, rr = rpu_xy(i)
-        pl(f"RPU{i}", rx, ry, rr, "B")
+        if i in RPU_MOVED:
+            pl(f"RPU{i}", *RPU_MOVED[i], 90, "B")       # Kanäle 9-11: Widerstand nach GND an einem Via der Leitung (siehe design.py)
+        else:
+            pl(f"RPU{i}", 35.2 + 1.1 * k, 42.2, 90, "B")    # Pull-ups der PWM-Leitungen (Reihe über dem Controller)
+        pl(f"RD{i}", 41.0 + 1.1 * k, 61.8, 90, "B")     # Teilerwiderstände der Sicherungseingänge (Reihe darunter)
         # Mittelwertfilter als Streifen rechts vom Messwandler; die Lage folgt der Lücke zwischen den SF-Bahnen 6 und 7,
         # damit das Masse-Via am linken Ende frei durch die Innenlagen geht:  Via | CF.GND CF.ISF | RF.ISF RF.ISN
         fx, fy = filt_xy(i)
@@ -162,37 +145,32 @@ def build():
     pl("R21", 38.4, 59.6, 90, "B")
     pl("R22", 39.8, 59.6, 90, "B")
 
-    # ---- Logik am SPI (Mitte, rechts neben dem Isolator)
-    pl("U21", 21.0, 40.4, 0)
-    pl("U26", 21.0, 43.6, 0)
-    pl("U29", 38.6, 40.6, 0)
-    pl("R24", 34.4, 40.6, 90)
-    pl("R25", 11.2, 29.75, 0, "B")             # Pull-down DRV_EN am linken Ende der Sammelleitung
-    pl("C31", 36.2, 43.2, 90)
-    pl("C32", 36.2, 40.6, 90)
-    pl("R6", 36.8, 45.4, 0)
-    pl("U24", 28.4, 47.0, 0)                # 74HC165
-    pl("U25", 28.4, 55.0, 0)
-    pl("C26", 34.6, 47.0, 90)
-    pl("C27", 34.6, 55.0, 90)
-    pl("U23", 42.0, 47.0, 180)                # TLC59711
-    pl("R23", 45.95, 43.3, 90)
-    pl("C24", 46.3, 50.3, 0)
-    pl("U27", 54.0, 49.0, 270)               # ADS7953
-    pl("C28", 49.3, 44.0, 0)
-    pl("C29", 48.7, 45.3, 0)
-    pl("R9", 47.0, 51.9, 0)
-    pl("R10", 49.2, 51.9, 0)
-    pl("C10", 49.2, 53.1, 0)
-    pl("R12", 47.0, 54.3, 0)
-    pl("R13", 49.2, 54.3, 0)
-    pl("TH1", 49.2, 55.5, 0)
-    pl("R11", 47.0, 55.5, 0)
-    pl("R7", 46.6, 57.8, 90)
-    pl("R8", 48.0, 57.8, 90)
-    pl("C9", 49.4, 57.8, 90)
-    pl("U28", 47.0, 48.2, 0)
-    pl("C30", 49.6, 48.0, 90)
+    # ---- Basis-Controller mit Beschaltung
+    pl("U30", MCU_X, MCU_Y, 90)
+    pl("C33", MCU_X, MCU_Y + 7.6, 0)           # +3V3 | GND direkt unter Pin 8/9
+    pl("C34", MCU_X, MCU_Y + 8.9, 0)
+    pl("C35", MCU_X - 3.0, MCU_Y + 7.9, 90, "B")
+    pl("C36", MCU_X - 1.0, MCU_Y + 7.9, 90, "B")
+    pl("C37", MCU_X + 3.2, MCU_Y + 8.0, 90)
+    pl("U28", MCU_X - 4.4, MCU_Y + 9.4, 0)     # Referenz 2,5 V
+    pl("C30", MCU_X - 0.6, MCU_Y + 11.6, 0)
+    pl("DR1", 40.6, 57.6, 0)                   # Reset von der Front
+    pl("RB0", MCU_X - 2.75, MCU_Y - 8.2, 90)   # BOOT0 <- MOSI
+    pl("R6", MCU_X + 1.6, MCU_Y - 8.2, 90)     # Pull-up OC_RESET
+    for k, tp in enumerate(("TP1", "TP2", "TP3", "TP4", "TP5")):
+        pl(tp, 34.0 + 2.2 * k, 59.6, 0)
+    pl("R25", 11.2, 29.75, 180, "B")           # Pull-down DRV_EN am linken Ende der Sammelleitung (DRV_EN rechts)
+    # Spannungs- und Temperaturmessung, Überstromschwelle: über dem Filterstreifen
+    pl("R9", 58.6, 41.0, 0)
+    pl("R10", 60.8, 41.0, 0)
+    pl("C10", 60.8, 42.2, 0)
+    pl("R12", 58.6, 42.2, 0)
+    pl("R13", 67.0, 41.0, 0)
+    pl("TH1", 69.2, 42.2, 0)
+    pl("R11", 67.0, 42.2, 0)
+    pl("R7", 71.6, 41.0, 0)
+    pl("R8", 73.8, 41.0, 0)
+    pl("C9", 73.8, 42.2, 0)
     return bd
 
 

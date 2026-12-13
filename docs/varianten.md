@@ -22,7 +22,7 @@ Alles wird aus Python erzeugt. Eine Variante ist eine Kopie dieses Repos (oder e
 
 **6 Kanäle in 4 TE:** in `design.py` die Kanalschleife auf 6 setzen, in `place_power.py` `W` und `XS` anpassen, in `case.py` `DW` (Breite) und `CHX` anpassen. Dann Generator, Routing und Export erneut laufen lassen.
 
-**12 TE / 24 Kanäle:** Controllerfront in 210 mm Breite (`W` in `place_front.py`), zweiter TLC59711 in der SPI-Kette hinter dem ersten, zweiter ADS7953 mit eigenem Chip-Select über ein Ausgaberegister-Bit.
+**12 TE / 24 Kanäle:** Controllerfront in 210 mm Breite (`W` in `place_front.py`), Basis-Controller im größeren Gehäuse (LQFP-100) für 24 PWM-Kanäle und 24 Strommesseingänge, Rahmen des Protokolls entsprechend länger.
 
 **12-V-Version:** TVS auf SMBJ15A, Gate-Treiber direkt aus 12 V, L78L12 entfällt.
 

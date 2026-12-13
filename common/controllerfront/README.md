@@ -140,7 +140,7 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 | Gerät | Heute | Umstellung |
 |---|---|---|
 | Schaltaktor | Front mit KNX-RP2040 und NanoBCU, Isolator auf der Front, Mess-Controller auf der Basis, LEDs über 74HC595 | Mess-Controller entfällt, ADS131M08 + Relais-Register direkt am isolierten SPI (ISO7762 auf der Basis), X1 neu, LEDs auf RGB-Kette |
-| LED-Dimmer | RP2040, NanoBCU, USB-C auf der Basis (2. Fassung der Richtlinie), Front nur Anzeige | RP2040/NanoBCU/USB-C auf die Front, PWM-Baustein (z. B. PCA9685 über SPI-Brücke oder TLC59711) + Messwandler auf der Basis am isolierten SPI, ISO7762 |
+| LED-Dimmer | RP2040, NanoBCU, USB-C auf der Basis (2. Fassung der Richtlinie), Front nur Anzeige | RP2040/NanoBCU/USB-C auf die Front, eigener Controller (STM32G0B1) für PWM und Messung auf der Basis am isolierten SPI, ISO7762 – **Ausnahme** von „Basis ohne Mikrocontroller“ (flackerfreies Dimmen bis 0,1 %); LATCH = Reset des Basis-Controllers, MOSI wählt beim Start dessen Startlader |
 | Heizungsaktor | XIAO RP2040 auf der Front, WS2812B-2020, 16-poliges Flachband | Controllerfront, X1 2×7, TLC5925 + MCP3204 am isolierten SPI, Ux/Nx und KNX nach unten, Netzteil auf der Platinenunterseite (v1.1) |
 
 ## 10. Vor der Umsetzung prüfen

@@ -4,25 +4,41 @@
 
 - 12 Kanäle Low-Side-PWM für 24-V-LED-Streifen (Constant Voltage), gemeinsames +24 V.
 - Kanäle frei gruppierbar: einfarbig, CCT, RGB, RGBW, RGBCCT. An den Abgängen gibt es ein + je zwei Kanäle.
-- PWM erzeugt der **TLC59711** auf der Basis (16 bit, Enhanced-Spectrum-PWM, eigener Takt). Die Front schreibt nur neue Werte, der Baustein hält sie.
-- Summenstrombegrenzung und Phasenlage in der Firmware (Netzteilgrenze als Parameter).
+- PWM erzeugt ein **eigener Controller auf der Basis** (STM32G0B1): 16 bit, Frequenz aus der ETS (200–1200 Hz), ein zusammenhängender Impuls je Periode. Das ist die Voraussetzung für flackerfreies Dimmen bis 0,1 %: der kürzeste Impuls ist dann 0,8–5 µs lang und kommt auch über einige Meter Leitung am Streifen an.
+- Die Kanäle schalten **zeitlich versetzt** (sieben Zeitgeber, je 1/7 Periode auseinander, die zwei Kanäle eines Zeitgebers gegenläufig). Das Netzteil sieht keinen gemeinsamen Stromsprung, die Kanäle stören sich nicht gegenseitig.
+- Summenstrombegrenzung in der Firmware der Front (Netzteilgrenze als Parameter).
 
-## Ein Controller, Basis am SPI
+## Zwei Controller, getrennt durch den Isolator
 
-Es gibt nur einen Controller: den RP2040 der Controllerfront. Über X1 und den Isolator ISO6762/ISO7762 bedient er auf der Basis:
+Die Controllerfront (RP2040) macht KNX, alle Funktionen und die Bedienung. Die Basis hat einen eigenen Controller nur für das, was zeitkritisch ist oder direkt am Leistungsteil hängt:
 
-| Baustein | Aufgabe | SPI |
+| | Front (RP2040) | Basis (STM32G0B1) |
 |---|---|---|
-| TLC59711 | PWM Kanal 1–12 | direkt an MOSI, Takt nur bei CS_ADC = high, übernimmt nach einer Taktpause |
-| 2 × 74HC165 | Eingänge: Sicherung 1–12 | über MISO, nur bei CS_ADC = high |
-| ADS7953 | Messwandler: Strom 1–12 (gemittelt), 24 V, Temperatur, 12 V; **GPIO0 = OC_RESET** | CS_ADC = low |
-| 74LVC1G123 | Wächter an LATCH | – |
+| KNX, ETS, Szenen, Kurven, Schutzfunktionen | ja | – |
+| PWM erzeugen | – | 12 Zeitgeberkanäle, Takt 64 MHz |
+| Strom, 24 V, 12 V, Temperatur messen | rechnet in A/V/°C um | 15 ADC-Eingänge, Mittelwert über 12,5 ms |
+| Sicherungen | meldet | liest 12 Eingänge, schaltet den Kanal ab |
+| Überstromabschaltung | setzt zurück | reine Hardware (INA381), Controller gibt nur den Rücksetzimpuls |
 
-Ein Zyklus läuft wie in `common/controllerfront/README.md` (Abschnitt 6) beschrieben: LATCH low (Eingänge übernehmen) → LATCH high, **immer genau 224 Takte** (TLC59711, gleichzeitig 16 Bit Eingänge zurück; kürzere Rahmen würden den TLC59711 verschieben) → nächste LATCH-Flanke triggert den Wächter nach → Messwandler mit CS_ADC low.
+**Warum nicht direkt vom RP2040?** Die PWM-Leitungen müssten dann einzeln über die Trennung (12 statt 6 Isolatorkanäle) und durch den Steckverbinder X1, der bei allen drei Geräten gleich bleiben soll. Mit dem Controller auf der Basis bleibt es bei SPI.
+
+**Warum nicht ein PWM-Baustein (TLC59711, erste Fassung)?** Er zerlegt jede Periode in 128 Teilimpulse. Bei 10 % Helligkeit sind die Teilimpulse so kurz, dass über 5 m Leitung nach der Simulation nur etwa ein Fünftel des Stroms ankommt, bei 0,1 % praktisch nichts. Außerdem schaltet er alle Kanäle im selben Moment.
+
+Die Verbindung ist SPI über X1 und den Isolator ISO6762/ISO7762:
+
+| Leitung | Bedeutung |
+|---|---|
+| SCK, MOSI, MISO, CS | ein Rahmen mit 48 Byte in beide Richtungen, alle 5 ms: hin Dimmwerte, Frequenz, Freigabe; zurück Messwerte, Sicherungen. Beide mit Prüfsumme |
+| LATCH | Reset des Basis-Controllers (low = Reset) |
+| MOSI beim Loslassen des Resets | high = eingebauter Startlader. Darüber spielt die Front die Firmware der Basis auf, ohne Programmiergerät |
+
+Diese Lösung weicht von der gemeinsamen Richtlinie ab („Basis ohne Mikrocontroller“). Die Abweichung gilt nur für den Dimmer; Steckverbinder, Front und Isolator sind unverändert.
 
 ## Ausfallzustand
 
-Der Wächter (74LVC1G123, ca. 220 ms) gibt die Gate-Treiber nur frei, solange LATCH-Impulse kommen. Bei Busausfall, Absturz oder abgezogener Front gehen **alle Kanäle aus**. Nach dem Einschalten bleiben sie aus, bis die Front den ersten gültigen Zyklus geschickt hat.
+- Nach Reset sind die PWM-Anschlüsse des Basis-Controllers hochohmig, Pull-ups halten die Kanäle **aus**, ein Pull-down sperrt alle Gate-Treiber.
+- Freigegeben wird erst durch gültige Rahmen der Front. Bleiben sie 1 s aus (Busausfall, Absturz, Front abgezogen), schaltet die Basis **alle Kanäle aus**.
+- Der Basis-Controller hat einen eigenen Wächter (200 ms). Hängt sein Programm, startet er neu und bleibt aus, bis die Front wieder freigibt.
 
 ## Bedienung (Front)
 
@@ -37,10 +53,10 @@ Handbetrieb gibt es nur mit Busspannung (Richtlinie). Die Front wird ausschließ
 
 ## Überstrom und Sicherung
 
-- **Überstrom:** Der Komparator des INA381 zieht EN des Treibers sofort auf Low, ohne Firmware. Die Abschaltung ist **verriegelt** (OC_RESET liegt über einen Pull-up auf High), auch ohne Firmware. Zurücksetzen: GPIO0 des ADS7953 als Ausgang kurz auf Low, danach wieder High.
+- **Überstrom:** Der Komparator des INA381 zieht EN des Treibers sofort auf Low, ohne Firmware. Die Abschaltung ist **verriegelt** (OC_RESET liegt über einen Pull-up auf High), auch ohne Firmware. Zurücksetzen: der Basis-Controller legt OC_RESET kurz auf Low, danach wieder High.
 - **Sicherung:** Sie sitzt im **Massezweig hinter dem Shunt** (CH → MOSFET → Shunt → Sicherung → GND). Bei einem Kurzschluss der Last (Abgang an +24 V) schützt sie genauso wie vor dem MOSFET. Ihre zweite Seite ist GND, deshalb liegen alle Sicherungen unten in einer Reihe neben der Einspeisung, ohne lange Rückleitungen.
-- **Erkennung, unabhängig vom Kanalzustand:** Ein Pull-up (10 kΩ an +5 V) liegt am Knoten zwischen Shunt und Sicherung. Sicherung in Ordnung → der Knoten liegt über die Sicherung auf GND (Eingang low). Sicherung ausgelöst oder nicht gesteckt → der Knoten steigt auf ca. 5 V (Kanal aus) bzw. 24 V (Kanal an), über 100 kΩ meldet das die Eingangskette (74HC165, high). Die Firmware schaltet einen Kanal mit ausgelöster Sicherung sofort ab (der Messverstärker INA381 verträgt höchstens 26 V am Eingang, daher Netzteil auf höchstens 25 V einstellen).
-- **Strommessung:** 2 mΩ × Verstärkung 100 → 0,2 V/A, ADS7953 mit Referenz 2,5 V → bis 12,5 A. Vor dem Wandler sitzt je Kanal ein Tiefpass (10 kΩ / 1 µF, 10 ms): gemessen wird der **Mittelwert** über die PWM, Leistung = Mittelwert × 24 V. Der Überstromvergleicher sieht das ungefilterte Signal.
+- **Erkennung, unabhängig vom Kanalzustand:** Ein Pull-up (10 kΩ an +12 V) liegt am Knoten zwischen Shunt und Sicherung. Sicherung in Ordnung → der Knoten liegt über die Sicherung auf GND (Eingang low). Sicherung ausgelöst oder nicht gesteckt → der Knoten steigt auf 12 V (Kanal aus) bzw. ca. 9 V (Kanal an, der MOSFET sperrt dann von selbst). Ein Teiler 100 kΩ / 47 kΩ macht daraus 2,8–3,6 V am Eingang des Basis-Controllers. Der schaltet den Kanal ab und meldet es der Front.
+- **Strommessung:** 2 mΩ × Verstärkung 100 → 0,2 V/A, ADC des Basis-Controllers mit Referenz 2,5 V (REF3025) → bis 12,5 A. Vor dem Wandler sitzt je Kanal ein Tiefpass (10 kΩ / 1 µF, 10 ms): gemessen wird der **Mittelwert** über die PWM, Leistung = Mittelwert × 24 V. Der Überstromvergleicher sieht das ungefilterte Signal.
 
 ## Anzeige
 
@@ -48,9 +64,12 @@ Handbetrieb gibt es nur mit Busspannung (Richtlinie). Die Front wird ausschließ
 |---|---|
 | Kanal grün | ein |
 | Kanal grün gedimmt | Dimmwert < 50 % |
-| Kanal rot | Überstrom oder Sicherung |
-| Kanal rot blinkend | Grenzwert (z. B. Summenstrom) |
+| Kanal rot | Sicherung ausgelöst oder fehlt |
+| Kanal rot, schnell blinkend | Überstromabschaltung (Überlast oder Kurzschluss) |
+| Kanal rot, langsam blinkend | eingeschaltet, aber kein Strom (keine Last) |
 | Kanal gelb | Handbetrieb |
-| NETZ | 24 V vorhanden und Basis antwortet |
+| NETZ grün | 24 V vorhanden und Basis antwortet |
+| NETZ rot blinkend | Basis antwortet nicht (keine 24 V) |
+| NETZ blau blinkend | Firmware der Basis wird aufgespielt (ca. 2 s) |
 | HAND | Handbetrieb aktiv |
 | PROG (rot, diskret) | Programmiermodus |

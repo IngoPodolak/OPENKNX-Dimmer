@@ -23,6 +23,15 @@
 - **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 22 mm, dazu 2 Abstandshülsen 20,4 mm (Druckteil) und M2.5 × 25.
 - **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten oder über JLC mitbestellen. Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
 - **ISO7762DWR**: falls nicht lieferbar, den pinkompatiblen ISO6762DWR nehmen (Standard in der BOM).
+- **STM32G0B1RET6** (LCSC C2829307, LQFP-64) ist ein „Extended“-Teil; Lagerbestand vor der Bestellung prüfen. In der Bestückungsliste ist seine Drehung um 270° korrigiert (KiCad-Footprint → JLC-Bibliothek); in der 3D-Vorschau muss Pin 1 (Punkt) **links unten** liegen, wenn die Abgangsklemmen oben sind.
+- Der Controller wird **leer** bestückt. Die Front spielt seine Firmware beim ersten Einschalten selbst auf (siehe unten).
+
+## Erstes Einschalten
+
+1. Front-Firmware (`firmware/release/*.uf2`) über USB auf die Front spielen, Front aufstecken, KNX-Bus anschließen.
+2. 24 V einschalten (Labornetzteil, Strombegrenzung 0,5 A). NETZ blinkt ca. 2 s blau (Basis-Firmware wird geschrieben), danach grün.
+3. Bleibt NETZ rot: 24 V kurz aus- und wieder einschalten. Ein fabrikneuer Controller wartet nur nach dem Einschalten der Versorgung in seinem Startlader.
+4. Hilft das nicht: `firmware/release/basis-firmware-1.0.bin` mit einem ST-Link über die Prüfpunkte TP1–TP5 (SWDIO, SWCLK, NRST, GND, 3V3) aufspielen.
 
 ## Nacharbeit
 
@@ -32,6 +41,6 @@
 ## Hinweise zur Basis
 
 - Kleinste Leiterbahn 0,2 mm, kleinster Abstand 0,15 mm, Via 0,45/0,2 mm. Das ist bei 2 oz die Fertigungsgrenze von JLCPCB (0,15/0,15 mm), also bei der Bestellung nichts Feineres zulassen und die Rückfrage der Arbeitsvorbereitung abwarten.
-- Die Bahnen Shunt → Sicherung liegen als gefüllte Flächen (3,6 mm) auf In3. Signal-Vias sind dort freigestellt; die kleinste verbleibende Breite ist 2,6 mm (`gen/lanecheck.py`).
+- Die Bahnen Shunt → Sicherung liegen als gefüllte Flächen (3,6 mm) auf In3. Signal-Vias sind dort freigestellt; die kleinste verbleibende Breite ist 2,2 mm (Kanal 8), sonst mindestens 2,4 mm (`gen/lanecheck.py`). Die Engstellen entstehen nur an einzelnen Vias und sind jeweils unter 1 mm lang; die Erwärmung bei 10 A ist am Prototyp zu messen.
 - Selbst einzulöten: X1, WAGO-Klemmen (falls nicht über Global Sourcing), KNX-Stifte, 24 Sicherungsclips Keystone 3557, falls JLCPCB sie nicht bestückt.
 

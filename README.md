@@ -2,16 +2,17 @@
 
 KNX-LED-Dimmer auf OpenKNX-Basis für die Hutschiene (6 TE) oder Aufputz, für 24-V-LED-Streifen (Constant Voltage).
 
-- **12 Kanäle**, je **10 A**, Low-Side-PWM (16 bit, TLC59711), 60-V-MOSFETs, Freilaufdiode je Kanal
+- **12 Kanäle**, je **10 A**, Low-Side-PWM (16 bit, 200–1200 Hz einstellbar, Kanäle zeitlich versetzt), 60-V-MOSFETs, Freilaufdiode je Kanal
+- **Dimmen bis 0,1 %**: ein zusammenhängender Impuls je Periode aus einem eigenen Controller auf der Basis (STM32G0B1)
 - **Strommessung je Kanal** (2 mΩ, INA381) mit Überstromabschaltung in Hardware
 - **steckbare Mini-Flachsicherung je Kanal**, unten in einer Reihe neben der Einspeisung, ohne Abnehmen der Kappe wechselbar
 - **Controllerfront** (gemeinsamer Baustein aller OpenKNX-Geräte): NanoBCU V2, RP2040, USB-C vorne, RGB-Lichtpunkt und Taster je Kanal, NETZ und HAND
-- **Basis ohne Mikrocontroller**: PWM-Baustein, Messwandler und Register am SPI der Front, galvanisch getrennt (ISO6762/ISO7762, 8 mm, Frässchlitz)
-- **Wächter in Hardware**: Ohne Übernahme-Impulse der Front sind alle Kanäle aus (Ausfallzustand)
+- **Basis mit eigenem Controller** für PWM, Messung und Sicherungen, am SPI der Front, galvanisch getrennt (ISO6762/ISO7762, 8 mm, Frässchlitz). Die Front spielt seine Firmware selbst auf
+- **Ausfallzustand aus**: Ohne gültige Daten der Front schaltet die Basis nach 1 s alle Kanäle ab; im Reset halten Widerstände alle Kanäle aus
 - Verpolschutz und TVS am 24-V-Eingang
 - WAGO-Hebelklemmen: **Abgänge oben**, unten **KNX · Einspeisung + + − − · Sicherungen F1…F12**
 
-> **Status:** Entwicklung. Netzliste fertig (Regelprüfung ohne Fehler), Platzierung beider Platinen fertig, Verdrahtung (Routing) läuft, Fertigungsdaten folgen.
+> **Status:** Entwicklung, noch kein Prototyp gebaut. Beide Platinen sind vollständig verlegt (0 offene Verbindungen, 0 Abstandsfehler), Fertigungsdaten liegen unter `fertigung/`. Firmware für Front und Basis übersetzt und ist am Rechner geprüft, **an Hardware ist nichts getestet**.
 > Kein zertifiziertes Gerät.
 
 ![Hutschienengehäuse](gehaeuse/bilder/c1_hutschiene.png)
@@ -27,16 +28,15 @@ Die Frontplatine ist der gemeinsame Baustein **[`common/controllerfront/`](commo
 | Punkt | Festlegung |
 |---|---|
 | Kennung der Basis (BASE_ID) | 4,7 kΩ |
-| PWM-Baustein | TLC59711 (12 × 16 bit) am isolierten SPI. Er hält den Wert, auch wenn die Front kurz nichts schickt |
-| Messwandler | ADS7953 (16 Kanäle, 12 bit): Strom 1–12, 24 V, Temperatur, 12 V |
-| Eingangskette | 2 × 74HC165: Sicherung 1–12 |
-| Ausfallzustand | alle Kanäle **aus** (Wächter sperrt die Gate-Treiber) |
+| Basis-Controller | STM32G0B1RET6 am isolierten SPI: 12 × PWM (16 bit), 15 × ADC (Strom 1–12, 24 V, Temperatur, 12 V), Sicherung 1–12 |
+| Ausfallzustand | alle Kanäle **aus** (ohne Rahmen der Front nach 1 s; im Reset durch Pull-ups und gesperrte Gate-Treiber) |
 | Sicherung | im Massezweig hinter dem Shunt (siehe [docs/konzept.md](docs/konzept.md)) |
 
 Abweichungen von der Richtlinie:
 
 | Punkt | Richtlinie | LED-Dimmer | Grund |
 |---|---|---|---|
+| Controller auf der Basis | keiner | STM32G0B1 für PWM und Messung | flackerfreies Dimmen bis 0,1 % und versetzte Schaltzeitpunkte gehen nicht mit einem PWM-Baustein am SPI (siehe [docs/konzept.md](docs/konzept.md)). X1, Front und Isolator bleiben unverändert |
 | Isolator | ISO7762 | ISO6762DWR (pinkompatibel, verstärkt), ISO7762 als Ersatz | ISO7762 bei LCSC zeitweise nicht lieferbar |
 | Gehäusematerial | PC-FR bei 230 V | PETG/ASA | reine Kleinspannung (24 V) |
 | Lagen Basis | – | 6 Lagen, innen 2 oz | Kanalströme in den Innenlagen (Shunt → Sicherung) |

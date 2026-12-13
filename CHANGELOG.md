@@ -1,5 +1,16 @@
 # Änderungen
 
+## 2026-12-13 (Basis mit eigenem Controller)
+Grund: LED sollen flackerfrei bis 0,1 % dimmen, und die Kanäle sollen sich nicht gegenseitig stören. Der PWM-Baustein TLC59711 zerlegt jede Periode in 128 Teilimpulse (100 ns Raster) und schaltet alle Kanäle gleichzeitig; über einige Meter Leitung kommt bei kleinen Dimmwerten kaum Strom an (Simulation).
+- **Basis:** STM32G0B1RET6 ersetzt TLC59711, ADS7953, 2 × 74HC165, 74LVC1G08, 74LVC1G126 und 74LVC1G123. PWM aus den Zeitgebern (16 bit, 200–1200 Hz aus der ETS, sieben Zeitgeber um je 1/7 Periode versetzt), Messung über den ADC des Controllers, Sicherungen an 12 Eingängen.
+- **Sicherungserkennung:** Pull-up 10 kΩ jetzt an +12 V, Teiler 100 kΩ / 47 kΩ zum Controller (die +5-V-Logik der Register gibt es nicht mehr).
+- **Programmieren ohne Gerät:** LATCH ist der Reset des Basis-Controllers, MOSI wählt beim Start den Startlader. Die Front trägt die Basis-Firmware in sich und spielt sie selbst auf. Prüfpunkte für ein ST-Link als Reserve.
+- **Kanäle 9–11:** Widerstand der PWM-Leitung nach GND statt nach +3,3 V (siehe `docs/hardware.md`).
+- **Platine neu verlegt:** 0 offene Verbindungen, 0 Abstandsfehler, alle 285 Bauteile der Platine stimmen Pad für Pad mit der Netzliste überein. Fertigungsdaten, Schaltplan-PDF und ERC-Bericht neu.
+- **Firmware:** `firmware/base/` (Basis), Hardwarevariante `HWDimmerBaseMCU` (Front), Applikation heißt jetzt **LedDimmerCV12**. Die Front unterscheidet „Überstrom“ von „keine Last“.
+- Abweichung von der Richtlinie („Basis ohne Mikrocontroller“) ist in `README.md` und in der Richtlinie vermerkt; X1, Controllerfront und Isolator sind unverändert.
+- Offen: Test an Hardware (nichts ist bisher gemessen), knxprod auf einem PC mit ETS erzeugen, Gehäusefenster der linken Abgangsklemme neu drucken.
+
 ## 2026-12-13 (eigene ETS-Applikation)
 - Applikation **LedDimmerTLC** (`firmware/app/`): Applikation des OpenKNX-LED-Dimmers plus Bereich „Basis“ mit Sicherungsalarm und „kein Strom/Überstrom“ je Kanal und als Sammelalarm, Strom je Kanal, Energiezähler (Wh/kWh), Betriebsstunden je Kanal, Treiberspannung, Rücksetzen der Überstromabschaltung. Mit dem OpenKNXproducer 4.3.12 geprüft, `knxprod.h` erzeugt, Firmware damit gebaut.
 - Die `knxprod` selbst lässt sich nur auf einem PC mit ETS schreiben: Bausatz unter `firmware/release/knxprod-bausatz.zip`.

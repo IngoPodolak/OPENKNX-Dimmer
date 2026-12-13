@@ -40,6 +40,7 @@ ISLAND = rect(0.4, ISL_Y, ISL_X - 0.2, H - 0.4)
 
 TRUNK = {"+12V": 26.25, "DRV_EN": 29.75, "OC_RESET": 31.3, "OC_REF": 32.3, "+3V3": 33.3, "+5V": 34.0}   # Sammelleitungen auf In2 (y)
 TAP_X = 3.63          # Abgriffspalte zwischen zwei INA381 (relativ zum linken Kanal)
+RB_NET = "+12V"       # Pull-ups der Sicherungserkennung: eigene Sammelleitung (y = TRUNK["+5V"]), liegt jetzt an +12 V
 RISER_Y = 38.6        # bis hierher laufen die festen Steigleitungen auf der Oberseite
 
 
@@ -126,7 +127,7 @@ def cell(bd, i, x):
     else:
         poly([(rx_, TRUNK["+3V3"]), (ax, 34.0), (ax, ay)], "+3V3")
     bx, by = P(f"RB{i}", "1")
-    V(x + 2.3, TRUNK["+5V"], "+5V"); poly([(x + 2.3, TRUNK["+5V"]), (bx, by - 0.3), (bx, by)], "+5V")
+    V(x + 2.3, TRUNK["+5V"], RB_NET); poly([(x + 2.3, TRUNK["+5V"]), (bx, by - 0.3), (bx, by)], RB_NET)
     # CHS: RT -> CT, GND der Kondensatoren
     T(P(f"RT{i}", "2"), P(f"CT{i}", "1"), f"CHS{i}")
     cgx, cgy = P(f"CA{i}", "2")
@@ -171,7 +172,7 @@ def trunks(bd):
            "+3V3": (x1 - 3.6, xn + TAP_X), "+5V": (x1 + 2.3, xn + 2.3)}
     for net, y in TRUNK.items():
         a, c = ext[net]
-        bd.track((a, y), (c, y), 0.3, I2, net)
+        bd.track((a, y), (c, y), 0.3, I2, RB_NET if net == "+5V" else net)
 
 
 
@@ -285,30 +286,6 @@ def make(stage="route"):
         (ax, ay), = bd.pad_xy(f"CF{i}", "1"); (rx2, ry2), = bd.pad_xy(f"RF{i}", "2"); (gx, gy), = bd.pad_xy(f"CF{i}", "2")
         bd.track((ax, ay), (rx2, ry2), 0.25, F, f"ISF{i}")
         bd.via(fx, fy, "GND", drill=0.2, size=0.45); bd.track((gx, gy), (fx, fy), 0.25, F, "GND")
-    # TLC59711: jeder PWM-Anschluss -> Via in der Bahnlücke (Oberseite), von dort auf der Unterseite zum Pull-up
-    from place_power import pw_via, TLC_TOP, TLC_BOT
-    pin_of = {i: str(i + 2) for i in range(1, 7)}
-    pin_of.update({i: str(i + 6) for i in range(7, 13)})
-    for grp in (TLC_TOP, TLC_BOT):
-        for i in grp:
-            net = f"PW{i}"
-            (px, py), = bd.pad_xy("U23", pin_of[i])
-            vx, vy = pw_via(i)
-            # Oberseite: Pin -> senkrecht bis auf Höhe des Vias -> waagrecht zum Via (verschachtelt, kreuzungsfrei)
-            bd.track((px, py), (px, vy), 0.2, F, net); bd.track((px, vy), (vx, vy), 0.2, F, net)
-            bd.via(vx, vy, net, drill=0.2, size=0.45)
-            # Unterseite: Via -> waagrecht nach links -> senkrecht zum Pull-up (Kamm)
-            (rx2, ry2), = bd.pad_xy(f"RPU{i}", "2")
-            bd.track((vx, vy), (rx2, vy), 0.2, B, net); bd.track((rx2, vy), (rx2, ry2), 0.2, B, net)
-        (ax, ay), = bd.pad_xy(f"RPU{grp[0]}", "1"); (cx2, cy2), = bd.pad_xy(f"RPU{grp[-1]}", "1")
-        bd.track((ax, ay), (cx2, cy2), 0.25, B, "+3V3")
-    # Masse Pin 2 direkt an die Kühlfläche, +3V3 Pin 19/20 verbinden und an C24, IREF an R23
-    (g2x, g2y), = bd.pad_xy("U23", "2"); bd.track((g2x, g2y), (g2x, g2y + 1.6), 0.25, F, "GND")
-    (ax, ay), = bd.pad_xy("U23", "19"); (cx2, cy2), = bd.pad_xy("U23", "20"); (kx, ky), = bd.pad_xy("C24", "1")
-    bd.track((ax, ay + 0.5), (cx2, cy2 + 0.5), 0.25, F, "+3V3"); bd.track((cx2, cy2 + 0.3), (kx, ky), 0.25, F, "+3V3")
-    (ix, iy), = bd.pad_xy("U23", "1"); (jx, jy), = bd.pad_xy("R23", "1")
-    bd.track((ix, iy + 0.3), (jx, jy), 0.2, F, "IREF")
-
     # ---- Stützkondensatoren CM zwischen den senkrechten SF-Bahnen: je zwei Vias über/unter den Pads
     for k in range(6):
         for num, net in (("1", "+24V"), ("2", "GND")):
@@ -322,7 +299,7 @@ def make(stage="route"):
     vin = [(25.6, 68.9), (34.6, 68.9), (34.6, 85.6), (25.6, 85.6)]
     fixed.append((vin, (B, F), "VIN-"))
     fixed.append((rect(26.4, 59.2, 33.6, 63.4), (B,), "GND"))
-    for vx in (27.4, 28.6, 29.8, 31.0, 32.2):
+    for vx in (26.2, 27.4, 28.6, 29.8, 31.0):
         bd.via(vx, 59.8, "GND", drill=0.4, size=0.8)
     (d1x, d1y), = bd.pad_xy("D1", "1")
     (d2x, d2y), = bd.pad_xy("D1", "2")

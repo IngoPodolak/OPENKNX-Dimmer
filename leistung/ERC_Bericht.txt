@@ -1,4 +1,3 @@
-[Hinweis] Leistung: Netz MXO verbindet nur Pins von U27 (Brücke im Bauteil?)
 [Info] Front: J102 Pin B8 (SBU2) unbeschaltet
 [Info] Front: J102 Pin A8 (SBU1) unbeschaltet
 [Info] Front: LD13 Pin 1 (DO) unbeschaltet
@@ -51,12 +50,17 @@
 [Info] Front: U108 Pin 7 (~{QH}) unbeschaltet
 [Info] Leistung: U2 Pin 4 (VOUT) unbeschaltet
 [Prüfen] Leistung: U20 Pin 1 (VCC1) Versorgungsname, liegt an +3V3_K
-[Info] Leistung: U23 Pin 11 (SCKO) unbeschaltet
-[Info] Leistung: U23 Pin 12 (SDTO) unbeschaltet
-[Info] Leistung: U24 Pin 7 (~{QH}) unbeschaltet
-[Info] Leistung: U25 Pin 7 (~{QH}) unbeschaltet
-[Info] Leistung: U27 Pin 1 (GPIO2) unbeschaltet
-[Info] Leistung: U27 Pin 2 (GPIO3) unbeschaltet
-[Info] Leistung: U27 Pin 38 (GPIO1) unbeschaltet
 [Prüfen] Leistung: U28 Pin 2 (OUT, Versorgung) liegt an VREF
+[Prüfen] Leistung: U30 Pin 9 (VSS/VSSA) Versorgungsname, liegt an GND
+[Info] Leistung: U30 Pin 4 (PC14-OSC32_IN) unbeschaltet
+[Info] Leistung: U30 Pin 5 (PC15-OSC32_OUT) unbeschaltet
+[Info] Leistung: U30 Pin 10 (PF0-OSC_IN) unbeschaltet
+[Info] Leistung: U30 Pin 11 (PF1-OSC_OUT) unbeschaltet
+[Info] Leistung: U30 Pin 13 (PC0) unbeschaltet
+[Info] Leistung: U30 Pin 16 (PC3) unbeschaltet
+[Info] Leistung: U30 Pin 37 (PA9) unbeschaltet
+[Info] Leistung: U30 Pin 42 (PA10) unbeschaltet
+[Info] Leistung: U30 Pin 43 (PA11[PA9]) unbeschaltet
+[Info] Leistung: U30 Pin 44 (PA12[PA10]) unbeschaltet
+[Info] Leistung: U30 Pin 47 (PA15) unbeschaltet
 [Info] Front: X101 Pin 1 (1) unbeschaltet

@@ -1,9 +1,9 @@
 """Netzliste LED-Dimmer 12-fach (24 V CV, Low-Side, Strommessung) nach OpenKNX-Designrichtlinie 4. Fassung.
 
 P = Basis (Grundplatine): Klemmen (Abgänge oben, Einspeisung + KNX + Sicherungen unten), Leistungsteil,
-    Strommessung, Versorgung. KEIN Mikrocontroller: PWM-Baustein TLC59711, Messwandler ADS7953,
-    Eingangskette 74HC165 am SPI der Front, getrennt durch ISO6762/ISO7762.
-    Wächter 74LVC1G123 an LATCH: ohne Übernahme-Impulse sind alle Gate-Treiber gesperrt (Ausfallzustand = aus).
+    Strommessung, Versorgung. Basis-Controller STM32G0B1 als SPI-Slave der Front (getrennt durch ISO6762):
+    PWM 16 bit mit versetzten Kanälen und wählbarer Frequenz, Messung, Sicherungseingänge.
+    Ohne gültige Rahmen von der Front schaltet er alle Kanäle ab; im Reset sperrt ein Pull-down die Gate-Treiber.
 F = Controllerfront (gemeinsamer Baustein, common/controllerfront): NanoBCU V2, RP2040 + 16 MB Flash,
     USB-C vorne, RGB-Lichtpunkte (WS2812B-2020), Taster über 74HC165, PROG-LED diskret.
 Verbindung: X1 2 x 7, Raster 2,54 (Buchse Front, Stiftleiste Basis), Belegung siehe common/controllerfront.
@@ -33,7 +33,7 @@ VSSOP10 = "Package_SO:VSSOP-10_3x3mm_P0.5mm"
 SW = L + "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"
 
 RES = {"10k": "C25744", "1k": "C11702", "100k": "C25741", "10R": "C25077", "2k2": "C25879", "4k7": "C25900",
-       "5k1": "C25905", "470R": "C25117", "27R": "C25100", "12k": "C25752", "27k": "C25771", "47k": "C25792", "22k": "C25768"}
+       "5k1": "C25905", "470R": "C25117", "33k": "C25779", "27R": "C25100", "12k": "C25752", "27k": "C25771", "47k": "C25792", "22k": "C25768"}
 CAP = {"100n": "C1525", "1u": "C52923", "10n": "C15195", "15p": "C1548"}
 
 
@@ -123,44 +123,49 @@ R("R20", P, "10k", "+3V3", "IRQ")                           # IRQ frei (Reserve)
 R("R21", P, "10k", "CS", "+3V3")                            # ohne Front: Register/Wandler inaktiv
 R("R22", P, "10k", "LATCH", "GND")
 
-# ---- SPI-Bausteine (Seite 2): Register-Takt nur bei CS_ADC = high
-add("U21", P, SOT5, "74LVC1G08", {"1": "SCK", "2": "CS", "3": "GND", "4": "SCK_R", "5": "+3V3"},
-    mpn="SN74LVC1G08DBVR", lcsc="C7666")
-add("U23", P, L + "HTSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL-EP3.0", "TLC59711",
-    {"1": "IREF", "2": "GND", "3": "PW1", "4": "PW2", "5": "PW3", "6": "PW4", "7": "PW5", "8": "PW6",
-     "9": "MOSI", "10": "SCK_R", "11": "", "12": "", "13": "PW7", "14": "PW8", "15": "PW9", "16": "PW10",
-     "17": "PW11", "18": "PW12", "19": "+3V3", "20": "+3V3", "21": "GND"}, mpn="TLC59711PWPR", lcsc="C116842",
-    note="16-bit-PWM, hält den Wert; Ausgang zieht IN des invertierenden Treibers auf Low = Kanal an")
-R("R23", P, "10k", "IREF", "GND")                           # ca. 5 mA Senkenstrom (Pull-up 1k = 3,3 mA)
-C("C24", P, "1u", "+3V3", "GND")                            # VREG = VCC, 1 µF laut Datenblatt
-CHS_ORDER = [f"CHS{i}" for i in range(1, 13)] + ["GND", "GND", "GND", "GND"]
-D165 = ["11", "12", "13", "14", "3", "4", "5", "6"]          # D0..D7
+# ---- Basis-Controller STM32G0B1 (LQFP-64): PWM 16 bit auf 7 Zeitgebern (versetzte Einschaltzeitpunkte),
+# Strom/Spannung/Temperatur über den eigenen ADC (Referenz 2,5 V), Sicherungseingänge, SPI2 als Slave zur Front.
+# Seine Firmware spielt die Front über den eingebauten SPI-Startlader auf (PB12..PB15).
+# PW-Zuordnung (Kanal -> Zeitgeberkanal) steht in PWM_PINS und wird in die Firmware übernommen.
+PWM_PINS = {  # Kanal: (Pad, Pin, Zeitgeberkanal)
+    1: ("14", "PC1", "TIM15_CH1"), 2: ("15", "PC2", "TIM15_CH2"),
+    3: ("63", "PB9", "TIM17_CH1"), 4: ("62", "PB8", "TIM16_CH1"),
+    5: ("61", "PB7", "TIM4_CH2"), 6: ("60", "PB6", "TIM4_CH1"),
+    7: ("59", "PB5", "TIM3_CH2"), 8: ("58", "PB4", "TIM3_CH1"),
+    9: ("49", "PC9", "TIM1_CH2"), 10: ("48", "PC8", "TIM1_CH1"),
+    11: ("39", "PC7", "TIM2_CH4"), 12: ("38", "PC6", "TIM2_CH3"),
+}
+ADC_PINS = {str(28 - k): f"ISF{k + 1}" for k in range(12)}    # Pad 28 (PB1) = Kanal 1 ... Pad 17 (PA0) = Kanal 12
+ADC_PINS.update({"29": "V24_MON", "30": "NTC", "31": "V12_MON"})  # PB2, PB10, PB11
+CHS_PINS = {"52": 1, "53": 2, "54": 3, "55": 4, "56": 5, "57": 6,                           # PD2..PD6, PB3
+            "64": 7, "1": 8, "2": 9, "3": 10, "50": 11, "51": 12}                           # PC10..PC13, PD0, PD1
+mcu = {"6": "+3V3", "7": "VREF", "8": "+3V3", "9": "GND", "12": "NRST",
+       "32": "CS", "33": "SCK", "34": "MISO", "35": "MOSI",                                 # SPI2 (auch Startlader)
+       "36": "DRV_EN", "40": "OC_RESET", "41": "IRQ",                                       # PA8, PD8, PD9
+       "45": "SWDIO", "46": "SWCLK_BOOT0"}
+for k in range(1, 65):
+    mcu.setdefault(str(k), "")
+for pad, net in ADC_PINS.items():
+    mcu[pad] = net
+for pad, ch in CHS_PINS.items():
+    mcu[pad] = f"CHS{ch}"
+for ch, (pad, pin, tim) in PWM_PINS.items():
+    mcu[pad] = f"PW{ch}"
+add("U30", P, "Package_QFP:LQFP-64_10x10mm_P0.5mm", "STM32G0B1RET6", mcu, mpn="STM32G0B1RET6", lcsc="C2829307",
+    note="Basis-Controller: PWM, Messung, Sicherungen; Firmware kommt von der Front")
+C("C33", P, "100n", "+3V3", "GND")
+C("C34", P, "4u7", "+3V3", "GND", fp=C0603, lcsc="C19666", mpn="CL10A475KO8NNNC")
+C("C35", P, "100n", "+3V3", "GND")                          # VBAT
+C("C36", P, "100n", "VREF", "GND")
+C("C37", P, "100n", "NRST", "GND")
+# Reset durch die Front über LATCH (nur ziehen, nicht treiben: der Controller setzt sich auch selbst zurück)
+add("DR1", P, L + "SOD-123_L2.8-W1.8-LS3.7-RD", "Schottky Reset", {"1": "LATCH", "2": "NRST"}, mpn="B5819W", lcsc="C8598")
+# BOOT0 (PA14) folgt MOSI: Reset bei MOSI = high startet den Startlader, bei low die Firmware
+R("RB0", P, "4k7", "MOSI", "SWCLK_BOOT0")
+for n, net in (("TP1", "SWDIO"), ("TP2", "SWCLK_BOOT0"), ("TP3", "NRST"), ("TP4", "GND"), ("TP5", "+3V3")):
+    add(n, P, "TestPoint:TestPoint_Pad_D1.0mm", net, {"1": net})
 
-
-def hc165(ref, ser, q, d):
-    pins = {"1": "LATCH", "2": "SCK_R", "15": "GND", "8": "GND", "16": "+3V3", "10": ser, "9": q, "7": ""}
-    for k, pad in enumerate(D165):
-        pins[pad] = d[k]
-    add(ref, P, SOIC16, "74HC165", pins, mpn="MC74HC165ADR2G", lcsc="C7334")
-
-
-hc165("U24", "SR_MID", "SR_Q", CHS_ORDER[0:8])
-hc165("U25", "GND", "SR_MID", CHS_ORDER[8:16])
-add("U26", P, SOT5, "74LVC1G126", {"1": "CS", "2": "SR_Q", "3": "GND", "4": "MISO", "5": "+3V3"},
-    mpn="SN74LVC1G126DBVR", lcsc="C7834", note="Eingangskette nur bei CS_ADC = high auf MISO")
-C("C26", P, "100n", "+3V3", "GND")
-C("C27", P, "100n", "+3V3", "GND")
-
-# ---- Messwandler ADS7953 (16 Kanäle, 12 bit), Referenz 2,5 V
-ads = {"1": "", "2": "", "3": "GND", "4": "VREF", "5": "+3V3", "6": "GND", "7": "MXO", "8": "MXO", "9": "GND",
-       "10": "GND", "19": "GND", "20": "GND", "29": "+3V3", "30": "GND", "31": "CS", "32": "SCK", "33": "MOSI",
-       "34": "MISO", "35": "GND", "36": "+3V3", "37": "OC_RESET", "38": ""}
-adc_in = [f"ISF{i}" for i in range(1, 13)] + ["V24_MON", "NTC", "V12_MON", "GND"]
-for k, pad in enumerate(["28", "27", "26", "25", "24", "23", "22", "21", "18", "17", "16", "15", "14", "13", "12", "11"]):
-    ads[pad] = adc_in[k]
-add("U27", P, L + "TSSOP-38_L9.7-W4.4-P0.50-LS6.4-BL", "ADS7953", ads, mpn="ADS7953SBDBTR", lcsc="C914119")
-C("C28", P, "100n", "+3V3", "GND")
-C("C29", P, "1u", "+3V3", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
+# ---- Referenz 2,5 V für den ADC des Controllers, Spannungs- und Temperaturmessung
 add("U28", P, L + "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR", "REF3025", {"1": "+3V3", "2": "VREF", "3": "GND"},
     mpn="REF3025AIDBZR", lcsc="C11334")
 C("C30", P, "10u", "VREF", "GND", fp=C0603, lcsc="C19702", mpn="CL10A106KP8NNNC")
@@ -174,17 +179,9 @@ R("R11", P, "10k", "VREF", "NTC")
 R("R7", P, "10k", "+3V3", "OC_REF")                         # 3,3 V * 27k/37k = 2,41 V -> 12 A
 R("R8", P, "27k", "OC_REF", "GND")
 C("C9", P, "100n", "OC_REF", "GND")
-R("R6", P, "10k", "+3V3", "OC_RESET")                     # Ruhezustand high = Überstrom verriegelt (INA381); Rücksetzen: GPIO0 kurz low
-
-# ---- Wächter: Q = high solange LATCH-Impulse kommen (ca. 220 ms), sonst alle Treiber gesperrt
-add("U29", P, L + "VSSOP-8_L2.3-W2.0-P0.50-LS3.1-BL", "74LVC1G123",
-    {"1": "GND", "2": "LATCH", "3": "+3V3", "4": "GND", "5": "DRV_EN", "6": "WD_C", "7": "WD_RC", "8": "+3V3"},
-    mpn="SN74LVC1G123DCUR", lcsc="C352969")
-R("R24", P, "100k", "+3V3", "WD_RC")
-C("C31", P, "2u2", "WD_C", "WD_RC", fp=C0603, lcsc="C23630", mpn="CL10A225KO8NNNC")
-C("C32", P, "100n", "+3V3", "GND")
-# Ohne +3,3 V ist der Ausgang des Wächters hochohmig, EN der Treiber würde intern auf +12 V gezogen (Kanäle kurz an):
-R("R25", P, "470R", "DRV_EN", "GND", side="B")              # hält DRV_EN sicher low, auch beim Einschalten
+R("R6", P, "10k", "+3V3", "OC_RESET")                       # Ruhezustand high = Überstrom verriegelt (INA381); Rücksetzen: kurz low
+# Treiberfreigabe: Ausgang des Controllers; ohne Firmware, im Reset und im Startlader hält der Pull-down gesperrt
+R("R25", P, "470R", "DRV_EN", "GND", side="B")
 
 # ---- Gate-Treiber (invertierend): IN high (TLC aus, Pull-up) -> Gate low -> Kanal aus
 for k in range(6):
@@ -217,12 +214,23 @@ for i in range(1, NCH + 1):
     C(f"CA{i}", P, "100n", "+3V3", "GND", side="B")
     R(f"RG{i}", P, "10R", f"GD{i}", f"G{i}", side="F")
     R(f"RGP{i}", P, "10k", f"G{i}", f"SH{i}", side="F")      # Gate-Source: hält den MOSFET auch bei offener Sicherung aus
-    R(f"RPU{i}", P, "1k", "+3V3", f"PW{i}", side="B")      # sitzt beim TLC59711 (Unterseite, über Vias)
+    if i in (9, 10, 11):
+        # Kanäle 9-11: Widerstand nach GND statt nach +3V3. Ihre Pull-up-Plätze in der Reihe sind von den Nachbarleitungen
+        # eingeschlossen; die drei Widerstände sitzen an anderer Stelle direkt an einem Via ihrer PWM-Leitung, dort gibt es
+        # nur Masse. Aus bleibt der Kanal trotzdem: im Reset sperrt DRV_EN (R25) alle Treiber, im Betrieb treibt der
+        # Controller die Leitung. Der Widerstand begrenzt nur die Spannung am hochohmigen Pin (interner Pull-up des Treibers).
+        if i == 9:
+            R(f"RPU{i}", P, "10k", f"PW{i}", "GND", side="B")
+        else:
+            R(f"RPU{i}", P, "10k", "GND", f"PW{i}", side="B")
+    else:
+        R(f"RPU{i}", P, "10k", "+3V3", f"PW{i}", side="B")     # hält den Kanal aus, solange der Controller im Reset ist
     R(f"RE{i}", P, "2k2", "DRV_EN", f"EN{i}", side="B")      # EN hat intern 200k nach +12V; ALERT (INA381) zieht über 2k2 sicher low
     # Sicherungserkennung unabhängig vom Kanalzustand: Sicherung ok -> SF = 0 V (CHS low);
-    # ausgelöst -> SF über 10k auf +5 V (Kanal aus) bzw. auf 24 V (Kanal an) -> CHS high.
+    # ausgelöst -> SF über 10k auf +12 V (Kanal aus) bzw. ca. 10 V (Kanal an, MOSFET als Sourcefolger) -> CHS high.
     R(f"RT{i}", P, "100k", f"SF{i}", f"CHS{i}", side="B")
-    R(f"RB{i}", P, "10k", "+5V", f"SF{i}", side="B")
+    R(f"RB{i}", P, "10k", "+12V", f"SF{i}", side="B")
+    R(f"RD{i}", P, "47k", f"CHS{i}", "GND")                  # Teiler 100k/47k: 12 V -> 3,6 V, 9 V -> 2,7 V (sicher über 2,31 V)
     C(f"CT{i}", P, "100n", f"CHS{i}", "GND", side="B")
     # Mittelwertfilter (10 ms) für die Leistungsmessung; der Überstromvergleicher bleibt ungefiltert an ISN
     R(f"RF{i}", P, "10k", f"ISN{i}", f"ISF{i}", side="F")    # sitzt beim Messwandler
@@ -336,6 +344,9 @@ for i in range(1, 13):
     add(f"S{i}", FB, SW, f"Taster {i}", {"1": f"B{i}", "2": "", "3": "", "4": "GND"}, mpn="TS-1187A-B-A-B",
         lcsc="C318884")
     R(f"RB1{i:02d}", FB, "10k", "+3V3", f"B{i}", side="B")
+
+
+D165 = ["11", "12", "13", "14", "3", "4", "5", "6"]          # D0..D7
 
 
 def hc165f(ref, ser, q, d):

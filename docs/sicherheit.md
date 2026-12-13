@@ -12,7 +12,7 @@ Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (24 V DC SELV) und K
 | Verpolung | N-MOSFET im Minuspfad |
 | Überspannung | TVS SMBJ30A, MOSFETs 60 V |
 | induktive Last | Freilaufdiode LMBR360FT1G je Kanal |
-| Ausfall der Steuerung | Wächter sperrt alle Kanäle (aus) |
+| Ausfall der Steuerung | Front fehlt oder hängt: Basis schaltet nach 1 s alle Kanäle aus. Basis-Controller im Reset oder ohne Programm: Pull-ups halten alle Kanäle aus, die Gate-Treiber sind gesperrt. Eigener Wächter im Basis-Controller (200 ms) |
 
 ## KNX-Trennung
 
@@ -23,7 +23,7 @@ Die Front ist KNX-seitig und wird nur aus dem Bus versorgt. Die Trennung zur 24-
 1. Widerstand +24 V ↔ GND messen (kein Kurzschluss).
 2. Isolationsprüfung KNX ↔ 24 V (z. B. 2,5 kV).
 3. Mit Labornetzteil und Strombegrenzung (0,5 A) einschalten, Verpolschutz prüfen.
-4. Ohne Front: alle Kanäle müssen aus bleiben (Wächter).
+4. Ohne Front: alle Kanäle müssen aus bleiben. Front im Betrieb abziehen: alle Kanäle müssen nach 1 s ausgehen.
 5. Jeden Kanal mit Kleinlast testen, danach die Überstromabschaltung mit einer Last über 12 A.
 6. Wärmetest bei Volllast, Temperatur über den NTC beobachten.
 

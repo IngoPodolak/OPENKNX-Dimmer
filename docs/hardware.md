@@ -19,10 +19,12 @@ Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen u
 | Kanal (12×) | MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ → Mini-Flachsicherung (ATM, 10 A für bis 7,5 A Dauerstrom, 15 A für 10 A Dauerstrom) in 2 Clips Keystone 3557 → GND | Freilaufdiode LMBR360FT1G je Kanal |
 | Strommessung | INA381A3 je Kanal (Komparator 12 A) | |
 | Gate-Treiber | UCC27523 × 6 (invertierend) an 12 V (L78L12) | IN ohne Ansteuerung high → Kanal aus |
-| PWM | TLC59711, Ausgänge ziehen IN der Treiber auf Low = Kanal an | |
-| Messung | ADS7953 + REF3025 (2,5 V) | |
-| Register | 2 × 74HC165, 74LVC1G08 (Takt-Gate), 74LVC1G126 (MISO) | |
-| Wächter | 74LVC1G123 → Freigabe aller Gate-Treiber | |
+| Basis-Controller | STM32G0B1RET6 (LQFP-64): 12 × PWM, 15 × ADC, 12 Sicherungseingänge, SPI zur Front | PWM-Ausgang low = Kanal an, Pull-up 10 kΩ je Leitung hält den Kanal im Reset aus |
+| Pull-ups PWM | RPU1–8, RPU12: 10 kΩ nach +3,3 V. **RPU9–11: 10 kΩ nach GND** an einem Via der Leitung | Die drei Plätze in der Pull-up-Reihe waren auf der Platine nicht anschließbar. Aus bleibt der Kanal durch DRV_EN (470 Ω nach GND sperrt alle Treiber, solange der Controller nicht läuft); der Widerstand begrenzt die Spannung am hochohmigen Pin |
+| Referenz | REF3025 (2,5 V) an VREF+ | |
+| Sicherungserkennung | je Kanal 10 kΩ an +12 V, Teiler 100 kΩ / 47 kΩ, 100 nF | |
+| Reset und Startlader | LATCH über Schottky-Diode an NRST, MOSI über 4,7 kΩ an BOOT0 | die Front programmiert den Controller selbst |
+| Prüfpunkte | SWDIO, SWCLK, NRST, GND, 3V3 (TP1–TP5) | Reserve für ein ST-Link |
 | Trennung | ISO6762DWR (pinkompatibel ISO7762), 8 mm, Frässchlitz | |
 | KNX-/SELV-Insel | KNX-Busklemme, X1, Seite 1 des Isolators, BASE_ID 4,7 kΩ | links unten |
 | Logikversorgung | TPS560430 (24 → 5 V), AMS1117-3.3 | |
