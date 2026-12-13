@@ -63,7 +63,7 @@ gen/         Python-Generatoren (KiCad 7): Netzliste, Platzierung, Lagen, Routin
 lib/         Footprints exakt aus der JLC/EasyEDA-Bibliothek (lcsc.pretty)
 leistung/    KiCad-Platine Basis (6 Lagen), Schaltplan-PDF, Regelprüfung
 front/       KiCad-Platine Controllerfront (6 Lagen)
-fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB (folgt)
+fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB (Basis und Front)
 gehaeuse/    3D-Druck-Gehäuse: Generator (CadQuery), Druckdateien, Bilder
 firmware/    OpenKNX-Firmware (nur auf der Front), Hardwarevariante (folgt)
 ```

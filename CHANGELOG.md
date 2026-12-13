@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-13 (Basis fertig verlegt)
+- **Basisplatine vollständig verlegt**: 0 offene Verbindungen, 0 Abstandsfehler (KiCad-DRC, 0,15 mm). Fertigungsdaten unter `fertigung/leistung/`.
+- Bahnen Shunt → Sicherung nur noch auf In3 (3,6 mm, 2 oz) und als gefüllte Flächen, damit In2 im Logikbereich frei bleibt und Signal-Vias freigestellt werden; kleinste Restbreite 2,6 mm.
+- Restverbindungen mit eigenem Verleger (`gen/maze.py`, Wellenausbreitung mit Verdrängen) und wenigen Handkorrekturen am Messwandler (`gen/hand.py`); Hilfen `lanes2zones.py`, `lanecheck.py`, `viaspot.py`, `regrip.py`.
+- Schaltplan-PDF und ERC-Bericht neu erzeugt.
+- Offen: Gehäusefenster der linken Abgangsklemme (3,6 mm) neu drucken, Firmware-Hardwareschicht.
+
 ## 2026-12-12 (Schaltungsprüfung Basis)
 - **Sicherungserkennung** unabhängig vom Kanalzustand und von der Helligkeit: Pull-up 10 kΩ (+5 V) am Knoten Shunt/Sicherung statt Teiler nach Masse.
 - **Leistungsmessung**: Tiefpass 10 kΩ / 1 µF je Kanal vor dem ADS7953 (Mittelwert über die PWM).

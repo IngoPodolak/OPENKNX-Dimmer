@@ -1,8 +1,9 @@
+import tempfile, os
 """Vor dem Verlegen: Abstandsfehler der festen Kupferteile und Flächennetz-Pads ohne Anschluss melden."""
 import sys, re, pcbnew
 b = pcbnew.LoadBoard(sys.argv[1]); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-pcbnew.WriteDRCReport(b, '/tmp/pre.rpt', pcbnew.EDA_UNITS_MILLIMETRES, True)
-s = open('/tmp/pre.rpt').read(); n = 0
+pcbnew.WriteDRCReport(b, os.path.join(tempfile.gettempdir(), 'pre.rpt'), pcbnew.EDA_UNITS_MILLIMETRES, True)
+s = open(os.path.join(tempfile.gettempdir(), 'pre.rpt')).read(); n = 0
 for blk in s.split('\n[')[1:]:
     k = blk.split(']')[0]
     if k in ('clearance', 'hole_clearance', 'items_not_allowed', 'shorting_items', 'tracks_crossing', 'copper_edge_clearance', 'hole_to_hole'):

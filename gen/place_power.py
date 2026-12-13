@@ -45,9 +45,9 @@ def pw_via(i):
     """Via des PWM-Anschlusses: Treppe rechts neben dem TLC59711, in der Lücke zwischen den SF-Bahnen."""
     if i in TLC_TOP:
         k = TLC_TOP.index(i)
-        return 44.0 + 0.22 * (5 - k), 42.9 - 0.6 * (5 - k)
+        return 44.6 - 0.28 * (5 - k), 42.9 - 0.6 * (5 - k)
     k = TLC_BOT.index(i)
-    return 44.0 + 0.3 * (5 - k), 51.1 + 0.55 * (5 - k)
+    return 44.1 + 0.3465 * (5 - k), 52.6 + 0.55 * (5 - k)
 
 
 def rpu_xy(i):
@@ -56,7 +56,7 @@ def rpu_xy(i):
         k = TLC_TOP.index(i)
         return 43.0 - 1.1 * (5 - k), 45.0, 270
     k = TLC_BOT.index(i)
-    return 43.0 - 1.1 * k, 55.5, 270
+    return 43.0 - 1.1 * k, 57.2, 270
 
 
 def filt_xy(i):

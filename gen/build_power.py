@@ -18,7 +18,7 @@ ISL_X = 8.0          # Inselkupfer bis hier
 SEP_X = 16.0         # 24-V-Kupfer ab hier (unterhalb SEP_Y)
 SEP_Y = 36.5
 ISL_Y = 44.0
-LANE_W = 1.8
+LANE_W = 3.6          # SF-Bahn nur auf In3 (2 oz), dafür doppelt so breit: In2 bleibt im Logikbereich frei
 YA, YB = 37.4, 64.0  # Schrägbereich der SF-Bahnen
 
 
@@ -133,10 +133,10 @@ def cell(bd, i, x):
     tgx, tgy = P(f"CT{i}", "2")
     if not last:
         V(x + CV_X, cgy, "GND"); T((cgx, cgy), (x + CV_X, cgy), "GND", B, 0.25)
-        V(tgx, tgy + 1.05, "GND"); T((tgx, tgy), (tgx, tgy + 1.05), "GND", B, 0.25)
+        V(x + 5.04, tgy + 1.0, "GND"); T((tgx, tgy), (x + 5.04, tgy + 1.0), "GND", B, 0.25)
     else:
         V(cgx, cgy + 1.0, "GND"); T((cgx, cgy), (cgx, cgy + 1.0), "GND", B, 0.25)
-        V(tgx, tgy + 1.0, "GND"); T((tgx, tgy), (tgx, tgy + 1.0), "GND", B, 0.25)
+        V(x + 2.35, tgy + 1.1, "GND"); T((tgx, tgy), (x + 2.35, tgy + 1.1), "GND", B, 0.25)
     # --- Treiber (nur im Streifen des ungeraden Kanals): Versorgung, Masse, PWM-Eingänge mit Steigleitungen
     if odd:
         k = (i - 1) // 2
@@ -175,6 +175,20 @@ def trunks(bd):
 
 
 
+def lane_edges(i, y):
+    """(linke, rechte) Kante der SF-Bahn i auf Höhe y (Innenlage)."""
+    x = XQ[i - 1]; lx = lane_x(i)
+    t = min(max((y - YA) / (YB - YA), 0.0), 1.0)
+    c = x + (lx - x) * t
+    import math
+    w = (LANE_W if i < len(XQ) else 1.8) / 2 / math.cos(math.atan2(lx - x, YB - YA))
+    return c - w, c + w
+
+
+def gap_mid(i, y):
+    return (lane_edges(i, y)[1] + lane_edges(i + 1, y)[0]) / 2
+
+
 def lane_path(i):
     """Polylinie der SF-Bahn von den Shunt-Vias bis zum Sicherungspin 1."""
     x = XQ[i - 1]
@@ -205,9 +219,9 @@ def make(stage="route"):
             b.Add(s)
     # Trennstreifen 8 mm: kein Kupfer außer den Isolator-Pads
     # (oben rechts um 0,8 mm zurückgenommen: dort läuft SF1; zur Insel bleiben > 10 mm)
-    bd.keepout([(ISL_X + 0.5, SEP_Y), (SEP_X - 0.8, SEP_Y), (SEP_X - 0.8, 40.0), (SEP_X, 40.0), (SEP_X, H),
+    bd.keepout([(ISL_X + 0.5, SEP_Y), (SEP_X - 2.1, SEP_Y), (SEP_X - 2.1, 40.6), (SEP_X, 40.6), (SEP_X, H),
                 (ISL_X + 0.5, H)], ALL, tracks=True, vias=True, name="KEEP_ISO", pour=True)
-    bd.keepout([(0.0, SEP_Y), (SEP_X - 0.8, SEP_Y), (SEP_X - 0.8, 40.0), (SEP_X, 40.0), (SEP_X, ISL_Y - 0.6),
+    bd.keepout([(0.0, SEP_Y), (SEP_X - 2.1, SEP_Y), (SEP_X - 2.1, 40.6), (SEP_X, 40.6), (SEP_X, ISL_Y - 0.6),
                 (0.0, ISL_Y - 0.6)], ALL, tracks=True, vias=True, name="KEEP_ISO_TOP", pour=True)
     # Befestigungsbohrungen: kein Kupfer im Umkreis (Kunststoffschraube/-hülse, trotzdem Abstand)
     for hx, hy in HOLES:
@@ -252,12 +266,13 @@ def make(stage="route"):
             for vy in (35.4, 36.2):
                 bd.via(vx, vy, sf, drill=0.3, size=0.6)
         path = lane_path(i)
-        for L in (I2, I3):
+        # letzter Kanal läuft an der Befestigungsbohrung vorbei: dort schmal auf zwei Lagen
+        for L, lw in (((I3, LANE_W),) if i < len(XQ) else ((I2, 1.8), (I3, 1.8))):
             for a, c in zip(path, path[1:]):
-                bd.track(a, c, LANE_W, L, sf)
+                bd.track(a, c, lw, L, sf)
         # unterhalb der Logik zusätzlich auf den Außenlagen
         for L in (F, B):
-            bd.track((path[-2][0], YB + 1.5), path[-1], LANE_W, L, sf)
+            bd.track((path[-2][0], YB + 1.5), path[-1], 1.8, L, sf)
         # Kanalnummer unter der Sicherung
         fx, fy = fuse_xy(i)
         bd.text(str(i), fx, fy + F_DY + 4.0, 1.2, pcbnew.F_SilkS, bold=True)
@@ -298,9 +313,9 @@ def make(stage="route"):
     for k in range(6):
         for num, net in (("1", "+24V"), ("2", "GND")):
             (cx, cy), = bd.pad_xy(f"CM{k+1}", num)
-            vy = cy - 1.5 if cy < CM_Y else cy + 1.5
-            for dx in (-0.45, 0.45):
-                bd.via(cx + dx, vy, net, drill=0.3, size=0.6)
+            vy = cy - 1.1 if cy < CM_Y else cy + 1.1
+            for dx in (-0.4, 0.4):
+                bd.via(cx + dx, vy, net, drill=0.2, size=0.45)
                 bd.track((cx, cy), (cx + dx, vy), 0.5, B, net)
 
     # ---- Einspeisung: J1 (+ + - -), Verpolschutz QV1 (Unterseite), TVS, Puffer
@@ -317,9 +332,12 @@ def make(stage="route"):
     for ref in ("CB1", "CB2"):
         (p1x, p1y), = bd.pad_xy(ref, "1")
         (p2x, p2y), = bd.pad_xy(ref, "2")
-        for dy in (-1.5, 1.5):
-            bd.via(p1x, p1y + dy, "+24V", drill=0.4, size=0.8)
-            bd.via(p2x, p2y + dy, "GND", drill=0.4, size=0.8)
+        il = 9 if ref == "CB1" else 11                      # linke Nachbarbahn; Vias in die Mitte der Lücke legen
+        for (qx, qy, net) in ((p1x, p1y, "+24V"), (p2x, p2y, "GND")):
+            for dy in (-1.5, 1.5):
+                vx = gap_mid(il, qy + dy)
+                bd.via(vx, qy + dy, net, drill=0.4, size=0.8)
+                bd.track((qx, qy), (vx, qy + dy), 0.8, F, net)
 
     # ---- Leistungskupfer: in "final" als Flächen, in "route" als Sperrflächen
     for poly, layers, net in fixed:

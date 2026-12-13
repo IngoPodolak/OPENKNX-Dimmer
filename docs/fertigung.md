@@ -1,6 +1,6 @@
 # Fertigung bei JLCPCB
 
-> Die Fertigungsdaten folgen, sobald beide Platinen fehlerfrei geroutet sind. Diese Seite beschreibt die Einstellungen.
+> Die Fertigungsdaten beider Platinen liegen unter `fertigung/leistung/` und `fertigung/front/` (Stand der Prüfung: 0 offene Verbindungen, 0 Abstandsfehler). Vor der Bestellung die Hinweise unten und in der 3D-Vorschau von JLCPCB prüfen.
 
 ## Bestelloptionen
 
@@ -28,3 +28,10 @@
 
 - Freiliegende Leistungsbahnen (ohne Lötstopp) mit Lötzinn verstärken.
 - Vor dem ersten Einschalten: Widerstand +24 V ↔ GND messen (kein Kurzschluss), Verpolschutz mit Labornetzteil und Strombegrenzung prüfen.
+
+## Hinweise zur Basis
+
+- Kleinste Leiterbahn 0,2 mm, kleinster Abstand 0,15 mm, Via 0,45/0,2 mm. Das ist bei 2 oz die Fertigungsgrenze von JLCPCB (0,15/0,15 mm), also bei der Bestellung nichts Feineres zulassen und die Rückfrage der Arbeitsvorbereitung abwarten.
+- Die Bahnen Shunt → Sicherung liegen als gefüllte Flächen (3,6 mm) auf In3. Signal-Vias sind dort freigestellt; die kleinste verbleibende Breite ist 2,6 mm (`gen/lanecheck.py`).
+- Selbst einzulöten: X1, WAGO-Klemmen (falls nicht über Global Sourcing), KNX-Stifte, 24 Sicherungsclips Keystone 3557, falls JLCPCB sie nicht bestückt.
+
