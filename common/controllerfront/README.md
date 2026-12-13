@@ -99,22 +99,24 @@ Alle Signale sind **KNX-/SELV-seitig**. Die Trennung zum Leistungsteil (Isolator
 
 ## 4. RP2040 der Front – GPIO-Belegung
 
+> Hinweis (14.12.2026): **IRQ liegt auf GPIO 22** (vorher 14). GPIO 14 sitzt am RP2040 zwischen IN_DATA und LATCH und ließ sich auf der Universal-Front nicht herausführen; GPIO 22 liegt an der freien Seite. SWD (SWCLK/SWDIO), +3,3 V und GND haben Testpunkte auf der Rückseite.
+
 | GPIO | Funktion | GPIO | Funktion |
 |---|---|---|---|
-| 0 | KNX_TX (UART0) → NanoBCU | 14 | IRQ von X1 |
+| 0 | KNX_TX (UART0) → NanoBCU | 14 | Reserve (frei, siehe Hinweis) |
 | 1 | KNX_RX (UART0) ← NanoBCU | 15 | LATCH → X1 (Übernahme + Wächter) |
 | 2 | KNX_SAVE (Busspannungsausfall) | 16 | I2C0 SDA (DS2484) |
-| 3 | Reserve (Testpad) | 17 | I2C0 SCL |
-| 4 | SPI0 MISO ← X1 | 18–22 | Reserve (Testpads) |
-| 5 | CS_ADC → X1 | 23–25 | Reserve |
-| 6 | SPI0 SCK → X1 | 26 | ADC0: KNX-Busspannung (Teiler) |
-| 7 | SPI0 MOSI → X1 | 27 | ADC1: +5 V-Überwachung |
-| 8 | LED_DATA → 74AHCT1G125 → RGB-Kette | 28 | ADC2: BASE_ID (Kennung der Basis) |
-| 9 | PROG_LED (diskret rot) | 29 | Reserve |
-| 10 | PROG_BTN | USB | USB-C (UF2) |
-| 11 | IN_CLK (74HC165 CP) | QSPI | 16-MB-Flash, BOOTSEL-Taster an QSPI_SS |
-| 12 | IN_LOAD (74HC165 /PL) | RUN | RESET-Taster |
-| 13 | IN_DATA (74HC165 QH) | | |
+| 3 | Reserve | 17 | I2C0 SCL |
+| 4 | SPI0 MISO ← X1 | 18–21 | Reserve |
+| 5 | CS_ADC → X1 | **22** | **IRQ von X1** (low-aktiv) |
+| 6 | SPI0 SCK → X1 | 23–25 | Reserve |
+| 7 | SPI0 MOSI → X1 | 26 | ADC0: KNX-Busspannung (Teiler) |
+| 8 | LED_DATA → 74AHCT1G125 → RGB-Kette | 27 | ADC1: +5 V-Überwachung |
+| 9 | PROG_LED (diskret rot) | 28 | ADC2: BASE_ID (Kennung der Basis) |
+| 10 | PROG_BTN | 29 | Reserve |
+| 11 | IN_CLK (74HC165 CP) | USB | USB-C (UF2) |
+| 12 | IN_LOAD (74HC165 /PL) | QSPI | 16-MB-Flash, BOOTSEL-Taster an QSPI_SS |
+| 13 | IN_DATA (74HC165 QH) | RUN | RESET-Taster |
 
 ## 5. Reihenfolge in den Ketten
 

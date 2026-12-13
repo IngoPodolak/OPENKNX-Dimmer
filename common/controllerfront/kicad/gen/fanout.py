@@ -7,7 +7,7 @@ import pcbnew
 MM, TM = pcbnew.FromMM, pcbnew.ToMM
 bp = sys.argv[1]
 b = pcbnew.LoadBoard(bp)
-NETS = {"GND", "+3V3"}
+NETS = {"GND"}
 VD, VDR, TW, CLR = 0.6, 0.3, 0.3, 0.2
 
 # alte Fanouts entfernen (Vias/Spuren mit Netz GND/+3V3, die gesperrt sind und kurz)
@@ -19,6 +19,8 @@ for t in old:
 obst = []        # (x0, y0, x1, y1, net, layers) Rechtecke in mm
 for fp in b.GetFootprints():
     for p in fp.Pads():
+        if not (p.IsOnLayer(pcbnew.F_Cu) or p.IsOnLayer(pcbnew.B_Cu)) and p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+            continue                                  # reine Pasten-Pads (z. B. EP-Segmente) sind kein Kupfer
         bb = p.GetBoundingBox()
         th = p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
         lay = "FB" if th else ("F" if p.IsOnLayer(pcbnew.F_Cu) else "B")

@@ -54,13 +54,20 @@ if mode == "export":
         for x, y in ((-1, -1), (300, -1), (300, 200), (-1, 200)):
             ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
         b.Add(z)
-    for box in filter(None, os.environ.get("KEEP", "").split(";")):
-        x0, y0, x1, y1 = map(float, box.split(","))
+    boxes = [tuple(map(float, bx.split(","))) for bx in filter(None, os.environ.get("KEEP", "").split(";"))]
+    for fp in b.GetFootprints():          # NPTH-Bohrungen: 0,35 mm Kupferabstand zur Lochkante
+        for pd in fp.Pads():
+            if pd.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                bb = pd.GetBoundingBox(); e = 0.35
+                boxes.append((pcbnew.ToMM(bb.GetX()) - e, pcbnew.ToMM(bb.GetY()) - e, pcbnew.ToMM(bb.GetRight()) + e, pcbnew.ToMM(bb.GetBottom()) + e))
+    for x0, y0, x1, y1 in boxes:
         z = pcbnew.ZONE(b)
         z.SetIsRuleArea(True)
         z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False)
         z.SetDoNotAllowCopperPour(False); z.SetDoNotAllowFootprints(False)
-        ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu); z.SetLayerSet(ls)
+        ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu)
+        if b.GetCopperLayerCount() >= 4: ls.AddLayer(pcbnew.In2_Cu)
+        z.SetLayerSet(ls)
         ol = z.Outline(); ol.NewOutline()
         for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
             ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))

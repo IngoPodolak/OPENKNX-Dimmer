@@ -126,9 +126,9 @@ def build():
     R(s, "27R", "USB_CDP", "USB_DP")
     R(s, "27R", "USB_CDM", "USB_DM")
     # RP2040
-    gpio = {0: "KNX_TX", 1: "KNX_RX", 2: "KNX_SAVE", 3: "TP_GP3", 4: "SPI_MISO", 5: "CS_ADC", 6: "SPI_SCK",
+    gpio = {0: "KNX_TX", 1: "KNX_RX", 2: "KNX_SAVE", 4: "SPI_MISO", 5: "CS_ADC", 6: "SPI_SCK",
             7: "SPI_MOSI", 8: "LED_DATA3", 9: "PROG_LED", 10: "PROG_BTN", 11: "IN_CLK", 12: "IN_LOAD",
-            13: "IN_DATA", 14: "IRQ", 15: "LATCH", 16: "I2C_SDA", 17: "I2C_SCL", 26: "KNX_ADC", 27: "V5_ADC",
+            13: "IN_DATA", 15: "LATCH", 22: "IRQ", 16: "I2C_SDA", 17: "I2C_SCL", 26: "KNX_ADC", 27: "V5_ADC",
             28: "BASE_ID"}
     rp2040(s, gpio)
     R(s, "1k", "QSPI_SS", "BOOTSEL")
@@ -153,7 +153,7 @@ def build():
           {"6": V33, "2": "I2C_SDA", "3": "I2C_SCL", "1": V33, "5": "OW_IO", "4": GND},
           fields={"LCSC": "C124886"})
     C(s, "100n", V33, GND)
-    for n in ("SWCLK", "SWDIO", "TP_GP3", V33, GND):
+    for n in ("SWCLK", "SWDIO", V33, GND):
         s.add("Connector:TestPoint", ref("TP"), n, "TestPoint:TestPoint_Pad_D1.0mm", {"1": n})
     for n in (V33, V5, GND, "VBUS", "5V_BCU", "DVDD", "KNX+"):
         flag(s, n)

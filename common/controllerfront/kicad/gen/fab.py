@@ -33,9 +33,10 @@ for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
     v = fp.GetValue()
     fpn = fp.GetFPID().GetLibItemName().wx_str()
     lcsc = fp.GetProperty("LCSC") if fp.HasProperty("LCSC") else ""
-    key = (v, fpn, lcsc)
-    groups.setdefault(key, []).append(ref)
-    if v in THT:
+    tht = any(p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH for p in fp.Pads()) and not any(p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for p in fp.Pads())
+    key = (fpn, lcsc, tht)
+    groups.setdefault(key, []).append((ref, v))
+    if tht:
         continue
     pos = fp.GetPosition()
     cpl.append([ref, "%.3f" % pcbnew.ToMM(pos.x), "%.3f" % -pcbnew.ToMM(pos.y),
@@ -43,13 +44,15 @@ for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
 with open(os.path.join(OUT, N + "_BOM_JLCPCB.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Bestückung"])
-    for (v, fpn, lcsc), refs in groups.items():
-        w.writerow([v, ",".join(refs), fpn, lcsc, "selbst (THT)" if v in THT else "JLCPCB"])
+    for (fpn, lcsc, tht), items in groups.items():
+        vals = sorted({v for r, v in items})
+        v = vals[0] if len(vals) == 1 else fpn
+        w.writerow([v, ",".join(r for r, x in items), fpn, lcsc, "selbst löten (THT)" if tht else "JLCPCB"])
 with open(os.path.join(OUT, N + "_CPL_JLCPCB.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     w.writerows(cpl)
-missing = [(v, fpn) for (v, fpn, l), r in groups.items() if not l and v not in THT]
+missing = [(fpn) for (fpn, l, tht), r in groups.items() if not l and not tht]
 print("ok", zp, "Positionen:", len(groups), "ohne LCSC-Nummer:", len(missing))
 for m in missing:
     print("   ", m)

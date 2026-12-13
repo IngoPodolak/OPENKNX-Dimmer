@@ -2,7 +2,7 @@ GPIO;Funktion
 0;KNX_TX (UART0) -> NanoBCU
 1;KNX_RX (UART0) <- NanoBCU
 2;KNX_SAVE (Busspannungsausfall)
-3;Reserve (Testpad)
+3;Reserve
 4;SPI0 MISO <- X1 (Basis)
 5;CS_ADC -> X1
 6;SPI0 SCK -> X1
@@ -13,11 +13,13 @@ GPIO;Funktion
 11;IN_CLK (74HC165 CP)
 12;IN_LOAD (74HC165 /PL)
 13;IN_DATA (74HC165 QH)
-14;IRQ von X1
+14;Reserve
 15;LATCH -> X1 (Uebernahme + Waechter)
 16;I2C0 SDA (DS2484)
 17;I2C0 SCL
-18-25;Reserve
+18-21;Reserve
+22;IRQ von X1 (low-aktiv)
+23-25;Reserve
 26;ADC0 KNX-Busspannung (Teiler)
 27;ADC1 +5V-Ueberwachung
 28;ADC2 BASE_ID

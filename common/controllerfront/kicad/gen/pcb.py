@@ -26,7 +26,7 @@ HOLES = [(2.05, 3.05), (99.35, 13.55)]
 board = pcbnew.BOARD()
 board.SetCopperLayerCount(4)
 board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
-board.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_POWER)
+board.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_SIGNAL)
 nets = {}
 
 
@@ -185,6 +185,8 @@ def core_parts():
     place(run, 64.6, 16.6, 0, bottom=True)
     bs = [r for r in order if C(r).lib_id == "Device:R" and "BOOTSEL" in C(r).nets.values()][0]
     place(bs, 53.0, 30.0, 90, bottom=True)
+    pa = [r for r in order if C(r).lib_id == "Device:R" and "PROG_A" in C(r).nets.values()][0]
+    place(pa, 8.3, 6.6, 0, bottom=True)   # Vorwiderstand PROG-LED direkt hinter der LED
 
 
 core_parts()
@@ -232,16 +234,23 @@ g_mcu = [r for r in rest if netset(r) & {"DVDD", "XIN", "XOSC", "XOUT", "RUN", "
 g_usb = [r for r in rest if netset(r) & {"CC1", "CC2", "USB_CDP", "USB_CDM", "VBUS"}]
 g_pwr = [r for r in rest if netset(r) & {"5V_BCU", "KNX_ADC", "V5_ADC"} or (C(r).lib_id == "Device:D_Schottky")]
 g_tp = [r for r in rest if C(r).lib_id == "Connector:TestPoint"]
-for g in (g_mcu, g_usb, g_pwr, g_tp):
+g_x1 = [r for r in rest if C(r).lib_id == "Device:R" and netset(r) & {"SPI_MISO", "CS_ADC", "LATCH", "IRQ", "BASE_ID", "PROG_BTN"}]
+for g in (g_mcu, g_usb, g_pwr, g_tp, g_x1):
     for r in g:
         if r in rest:
             rest.remove(r)
 over = pack([r for r in g_mcu if r not in used], (66.0, 23.0, 78.0, 35.4))
 over += pack(g_usb, (12.7, 22.7, 15.9, 35.4))
+over += pack(g_x1, (6.9, 23.0, 12.4, 35.4), rot=90)
 over += pack(g_pwr, (34.5, 15.0, 50.0, 35.4))
-over += pack(g_tp, (63.0, 8.7, 78.0, 12.4))
-over = pack(rest + over, (34.5, 15.0, 50.5, 35.4))
-over = pack(over, (76.5, 15.0, 98.5, 35.4))
+for r in g_tp:
+    n = set(C(r).nets.values())
+    if "SWCLK" in n: place(r, 69.2, 16.3, 0, bottom=True); g_tp = [q for q in g_tp if q != r]
+    elif "SWDIO" in n: place(r, 71.6, 16.3, 0, bottom=True); g_tp = [q for q in g_tp if q != r]
+over += pack(g_tp, (66.5, 24.5, 80.0, 35.4))
+over = pack(rest + over, (66.5, 24.5, 78.5, 35.4))
+over = pack(over, (88.5, 15.0, 98.5, 35.4))
+over = pack(over, (34.5, 15.0, 50.5, 35.4))
 over = pack(over, (12.7, 22.7, 15.9, 35.4))
 print("nicht platziert:", over)
 
@@ -264,7 +273,7 @@ for i, (x, y) in enumerate(HOLES, 1):
     h.SetReference("H%d" % i)
     h.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
     board.Add(h)
-for lay, nn in ((pcbnew.In1_Cu, "GND"), (pcbnew.In2_Cu, "+3V3")):
+for lay, nn in ((pcbnew.In1_Cu, "GND"),):
     z = pcbnew.ZONE(board)
     z.SetLayer(lay)
     z.SetNet(net(nn))
