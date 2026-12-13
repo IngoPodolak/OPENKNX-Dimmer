@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-model href="../../Organization/knxprod-support/knx_project_20/knx-editor.xsd" type="application/xml" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+
+  <op:config href="LedDimmerTLC.conf.xml" />
+  
+  <op:ETS
+    OpenKnxId="0xAF"
+    ApplicationNumber="0x2C"
+    ApplicationVersion="%LED_ApplicationVersion%"
+    ReplacesVersions="%LED_ReplacesVersions%"
+    ApplicationRevision="0"
+    FirmwareRevision="0"
+    ProductName="LED-Dimmer CV REG 12CH (TLC59711)"
+    BusCurrent="10"
+    OrderNumber="OpenKnxLedDimmer12TLC"
+  />
+
+  <op:define prefix="LED_AB" ModuleType="99"
+    noConfigTransfer="true"
+    share="LedDimmerAB.share.xml" />
+
+  <op:define prefix="BASE" ModuleType="10"
+    share="../lib/OGM-Common/src/Common.share.xml">
+    <op:verify File="../lib/OGM-Common/library.json" ModuleVersion="%BASE_VerifyVersion%" />
+  </op:define>
+
+  <op:define prefix="UCT"
+    share="../../OFM-ConfigTransfer/src/ConfigTransfer.share.xml"
+    noConfigTransfer="true"
+    ModuleType="99">
+    <op:verify File="../../OFM-ConfigTransfer/library.json" ModuleVersion="%UCT_VerifyVersion%" />
+  </op:define>
+
+  <op:define prefix="LED" 
+    share="../lib/OFM-LedModule/src/LEDModule.share.xml"
+    template="../lib/OFM-LedModule/src/LEDModule.templ.xml"
+    ModuleType="20"
+    KoSingleOffset="20"
+    NumChannels="%LED_SC_NumChannels%">
+    <op:verify File="../lib/OFM-LedModule/library.json" ModuleVersion="%LED_VerifyVersion%" />
+  </op:define>
+
+  <op:define prefix="LED_SC" prefixDoc="LED"
+    configTransferName="  EK - Einzelkanal"
+    share="../lib/OFM-LedModule/src/Single.share.xml"
+    template="../lib/OFM-LedModule/src/Single.templ.xml"
+    ModuleType="21"
+    KoOffset="30"
+    NumChannels="%LED_SC_NumChannels%" /> <!-- 16 KOs/Ch x 16 = 256 -->
+  
+  <op:define prefix="LED_TW" prefixDoc="LED" 
+    configTransferName="  TW - Tunable White"
+    share="../lib/OFM-LedModule/src/TW.share.xml"
+    template="../lib/OFM-LedModule/src/TW.templ.xml"
+    ModuleType="22"
+    KoOffset="290"
+    NumChannels="%LED_TW_NumChannels%"/> <!-- 20 KOs/Ch x 8 = 160 -->
+
+  <op:define prefix="LED_RGB" prefixDoc="LED" 
+    configTransferName="  RGB - Rot/Grün/Blau"
+    share="../lib/OFM-LedModule/src/RGB.share.xml"
+    template="../lib/OFM-LedModule/src/RGB.templ.xml"
+    ModuleType="23"
+    KoOffset="450"
+    NumChannels="%LED_RGB_NumChannels%"/> <!-- 23 KOs/Ch x 5 = 115 -->
+
+  <op:define prefix="LED_RGBW" prefixDoc="LED" 
+    configTransferName="  RGBW - Rot/Grün/Blau/Weiß"
+    share="../lib/OFM-LedModule/src/RGBW.share.xml"
+    template="../lib/OFM-LedModule/src/RGBW.templ.xml"
+    ModuleType="24"
+    KoOffset="565"
+    NumChannels="%LED_RGBW_NumChannels%"/> <!-- 23 KOs/Ch x 4 = 92 -->
+
+  <op:define prefix="LED_RGBTW" prefixDoc="LED" 
+    configTransferName="  RGBTW - Rot/Grün/Blau/Tunable White"
+    share="../lib/OFM-LedModule/src/RGBTW.share.xml"
+    template="../lib/OFM-LedModule/src/RGBTW.templ.xml"
+    ModuleType="25"
+    KoOffset="657"
+    NumChannels="%LED_RGBTW_NumChannels%"/> <!-- 23 KOs/Ch x 3 = 69 -->    
+
+  <op:define prefix="LED_CO" prefixDoc="LED" 
+    configTransferName="  CO - Zentralobjekt"
+    share="../lib/OFM-LedModule/src/CentralObject.share.xml"
+    template="../lib/OFM-LedModule/src/CentralObject.templ.xml"
+    ModuleType="26"
+    KoOffset="726"
+    NumChannels="%LED_CO_NumChannels%"/> <!-- 11 KOs/Ch x 3 = 33 -->
+
+  <op:define prefix="SWA"
+    ModuleType="30"
+    share="../lib/OFM-SwitchActuator/src/SwitchActuatorModule.share.xml"
+    template="../lib/OFM-SwitchActuator/src/SwitchActuatorModule.templ.xml"
+    NumChannels="1"
+    KoSingleOffset="760"
+    KoOffset="770">
+    <op:verify File="../lib/OFM-SwitchActuator/library.json" ModuleVersion="%SWA_VerifyVersion%" />
+  </op:define> <!-- 9 KOs/Ch = 9 -->
+
+  <op:define prefix="BI" ModuleType="40"
+    share="../lib/OFM-BinaryInput/src/BinaryInputChannel.share.xml"
+    template="../lib/OFM-BinaryInput/src/BinaryInputChannel.templ.xml"
+    NumChannels="4"
+    KoOffset="780" >
+    <op:verify File="../lib/OFM-BinaryInput/library.json" ModuleVersion="%BI_VerifyVersion%" /> 
+  </op:define> <!-- 1 KO/Ch = 4 -->
+
+  <op:define prefix="BTN"
+    ModuleType="50"
+    share="../lib/OFM-VirtualButton/src/VirtualButton.share.xml"
+    template="../lib/OFM-VirtualButton/src/VirtualButton.templ.xml"
+    NumChannels="10"
+    KoOffset="785">
+    <op:verify File="../lib/OFM-VirtualButton/library.json" ModuleVersion="%BTN_VerifyVersion%" /> 
+  </op:define> <!-- 12 KOs/Ch = 120 -->
+  
+  <op:define prefix="SENS"
+    ModuleType="60"
+    share="../lib/OFM-SensorModule/src/Sensormodul.share.xml"
+    KoSingleOffset="905">
+    <op:verify File="../lib/OFM-SensorModule/library.json" ModuleVersion="%SENS_VerifyVersion%" />
+  </op:define> <!-- 45 KOs -->
+
+  <op:define prefix="LOG"
+    ModuleType="10"
+    share="../lib/OFM-LogicModule/src/Logikmodul.share.xml"
+    template="../lib/OFM-LogicModule/src/Logikmodul.templ.xml"
+    NumChannels="99"
+    KoOffset="951">
+    <op:verify File="../lib/OFM-LogicModule/library.json" ModuleVersion="%LOG_VerifyVersion%" /> 
+  </op:define> <!-- 3 KOs/Ch = 297 -->
+
+  <op:define prefix="FCB"
+    ModuleType="70"
+    share="../lib/OFM-FunctionBlocks/src/FunctionBlocks.share.xml"
+    template="../lib/OFM-FunctionBlocks/src/FunctionBlocks.templ.xml"
+    NumChannels="10"
+    KoOffset="1250">
+    <op:verify File="../lib/OFM-FunctionBlocks/library.json" ModuleVersion="%FCB_VerifyVersion%" /> 
+  </op:define> <!-- 10 KOs/Ch = 100 -->
+
+  <op:define prefix="DBM"
+    ModuleType="27"
+    share="DimmerBase.share.xml"
+    template="DimmerBase.templ.xml"
+    NumChannels="12"
+    KoSingleOffset="1350"
+    KoOffset="1360" /> <!-- 8 + 4 KOs/Ch x 12 = 56 -->
+
+<generate>
+  <Dynamic>
+  <op:include href="LedDimmerAB.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="LED_AB" />
+  <op:include href="../lib/OGM-Common/src/Common.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="BASE" />
+  <op:include href="../lib/OFM-ConfigTransfer/src/ConfigTransfer.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="UCT" />
+  <op:include href="../lib/OFM-LedModule/src/LEDModule.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="CMN" />
+  <op:include href="DimmerBase.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="DBM" />
+  <op:include href="../lib/OFM-SwitchActuator/src/SwitchActuatorModule.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="SWA" />
+  <op:include href="../lib/OFM-BinaryInput/src/BinaryInputChannel.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="BI" />
+  <op:include href="../lib/OFM-VirtualButton/src/VirtualButton.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="BTN" />
+  <op:include href="../lib/OFM-SensorModule/src/Sensormodul.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="SENS" />
+  <op:include href="../lib/OFM-LogicModule/src/Logikmodul.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="LOG" />
+  <op:include href="../lib/OFM-FunctionBlocks/src/FunctionBlocks.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="FCB" />
+  </Dynamic>
+</generate>
+</KNX>

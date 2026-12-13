@@ -91,3 +91,27 @@ index 1e1ac94..1a33421 100644
 +lib_ignore =
 +  OFM-SwitchActuator
 +  BL0942
+diff --git a/src/main.cpp b/src/main.cpp
+index dabee2e..2bc1799 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -10,6 +10,9 @@
+ #endif
+ 
+ #include "LedModule.h"
++#ifdef DBM_ChannelCount // application with the additional objects of the dimmer base
++    #include "DimmerBaseModule.h"
++#endif
+ #include "SensorDevices.h"
+ #include "SensorModule.h"
+ 
+@@ -31,6 +34,9 @@ void setup()
+     
+     openknx.addModule(7, openknxLedModule);
+     openknx.addModule(8, openknxFunctionBlocksModule);
++#if defined(DBM_ChannelCount) && defined(LEDMODULE_DIMMER_TLC59711)
++    openknx.addModule(10, openknxDimmerBaseModule);
++#endif
+ 
+ #ifdef BOARD_AB_SMARTHOUSE_CV_UP_6CH
+     // Select the PWM pins before the LED module initializes the hardware.

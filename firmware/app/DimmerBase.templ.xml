@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <ManufacturerData>
+    <Manufacturer>
+      <ApplicationPrograms>
+        <ApplicationProgram>
+          <Static>
+            <Parameters>
+              <Union SizeInBit="64">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%001" Name="Ch%C%Alarm"            ParameterType="%AID%_PT-OnOffYesNo"    Offset="0" BitOffset="0" Text="Kanal %C%: Alarmobjekte" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%002" Name="Ch%C%CurrentSend"      ParameterType="%AID%_PT-OnOffYesNo"    Offset="0" BitOffset="1" Text="Kanal %C%: Strom senden" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%003" Name="Ch%C%HoursSend"        ParameterType="%AID%_PT-OnOffYesNo"    Offset="0" BitOffset="2" Text="Kanal %C%: Betriebsstunden senden" Value="0" />
+                <!-- 5 bits free -->
+                <Parameter Id="%AID%_UP-%TT%%CC%004" Name="Ch%C%CurrentMinChange" ParameterType="%AID%_PT-DBMMinCurrent" Offset="1" BitOffset="0" Text="Mindeständerung" Value="100" SuffixText="mA" />
+                <Parameter Id="%AID%_UP-%TT%%CC%005" Name="Ch%C%CurrentCyclicBase" ParameterType="%AID%_PT-DelayBase"    Offset="3" BitOffset="0" Text="Zeitbasis" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%006" Name="Ch%C%CurrentCyclicTime" ParameterType="%AID%_PT-DelayTime"    Offset="3" BitOffset="2" Text="Zeit" Value="0" />
+                <!-- 3 bytes free -->
+              </Union>
+            </Parameters>
+
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_UP-%TT%%CC%001" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_UP-%TT%%CC%002" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_UP-%TT%%CC%003" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%004_R-%TT%%CC%00401" RefId="%AID%_UP-%TT%%CC%004" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%005_R-%TT%%CC%00501" RefId="%AID%_UP-%TT%%CC%005" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" RefId="%AID%_UP-%TT%%CC%006" />
+            </ParameterRefs>
+
+            <ComObjectTable>
+              <ComObject Id="%AID%_O-%TT%%CC%000" Name="Ch%C%FuseAlarm"      Text="Sicherung ausgelöst"            Number="%K0%" FunctionText="Basis Kanal %C%: Alarm"  ObjectSize="1 Bit"   ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+              <ComObject Id="%AID%_O-%TT%%CC%001" Name="Ch%C%NoCurrentAlarm" Text="Kein Strom / Überstrom"          Number="%K1%" FunctionText="Basis Kanal %C%: Alarm"  ObjectSize="1 Bit"   ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+              <ComObject Id="%AID%_O-%TT%%CC%002" Name="Ch%C%Current"        Text="Strom"                           Number="%K2%" FunctionText="Basis Kanal %C%: Status" ObjectSize="4 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-14-19" />
+              <ComObject Id="%AID%_O-%TT%%CC%003" Name="Ch%C%Hours"          Text="Betriebsstunden"                 Number="%K3%" FunctionText="Basis Kanal %C%: Status" ObjectSize="2 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-7-7" />
+            </ComObjectTable>
+
+            <ComObjectRefs>
+              <ComObjectRef Id="%AID%_O-%TT%%CC%000_R-%TT%%CC%00001" RefId="%AID%_O-%TT%%CC%000" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_O-%TT%%CC%001" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_O-%TT%%CC%002" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_O-%TT%%CC%003" />
+            </ComObjectRefs>
+          </Static>
+
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal %C%" UIHint="Headline" />
+              <ParameterRefRef RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+              <choose ParamRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101">
+                <when test="1">
+                  <ComObjectRefRef RefId="%AID%_O-%TT%%CC%000_R-%TT%%CC%00001" />
+                  <ComObjectRefRef RefId="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" />
+                </when>
+              </choose>
+              <ParameterRefRef RefId="%AID%_UP-%TT%%CC%002_R-%TT%%CC%00201" />
+              <choose ParamRefId="%AID%_UP-%TT%%CC%002_R-%TT%%CC%00201">
+                <when test="1">
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%004_R-%TT%%CC%00401" IndentLevel="1" />
+                  <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                    <Rows>
+                      <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                    </Rows>
+                    <Columns>
+                      <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="2%" />
+                      <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="43%" />
+                      <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="15%" />
+                      <Column Id="%AID%_PB-nnn_C-4" Name="Col4" Width="20%" />
+                    </Columns>
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="  Zyklisch senden (0 = nicht)" Cell="1,2" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" Cell="1,3" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%%CC%005_R-%TT%%CC%00501" Cell="1,4" />
+                  </ParameterBlock>
+                  <ComObjectRefRef RefId="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" />
+                </when>
+              </choose>
+              <ParameterRefRef RefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" />
+              <choose ParamRefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301">
+                <when test="1">
+                  <ComObjectRefRef RefId="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" />
+                </when>
+              </choose>
+            </ChannelIndependentBlock>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

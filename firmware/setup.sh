@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Holt die OpenKNX-Quellen in den Ordner build/ und spielt die Anpassungen für diese Hardware ein.
-# Aufruf im Ordner firmware/:   ./setup.sh
+# Aufruf im Ordner firmware/:   ./setup.sh        eigene Applikation (LedDimmerTLC, mit Zusatzobjekten der Basis)
+#                               ./setup.sh ab     unveränderte Applikation von OAM-LedDimmer-AB 0.13
 # Danach:  cd build/OAM-LedDimmer-AB && pio run -e release_OpenKNX_DIM_CV_REG_12CH_TLC
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -33,6 +34,17 @@ if ! grep -q BOARD_OPENKNX_DIM_CV_REG_12CH_TLC OAM-LedDimmer-AB/include/hardware
 fi
 if [ ! -f OFM-LedModule/src/HWDimmer/HWDimmerTLC59711.cpp ]; then
   git -C OFM-LedModule apply "$HERE/patches/OFM-LedModule.patch"
+fi
+
+# Eigene Applikation: XML, erzeugte knxprod.h und das Zusatzmodul in den Bau-Ordner legen
+if [ "${1:-}" != "ab" ]; then
+  cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/
+  cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
+  echo "ok  eigene Applikation LedDimmerTLC"
+else
+  git -C OAM-LedDimmer-AB checkout -q -- include/knxprod.h
+  rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp
+  echo "ok  Applikation von OAM-LedDimmer-AB"
 fi
 
 # Rechnertest der Schnittstelle zur Basis (ohne Hardware)

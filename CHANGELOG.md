@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-13 (eigene ETS-Applikation)
+- Applikation **LedDimmerTLC** (`firmware/app/`): Applikation des OpenKNX-LED-Dimmers plus Bereich „Basis“ mit Sicherungsalarm und „kein Strom/Überstrom“ je Kanal und als Sammelalarm, Strom je Kanal, Energiezähler (Wh/kWh), Betriebsstunden je Kanal, Treiberspannung, Rücksetzen der Überstromabschaltung. Mit dem OpenKNXproducer 4.3.12 geprüft, `knxprod.h` erzeugt, Firmware damit gebaut.
+- Die `knxprod` selbst lässt sich nur auf einem PC mit ETS schreiben: Bausatz unter `firmware/release/knxprod-bausatz.zip`.
+
 ## 2026-12-13 (Firmware, erste Fassung)
 - Hardwarevariante `HWDimmerTLC59711` für OFM-LedModule (TLC59711, ADS7953, Sicherungserkennung, Wächter, Front mit Lichtpunkten und Tasten) als Patches gegen OAM-LedDimmer-AB 0.13.2; übersetzt, Schnittstelle am Rechner getestet, an Hardware ungetestet.
 - Verwendet die ETS-Applikation von OAM-LedDimmer-AB 0.13 unverändert. Eigene Applikation mit Zusatzobjekten und Dim2Warm/HCL/Sequenzen steht noch aus.
