@@ -33,7 +33,7 @@ VSSOP10 = "Package_SO:VSSOP-10_3x3mm_P0.5mm"
 SW = L + "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"
 
 RES = {"10k": "C25744", "1k": "C11702", "100k": "C25741", "10R": "C25077", "2k2": "C25879", "4k7": "C25900",
-       "5k1": "C25905", "27R": "C25100", "12k": "C25752", "27k": "C25771", "47k": "C25792", "22k": "C25768"}
+       "5k1": "C25905", "470R": "C25117", "27R": "C25100", "12k": "C25752", "27k": "C25771", "47k": "C25792", "22k": "C25768"}
 CAP = {"100n": "C1525", "1u": "C52923", "10n": "C15195", "15p": "C1548"}
 
 
@@ -131,8 +131,8 @@ add("U23", P, L + "HTSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL-EP3.0", "TLC59711",
      "9": "MOSI", "10": "SCK_R", "11": "", "12": "", "13": "PW7", "14": "PW8", "15": "PW9", "16": "PW10",
      "17": "PW11", "18": "PW12", "19": "+3V3", "20": "+3V3", "21": "GND"}, mpn="TLC59711PWPR", lcsc="C116842",
     note="16-bit-PWM, hält den Wert; Ausgang zieht IN des invertierenden Treibers auf Low = Kanal an")
-R("R23", P, "27k", "IREF", "GND")                           # ca. 1,8 mA Senkenstrom
-C("C24", P, "100n", "+3V3", "GND")
+R("R23", P, "10k", "IREF", "GND")                           # ca. 5 mA Senkenstrom (Pull-up 1k = 3,3 mA)
+C("C24", P, "1u", "+3V3", "GND")                            # VREG = VCC, 1 µF laut Datenblatt
 CHS_ORDER = [f"CHS{i}" for i in range(1, 13)] + ["GND", "GND", "GND", "GND"]
 D165 = ["11", "12", "13", "14", "3", "4", "5", "6"]          # D0..D7
 
@@ -163,7 +163,7 @@ C("C28", P, "100n", "+3V3", "GND")
 C("C29", P, "1u", "+3V3", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
 add("U28", P, L + "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR", "REF3025", {"1": "+3V3", "2": "VREF", "3": "GND"},
     mpn="REF3025AIDBZR", lcsc="C11334")
-C("C30", P, "1u", "VREF", "GND", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
+C("C30", P, "10u", "VREF", "GND", fp=C0603, lcsc="C19702", mpn="CL10A106KP8NNNC")
 R("R9", P, "100k", "V24L", "V24_MON")                       # 24 V -> 2,18 V
 R("R10", P, "10k", "V24_MON", "GND")
 C("C10", P, "100n", "V24_MON", "GND")
@@ -183,6 +183,8 @@ add("U29", P, L + "VSSOP-8_L2.3-W2.0-P0.50-LS3.1-BL", "74LVC1G123",
 R("R24", P, "100k", "+3V3", "WD_RC")
 C("C31", P, "2u2", "WD_C", "WD_RC", fp=C0603, lcsc="C23630", mpn="CL10A225KO8NNNC")
 C("C32", P, "100n", "+3V3", "GND")
+# Ohne +3,3 V ist der Ausgang des Wächters hochohmig, EN der Treiber würde intern auf +12 V gezogen (Kanäle kurz an):
+R("R25", P, "470R", "DRV_EN", "GND", side="B")              # hält DRV_EN sicher low, auch beim Einschalten
 
 # ---- Gate-Treiber (invertierend): IN high (TLC aus, Pull-up) -> Gate low -> Kanal aus
 for k in range(6):
@@ -204,7 +206,7 @@ for i in range(1, NCH + 1):
     add(f"Q{i}", P, L + "PG-TDSON-8-FL_L5.0-W6.0-P1.27-LS6.2-BL", "BSC016N06NS 60V",
         {"1": f"SH{i}", "2": f"SH{i}", "3": f"SH{i}", "4": f"G{i}", "5": f"CH{i}", "6": f"CH{i}",
          "7": f"CH{i}", "8": f"CH{i}"}, mpn="BSC016N06NS", lcsc="C454269")
-    add(f"DF{i}", P, L + "SOD-123FL_L2.8-W1.9-LS3.7-RD", "Schottky 60V 3A Freilauf", {"1": f"CH{i}", "2": "+24V"},
+    add(f"DF{i}", P, L + "SOD-123FL_L2.8-W1.9-LS3.7-RD", "Schottky 60V 3A Freilauf", {"1": "+24V", "2": f"CH{i}"},   # Pin 1 = Kathode an +24 V
         mpn="S-LMBR360FT1G", lcsc="C5383051", side="B")
     add(f"RS{i}", P, L + "RES-SMD_L6.4-W3.2-1", "2mR 3W", {"1": f"SH{i}", "2": f"SF{i}"},
         mpn="HoLLR2512-3W-2mR-1%", lcsc="C2994640")
@@ -215,8 +217,8 @@ for i in range(1, NCH + 1):
     C(f"CA{i}", P, "100n", "+3V3", "GND", side="B")
     R(f"RG{i}", P, "10R", f"GD{i}", f"G{i}", side="F")
     R(f"RGP{i}", P, "10k", f"G{i}", f"SH{i}", side="F")      # Gate-Source: hält den MOSFET auch bei offener Sicherung aus
-    R(f"RPU{i}", P, "4k7", "+3V3", f"PW{i}", side="B")      # sitzt beim TLC59711 (Unterseite, über Vias)
-    R(f"RE{i}", P, "4k7", "DRV_EN", f"EN{i}", side="B")      # EN hat intern 200k nach +12V: 4k7 -> sicher low
+    R(f"RPU{i}", P, "1k", "+3V3", f"PW{i}", side="B")      # sitzt beim TLC59711 (Unterseite, über Vias)
+    R(f"RE{i}", P, "2k2", "DRV_EN", f"EN{i}", side="B")      # EN hat intern 200k nach +12V; ALERT (INA381) zieht über 2k2 sicher low
     # Sicherungserkennung unabhängig vom Kanalzustand: Sicherung ok -> SF = 0 V (CHS low);
     # ausgelöst -> SF über 10k auf +5 V (Kanal aus) bzw. auf 24 V (Kanal an) -> CHS high.
     R(f"RT{i}", P, "100k", f"SF{i}", f"CHS{i}", side="B")
@@ -308,7 +310,7 @@ for n, net in (("TP101", "SWCLK"), ("TP102", "SWDIO"), ("TP103", "GND")):
     add(n, FB, "TestPoint:TestPoint_Pad_D1.0mm", net, {"1": net}, side="B")
 
 # PROG
-add("LED13", FB, L + "LED-SMD_L1.6-W0.8-R-RD", "rot PROG", {"1": "GND", "2": "PROG_LED_K"}, mpn="KT-0603R", lcsc="C2286")
+add("LED13", FB, L + "LED-SMD_L1.6-W0.8-R-RD", "rot PROG", {"1": "PROG_LED_K", "2": "GND"}, mpn="KT-0603R", lcsc="C2286")
 R("R110", FB, "1k", "PROG_LED", "PROG_LED_K", side="B")
 add("SW102", FB, SW, "PROG", {"1": "PROG_BTN", "2": "", "3": "", "4": "GND"}, mpn="TS-1187A-B-A-B", lcsc="C318884")
 R("R111", FB, "10k", "+3V3", "PROG_BTN", side="B")

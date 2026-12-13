@@ -17,3 +17,10 @@ Es gibt **eine** Firmware, sie läuft nur auf dem RP2040 der Controllerfront. Gr
 | Summenstrom | Firmware begrenzt die Summe aller Kanäle (Netzteilgrenze als Parameter) |
 
 Erstes Aufspielen: Magnetkappe abnehmen, BOOT halten, USB-C einstecken → der RP2040 meldet sich als Laufwerk (UF2). Die Front lässt sich so auch ohne Basis flashen.
+
+## Stand der Prüfung (2026-12-13)
+
+- Grundlage ist `OFM-LedModule` (Klasse `HWDimmer` mit den Varianten RP2040-PWM, PCA9685, WS2812) wie in `OAM-LedDimmer-AB`. Für dieses Gerät fehlt eine eigene Variante **TLC59711 über SPI**; die Strommessung dort ist fest auf INA238 (I²C) ausgelegt und muss für **ADS7953** ergänzt werden. Die fertige Firmware von AB-SmartHouse läuft also nicht unverändert.
+- Der TLC59711 arbeitet mit festem Takt (ca. 152 Hz Grundperiode, in 128 Teilimpulse verteilt, wirksam ca. 19,5 kHz). Der ETS-Parameter „PWM-Frequenz" hat bei dieser Hardware keine Wirkung.
+- Reihenfolge beim Start: zuerst Helligkeiten schreiben, dann LATCH-Impulse (Wächter) beginnen. Nach Ausfall der 24 V den TLC59711 neu beschreiben. Überstrom ist verriegelt: OC_RESET (GPIO0 des ADS7953) kurz auf Low.
+

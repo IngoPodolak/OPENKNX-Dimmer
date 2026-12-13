@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2026-12-13 (Schaltplanprüfung gegen Datenblätter)
+Alle Pinbelegungen gegen die Herstellersymbole geprüft (ADS7953, TLC59711, ISO6762, INA381, UCC27523, 74LVC1G123, TPS560430, L78L12, REF3025, MOSFETs, Dioden, Taster, X1 Basis ↔ Front). Korrekturen:
+- **Freilaufdioden DF1–DF12 waren verpolt** (Kathode an CH): jetzt Kathode an +24 V. Auf der Platine um 180° gedreht, Kupfer unverändert.
+- **PROG-LED (Front) war verpolt**: gedreht.
+- **Einschaltblitz verhindert**: Pull-down R25 (470 Ω) an DRV_EN, RE 2,2 kΩ. Ohne +3,3 V war der Wächterausgang hochohmig, die Treiber wären über ihren internen Pull-up freigegeben gewesen, solange +12 V schon anliegt. Schützt zugleich den ALERT-Ausgang des INA381 (höchstens 5,5 V).
+- PWM-Leitungen schneller: Pull-up 1 kΩ, Senkenstrom des TLC59711 5 mA (R23 10 kΩ). Wichtig, weil der TLC59711 seine PWM in 128 Teilimpulse je Periode aufteilt (kürzester Impuls 100 ns).
+- C24 1 µF (VREG des TLC59711), C30 10 µF (Referenz des ADS7953).
+
 ## 2026-12-13 (Basis fertig verlegt)
 - **Basisplatine vollständig verlegt**: 0 offene Verbindungen, 0 Abstandsfehler (KiCad-DRC, 0,15 mm). Fertigungsdaten unter `fertigung/leistung/`.
 - Bahnen Shunt → Sicherung nur noch auf In3 (3,6 mm, 2 oz) und als gefüllte Flächen, damit In2 im Logikbereich frei bleibt und Signal-Vias freigestellt werden; kleinste Restbreite 2,6 mm.

@@ -250,8 +250,8 @@ def make(stage="route"):
             for vy in (21.0, 22.2, 23.6):
                 bd.via(vx, vy, ch, drill=0.4, size=0.8)
         # Freilaufdiode (Unterseite): Anode -> CH-Via, Kathode -> +24V-Ebene
-        (ax, ay), = bd.pad_xy(f"DF{i}", "1")
-        (kx, ky), = bd.pad_xy(f"DF{i}", "2")
+        (ax, ay), = bd.pad_xy(f"DF{i}", "2")     # Anode an CH
+        (kx, ky), = bd.pad_xy(f"DF{i}", "1")     # Kathode an +24 V
         # Anode (CH) liegt unten, direkt am Drain-Via; Kathode oben -> Via zur +24V-Ebene
         bd.track((ax, ay), (x - 0.7, 21.0), 1.0, B, ch)
         bd.via(kx + 1.5, ky, "+24V", drill=0.4, size=0.8)   # seitlich neben der Drain-Fläche zur +24V-Ebene

@@ -95,7 +95,7 @@ def build():
     for i, x in enumerate(XQ, 1):
         pl(f"Q{i}", x, YQ, 0)
         pl(f"RS{i}", x, YRS, 270)
-        pl(f"DF{i}", x, 18.5, 0, "B")
+        pl(f"DF{i}", x, 18.5, 180, "B")          # Kathode (Pin 1) an +24 V
         pl(f"UA{i}", x, YRS + 0.4, 0, "B")
         # Kanalzelle (alles relativ zur Kanalmitte x, Verdrahtung fest in build_power.cell):
         last = i == len(XQ)
@@ -167,6 +167,7 @@ def build():
     pl("U26", 21.0, 43.6, 0)
     pl("U29", 38.6, 40.6, 0)
     pl("R24", 34.4, 40.6, 90)
+    pl("R25", 11.2, 29.75, 0, "B")             # Pull-down DRV_EN am linken Ende der Sammelleitung
     pl("C31", 36.2, 43.2, 90)
     pl("C32", 36.2, 40.6, 90)
     pl("R6", 36.8, 45.4, 0)
