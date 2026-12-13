@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Holt die OpenKNX-Quellen in den Ordner build/ und spielt die Anpassungen für diese Hardware ein.
+# Aufruf im Ordner firmware/:   ./setup.sh
+# Danach:  cd build/OAM-LedDimmer-AB && pio run -e release_OpenKNX_DIM_CV_REG_12CH_TLC
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+BUILD="$HERE/build"
+OAM_TAG="0.13.2"                 # OAM-LedDimmer-AB, Applikation 0.13 (passt zur knxprod dieses Releases)
+mkdir -p "$BUILD"
+cd "$BUILD"
+
+if [ ! -d OAM-LedDimmer-AB/.git ]; then
+  git clone --branch "$OAM_TAG" https://github.com/OpenKNX/OAM-LedDimmer-AB.git
+fi
+
+# Abhängigkeiten in genau den Ständen, mit denen das Release gebaut wurde (dependencies.txt)
+tail -n +2 OAM-LedDimmer-AB/dependencies.txt | tr -d '\r' | while read -r hash branch path url; do
+  [ -z "${hash:-}" ] && continue
+  name="$(basename "$path")"
+  if [ ! -d "$name/.git" ]; then
+    git clone --branch "$branch" "$url" "$name"
+  fi
+  git -C "$name" checkout -q "$hash"
+  mkdir -p OAM-LedDimmer-AB/lib
+  rm -rf "OAM-LedDimmer-AB/lib/$name"
+  ln -s "../../$name" "OAM-LedDimmer-AB/lib/$name"
+  echo "ok  $name @ $hash"
+done
+
+# Anpassungen für die TLC59711-Basis
+if ! grep -q BOARD_OPENKNX_DIM_CV_REG_12CH_TLC OAM-LedDimmer-AB/include/hardware.h; then
+  git -C OAM-LedDimmer-AB apply "$HERE/patches/OAM-LedDimmer-AB.patch"
+fi
+if [ ! -f OFM-LedModule/src/HWDimmer/HWDimmerTLC59711.cpp ]; then
+  git -C OFM-LedModule apply "$HERE/patches/OFM-LedModule.patch"
+fi
+
+# Rechnertest der Schnittstelle zur Basis (ohne Hardware)
+if command -v g++ >/dev/null; then
+  g++ -std=c++17 -Wall -I OFM-LedModule/src/HWDimmer "$HERE/test/test_baseboard.cpp" -o test_baseboard && ./test_baseboard
+fi
+
+echo
+echo "Fertig. Bauen mit:"
+echo "  cd build/OAM-LedDimmer-AB && pio run -e release_OpenKNX_DIM_CV_REG_12CH_TLC"

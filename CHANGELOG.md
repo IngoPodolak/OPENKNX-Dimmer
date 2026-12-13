@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-13 (Firmware, erste Fassung)
+- Hardwarevariante `HWDimmerTLC59711` für OFM-LedModule (TLC59711, ADS7953, Sicherungserkennung, Wächter, Front mit Lichtpunkten und Tasten) als Patches gegen OAM-LedDimmer-AB 0.13.2; übersetzt, Schnittstelle am Rechner getestet, an Hardware ungetestet.
+- Verwendet die ETS-Applikation von OAM-LedDimmer-AB 0.13 unverändert. Eigene Applikation mit Zusatzobjekten und Dim2Warm/HCL/Sequenzen steht noch aus.
+
 ## 2026-12-13 (Schaltplanprüfung gegen Datenblätter)
 Alle Pinbelegungen gegen die Herstellersymbole geprüft (ADS7953, TLC59711, ISO6762, INA381, UCC27523, 74LVC1G123, TPS560430, L78L12, REF3025, MOSFETs, Dioden, Taster, X1 Basis ↔ Front). Korrekturen:
 - **Freilaufdioden DF1–DF12 waren verpolt** (Kathode an CH): jetzt Kathode an +24 V. Auf der Platine um 180° gedreht, Kupfer unverändert.

@@ -1,26 +1,54 @@
 # Firmware
 
-Es gibt **eine** Firmware, sie läuft nur auf dem RP2040 der Controllerfront. Grundlage ist das OpenKNX-Projekt **OAM-LedDimmer** (GPL-3.0) mit einer eigenen Hardwarevariante.
+Es gibt **eine** Firmware, sie läuft nur auf dem RP2040 der Controllerfront. Grundlage ist die OpenKNX-Firmware **OAM-LedDimmer-AB 0.13.2** mit dem Modul **OFM-LedModule** (beide GPL-3.0). Dieses Projekt ergänzt dort eine Hardwarevariante für die Basis ohne Mikrocontroller.
+
+> **Stand 2026-12-13:** Die Firmware übersetzt fehlerfrei, die Schnittstelle zur Basis ist am Rechner gegen Modelle der Bausteine geprüft (`test/`). **An echter Hardware ist noch nichts getestet** – es gibt noch keinen Prototyp.
+
+## Was enthalten ist
+
+| Datei | Inhalt |
+| --- | --- |
+| `setup.sh` | holt die OpenKNX-Quellen in genau den Ständen des Releases 0.13.2 nach `build/` und spielt die Anpassungen ein |
+| `patches/OFM-LedModule.patch` | neue Hardwarevariante `HWDimmerTLC59711`, Schnittstellen dafür im LED-Modul |
+| `patches/OAM-LedDimmer-AB.patch` | Platine `BOARD_OPENKNX_DIM_CV_REG_12CH_TLC` (Pins) und Build-Umgebungen |
+| `test/test_baseboard.cpp` | Rechnertest: Rahmen des TLC59711, Reihenfolge der Sicherungs- und Tastenbits, ADS7953-Ablauf, Umrechnungen |
+| `release/*.uf2` | fertig gebaute Firmware (ungetestet, siehe oben) |
+
+## ETS-Applikation (knxprod)
+
+Die Firmware verwendet **unverändert die Applikation von OAM-LedDimmer-AB 0.13** (OpenKNX-ID 0xA6, Applikation 7, Version 0.13). Die passende `knxprod` liegt im Release 0.13.2 von `OpenKNX/OAM-LedDimmer-AB`. In der ETS als **Hardware-Variante die 12-Kanal-REG-Variante mit Strommessung** wählen, dann sind Messung, Frontbedienung, Netzteilspannung und Temperatur sichtbar.
+
+Damit stehen alle Funktionen des OpenKNX-LED-Moduls zur Verfügung: Einzelkanal, Tunable White, RGB, RGBW, RGB+TW, Schalten, relativ/absolut Dimmen, Farbtemperatur, RGB/HSV, Tag/Nacht, Treppenlicht, Sperren, Szenen, Zentralobjekte, Strom und Leistung je Leuchte und gesamt, Geräte-, Leuchtmittel- und Netzteilschutz, Netzteil-Relais, dazu Logikmodul, Funktionsblöcke, virtuelle Taster und Konfigurationstransfer.
+
+**Ohne Wirkung bei dieser Hardware:** der Parameter „PWM-Frequenz“. Der TLC59711 arbeitet fest mit ca. 152 Hz Grundperiode, verteilt auf 128 Teilimpulse (wirksam ca. 19,5 kHz).
+
+## Was die Hardwarevariante macht
 
 | Thema | Umsetzung |
 | --- | --- |
-| KNX | NanoBCU V2 an UART0 (GPIO0/1), KNX_SAVE an GPIO2 |
-| Basis erkennen | BASE_ID an ADC2: 4,7 kΩ = LED-Dimmer-Basis |
-| SPI zur Basis | SPI0 (GPIO4/6/7), CS_ADC GPIO5, LATCH GPIO15, IRQ GPIO14 – siehe `common/controllerfront/gpio_front.csv` |
-| PWM | TLC59711 (224 Bit, Befehl 0x25) direkt an MOSI, Takt nur bei CS_ADC = high, **immer volle 224-Bit-Rahmen senden**; Ausgang an = IN low am invertierenden Treiber, daher Wert = Dimmwert |
-| Überstrom | OC_RESET = GPIO0 des ADS7953: beim Start als Ausgang **high** setzen (verriegelt), zum Löschen kurz low. Ohne Firmware hält ein Pull-up die Verriegelung |
-| Eingänge | 2 × 74HC165: Bit 0..11 = Sicherung Kanal 1..12 (high bei ausgelöster oder fehlender Sicherung, unabhängig vom Kanalzustand; Kanal dann sofort abschalten) |
-| Messung | ADS7953 (CS_ADC low): Kanal 0..11 = Strom 1..12 (0,2 V/A, Referenz 2,5 V, über 10 ms gemittelt; Nullpunkt je Kanal bei abgeschaltetem Kanal abgleichen), 12 = 24 V (× 11), 13 = NTC (10 k an 2,5 V), 14 = 12 V (× 5,55) |
-| Wächter | spätestens alle 100 ms einen LATCH-Zyklus schicken, sonst schaltet die Basis alle Kanäle ab |
-| Anzeige | WS2812B-Kette an GPIO8: 0 = NETZ, 1 = HAND, 2..13 = Kanal 1..12; PROG-LED GPIO9 |
-| Taster | 74HC165-Kette an GPIO11..13: Bit 0 = HAND, Bit 1..12 = Kanal 1..12 |
-| Summenstrom | Firmware begrenzt die Summe aller Kanäle (Netzteilgrenze als Parameter) |
+| PWM | 16 bit je Kanal, alle 20 ms (bei Änderung sofort) ein vollständiger 224-Bit-Rahmen. Der PWM-Zähler wird dabei nicht neu gestartet |
+| Wächter | Jeder Rahmen erzeugt eine LATCH-Flanke. Bleibt die Firmware stehen, sperrt die Basis nach ca. 220 ms alle Treiber |
+| Start | Erst ein Rahmen mit Null ohne LATCH, dann der Regelbetrieb. Ohne ETS-Programmierung bleiben die Ausgänge aus |
+| Basis ohne 24 V | wird erkannt (Antwort der Eingangskette). Kommt die Basis zurück, werden PWM-Werte und ADC-Einstellung neu geschrieben |
+| Sicherung | Kanal mit ausgelöster oder fehlender Sicherung wird nicht angesteuert (3 gleiche Lesungen), Lichtpunkt rot |
+| Strom | ADS7953, 3 Wandlungen je 5 ms, Nullpunkt je Kanal wird bei ausgeschaltetem Kanal nachgeführt; Werte in A für die Schutzfunktionen des Moduls |
+| Spannung, Temperatur | 24 V (Objekt Netzteilspannung), 12 V der Treiber (nur Konsole), NTC der Basis (Objekt Temperatur) |
+| Überstrom | Die Abschaltung der Basis ist verriegelt. Zurückgesetzt wird beim Einschalten eines Kanals und, solange ein eingeschalteter Kanal keinen Strom führt, alle 10 s. Die Firmware kann eine Überstromabschaltung nicht von „keine Last“ unterscheiden: beides zeigt der Lichtpunkt rot blinkend |
+| Front | Lichtpunkte: NETZ grün (rot blinkend ohne Basis/24 V), HAND gelb, Kanal grün (gedimmt unter 50 %), gelb im Handbetrieb, rot bei Sicherung. Kanaltaste: Handbetrieb des Kanals ein/aus mit der Helligkeit aus der ETS. HAND-Taste: alle Kanäle zurück an den Bus |
+| Konsole (USB) | `led base` zeigt Versorgung, Sicherungen und Strom je Kanal, `led ocreset` setzt die Überstromabschaltung zurück, `led test mode` schaltet jeden Kanal 2 s auf 25 % |
 
-Erstes Aufspielen: Magnetkappe abnehmen, BOOT halten, USB-C einstecken → der RP2040 meldet sich als Laufwerk (UF2). Die Front lässt sich so auch ohne Basis flashen.
+## Noch offen
 
-## Stand der Prüfung (2026-12-13)
+- **Eigene Applikation mit Zusatzobjekten** (Sicherungsalarm je Kanal, Meldung „kein Strom/Überstrom“, Treiberspannung, Energiezähler, Betriebsstunden) und Funktionen, die MDT hat und das OpenKNX-Modul nicht: **Dim2Warm, HCL, Sequenzen**. Dafür müssen die XML-Dateien erweitert und mit dem OpenKNXproducer neu erzeugt werden (`knxprod.h` und `knxprod`).
+- Prüfung der Basis-Kennung (BASE_ID) und der KNX-Busspannung an den ADC-Eingängen der Front.
+- Test an der Hardware, danach Abgleich der Dimmkurve im untersten Bereich.
 
-- Grundlage ist `OFM-LedModule` (Klasse `HWDimmer` mit den Varianten RP2040-PWM, PCA9685, WS2812) wie in `OAM-LedDimmer-AB`. Für dieses Gerät fehlt eine eigene Variante **TLC59711 über SPI**; die Strommessung dort ist fest auf INA238 (I²C) ausgelegt und muss für **ADS7953** ergänzt werden. Die fertige Firmware von AB-SmartHouse läuft also nicht unverändert.
-- Der TLC59711 arbeitet mit festem Takt (ca. 152 Hz Grundperiode, in 128 Teilimpulse verteilt, wirksam ca. 19,5 kHz). Der ETS-Parameter „PWM-Frequenz" hat bei dieser Hardware keine Wirkung.
-- Reihenfolge beim Start: zuerst Helligkeiten schreiben, dann LATCH-Impulse (Wächter) beginnen. Nach Ausfall der 24 V den TLC59711 neu beschreiben. Überstrom ist verriegelt: OC_RESET (GPIO0 des ADS7953) kurz auf Low.
+## Bauen
 
+```
+./setup.sh
+cd build/OAM-LedDimmer-AB
+pio run -e release_OpenKNX_DIM_CV_REG_12CH_TLC
+```
+
+Unter Windows: die Quellen mit den Skripten aus `restore/` von OAM-LedDimmer-AB holen und die beiden Patches mit `git apply` einspielen. Erstes Aufspielen: Magnetkappe abnehmen, BOOT halten, USB-C einstecken, die `.uf2` auf das Laufwerk kopieren. Die Front lässt sich so auch ohne Basis flashen.
