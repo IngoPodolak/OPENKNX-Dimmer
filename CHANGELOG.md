@@ -7,6 +7,9 @@
 - EN-Widerstand der Gate-Treiber 4,7 kΩ statt 10 kΩ.
 - Freilaufdioden LMBR360FT1G (SOD-123FL) statt SS54.
 - Layout Basis: Kleinteile je Kanal im Band neben den Shunt-Vias, Stützkondensatoren zwischen den Sicherungsbahnen, Pufferkondensatoren gedreht, Kupfer um die Befestigungsbohrungen freigestellt.
+- **Kanalzelle fest verdrahtet** (Generator): Gate-Widerstände auf der Oberseite direkt am Gate, Gate-Ableitwiderstand jetzt Gate–Source, INA381-Anschlüsse laufen unter dem Gehäuse heraus, Sammelleitungen (+12 V, DRV_EN, OC_RESET, OC_REF, +3,3 V, +5 V) auf In2 mit Abgriffen je Kanal, Steigleitungen für PWM und Strommesssignal auf der Oberseite.
+- Pull-ups der PWM-Leitungen sitzen beim TLC59711 (Unterseite), Mittelwertfilter beim Messwandler; Messwandler um 180° gedreht.
+- Linke Abgangsklemme 3,6 mm nach rechts gerückt (liegt jetzt über ihren Kanälen), Gehäuse-Skript angepasst. Mindestabstand Basis 0,15 mm.
 - Handbedienung ohne Bus geprüft und verworfen: beim 230-V-Schaltaktor bräuchte die Versorgung der Front aus der Basis ein verstärkt isoliertes Netzteil. Es bleibt bei „Front nur busversorgt“ (Richtlinie).
 
 ## 2026-12-12 (Designrichtlinie 4. Fassung)

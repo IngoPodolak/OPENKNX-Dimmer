@@ -48,7 +48,7 @@ def txt(s, size, x, y, z, h=0.6, halign="center", bold=False):
 # Klemmen (Basis-Koordinaten der Polmitten)
 J1_POLES = [17.3, 22.3, 27.3, 32.3]            # + + - -  (unten, rechts neben KNX)
 J2_POLES = [6.6]                               # KNX-Busklemme (unten links)
-J3_POLES = [4.6 + 5 * k for k in range(9)]     # Abgänge oben links
+J3_POLES = [8.2 + 5 * k for k in range(9)]     # Abgänge oben links
 J4_POLES = [56.0 + 5 * k for k in range(9)]    # Abgänge oben rechts
 WIRE_Z = 6.0
 

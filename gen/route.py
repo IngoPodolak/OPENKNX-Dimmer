@@ -3,7 +3,7 @@ import sys, subprocess, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcbnew
 
-def route(pcb_in, pcb_out, passes=40, threads=2, timeout=7000):
+def route(pcb_in, pcb_out, passes=40, threads=2, timeout=10500):
     b = pcbnew.LoadBoard(pcb_in)
     dsn = pcb_out.replace(".kicad_pcb", ".dsn")
     ses = pcb_out.replace(".kicad_pcb", ".ses")

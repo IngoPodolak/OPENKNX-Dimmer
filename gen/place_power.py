@@ -34,6 +34,38 @@ CL_X, CR_X, CV_X = 2.3, 4.8, 3.55     # Kleinteil-Spalten und GND-Via-Spalte rel
 CM_X0, CM_Y = F_X0 + F_P / 2, 67.4
 
 
+# TLC59711 (um 180° gedreht): oben PW6..PW1, unten PW7..PW12 (jeweils von links nach rechts).
+# Jeder PWM-Anschluss bekommt ein Via in der Lücke zwischen den SF-Bahnen; von dort geht es auf der Unterseite
+# zum Pull-up und (Autorouter) weiter zum Treiber.
+TLC_TOP = [6, 5, 4, 3, 2, 1]
+TLC_BOT = [7, 8, 9, 10, 11, 12]
+
+
+def pw_via(i):
+    """Via des PWM-Anschlusses: Treppe rechts neben dem TLC59711, in der Lücke zwischen den SF-Bahnen."""
+    if i in TLC_TOP:
+        k = TLC_TOP.index(i)
+        return 44.0 + 0.22 * (5 - k), 42.9 - 0.6 * (5 - k)
+    k = TLC_BOT.index(i)
+    return 44.0 + 0.3 * (5 - k), 51.1 + 0.55 * (5 - k)
+
+
+def rpu_xy(i):
+    """Pull-ups auf der Unterseite als Kamm: oben-Gruppe unter dem TLC, unten-Gruppe darunter; PW-Pad oben."""
+    if i in TLC_TOP:
+        k = TLC_TOP.index(i)
+        return 43.0 - 1.1 * (5 - k), 45.0, 270
+    k = TLC_BOT.index(i)
+    return 43.0 - 1.1 * k, 55.5, 270
+
+
+def filt_xy(i):
+    """Masse-Via des Filterstreifens von Kanal i (Zeile i-1, Raster 1,4 mm)."""
+    y = 44.2 + 1.4 * (i - 1)
+    t = (y - 37.4) / 26.6
+    return 56.25 + 11.135 * t, y
+
+
 def fuse_xy(i):
     return F_X0 + F_P * (i - 1), F_Y
 
@@ -50,7 +82,7 @@ def build():
     pl = lambda r, x, y, rot=0, side=None: bd.place(r, parts[r], x, y, rot, side)
 
     # ---- Klemmen
-    pl("J3", 24.6, 12.2, 180)
+    pl("J3", 28.2, 12.2, 180)
     pl("J4", 76.0, 12.2, 180)
     pl("J1", 24.8, 76.7, 0)
     pl("J2", 6.2, 78.3, 180)                    # KNX-Busklemme
@@ -65,32 +97,34 @@ def build():
         pl(f"RS{i}", x, YRS, 270)
         pl(f"DF{i}", x, 18.5, 0, "B")
         pl(f"UA{i}", x, YRS + 0.4, 0, "B")
-        # Kleinteile im lanefreien Band rechts neben den SF-Vias (y 34,8 .. 37,2), GND-Vias in der Mittelspalte
-        if i == len(XQ):
-            # letzter Kanal: kein Platz für zwei Spalten bis zum Rand -> eine Spalte rechts neben SF12, um die Bohrung herum
-            for ref, yy, rot in ((f"RB{i}", 34.8, 0), (f"RT{i}", 35.8, 0), (f"CA{i}", 36.8, 180), (f"CT{i}", 37.8, 180),
-                                 (f"CF{i}", 38.8, 180), (f"RF{i}", 44.6, 0)):
-                pl(ref, x + 3.4, yy, rot, "B")
-            continue_small = False
-        else:
-            continue_small = True
-        if continue_small:
-          pl(f"CA{i}", x + CL_X, 34.8, 0, "B")       # +3V3 | GND
-          pl(f"RB{i}", x + CR_X, 34.8, 0, "B")       # +5V | SF
-          pl(f"CT{i}", x + CL_X, 36.0, 0, "B")       # CHS | GND
-          pl(f"RT{i}", x + CR_X, 36.0, 180, "B")     # CHS | SF
-          pl(f"CF{i}", x + CL_X, 37.2, 0, "B")       # ISF | GND
-          pl(f"RF{i}", x + CR_X, 37.2, 180, "B")     # ISF | ISN
-        s = 1 if i % 2 else -1                  # zum Treiber hin
-        pl(f"RG{i}", x - 2.4 * s, 21.8, 0, "B")
-        pl(f"RGP{i}", x - 2.4 * s, 23.1, 0, "B")
-        pl(f"RPU{i}", x + 2.4 * s, 21.8, 0, "B")
-        pl(f"RE{i}", x + 2.4 * s, 23.1, 0, "B")
+        # Kanalzelle (alles relativ zur Kanalmitte x, Verdrahtung fest in build_power.cell):
+        last = i == len(XQ)
+        pl(f"RB{i}", x + 2.3, 34.8, 180, "B")       # SF | +5V   (SF zur Shunt-Via-Spalte)
+        pl(f"RT{i}", x + 2.3, 36.0, 0, "B")         # SF | CHS
+        if not last:
+            pl(f"CA{i}", x + 4.8, 34.8, 180, "B")   # GND | +3V3
+            pl(f"CT{i}", x + 4.8, 36.0, 0, "B")     # CHS | GND
+        else:                                        # letzter Kanal: rechte Spalte läge außerhalb der Platine
+            pl(f"CT{i}", x + 2.3, 37.2, 180, "B")   # GND | CHS
+            pl(f"CA{i}", x + 4.3, 35.3, 90, "B")   # +3V3 oben, GND unten
+        pl(f"RE{i}", x - 1.75, 29.75, 0, "B")       # DRV_EN | EN, direkt über dem INA381
+        pl(f"RGP{i}", x + 2.3, 27.9, 270, "F")      # G oben, SH unten (zum Shunt-Pad)
+        pl(f"RG{i}", x + 3.3, 27.9, 90, "F")        # G oben, GD unten
     for k in range(6):
         xa = (XQ[2 * k] + XQ[2 * k + 1]) / 2
-        pl(f"U{10+k}", xa, 26.4, 90, "B")
-        pl(f"C{40+k}", xa, 20.1, 0, "B")
+        pl(f"U{10+k}", xa, 26.4, 270, "B")          # Eingänge links (ungerader Kanal), Ausgänge rechts
+        pl(f"C{40+k}", xa, 22.3, 270, "B")
         pl(f"CM{k+1}", CM_X0 + 2 * F_P * k, CM_Y, 90, "B")   # zwischen den senkrechten SF-Bahnen vor den Sicherungen
+    # Pull-ups der PWM-Leitungen am TLC59711, Mittelwertfilter am Messwandler (Unterseite)
+    for i in range(1, len(XQ) + 1):
+        k = i - 1
+        rx, ry, rr = rpu_xy(i)
+        pl(f"RPU{i}", rx, ry, rr, "B")
+        # Mittelwertfilter als Streifen rechts vom Messwandler; die Lage folgt der Lücke zwischen den SF-Bahnen 6 und 7,
+        # damit das Masse-Via am linken Ende frei durch die Innenlagen geht:  Via | CF.GND CF.ISF | RF.ISF RF.ISN
+        fx, fy = filt_xy(i)
+        pl(f"CF{i}", fx + 1.23, fy, 180, "F")
+        pl(f"RF{i}", fx + 3.13, fy, 180, "F")
 
     # ---- Versorgung (rechts, über der Einspeisung)
     pl("D1", 20.6, 64.6, 0, "B")
@@ -132,32 +166,32 @@ def build():
     pl("U21", 21.0, 40.4, 0)
     pl("U26", 21.0, 43.6, 0)
     pl("U29", 38.6, 40.6, 0)
-    pl("R24", 41.0, 40.4, 90)
-    pl("C31", 42.4, 38.4, 0)
+    pl("R24", 34.4, 40.6, 90)
+    pl("C31", 36.2, 43.2, 90)
     pl("C32", 36.2, 40.6, 90)
     pl("R6", 36.8, 45.4, 0)
     pl("U24", 28.4, 47.0, 0)                # 74HC165
     pl("U25", 28.4, 55.0, 0)
     pl("C26", 34.6, 47.0, 90)
     pl("C27", 34.6, 55.0, 90)
-    pl("U23", 42.0, 47.0, 0)                # TLC59711
-    pl("R23", 42.0, 51.4, 0)
-    pl("C24", 42.0, 42.2, 0)
-    pl("U27", 54.0, 49.0, 90)               # ADS7953
-    pl("C28", 50.8, 42.2, 90)
-    pl("C29", 52.4, 42.2, 90)
-    pl("R9", 57.4, 43.0, 90)
-    pl("R10", 58.8, 43.0, 90)
-    pl("C10", 60.2, 43.0, 90)
-    pl("R12", 57.4, 55.6, 90)
-    pl("R13", 58.8, 55.6, 90)
-    pl("TH1", 60.2, 55.6, 90)
-    pl("R11", 61.6, 55.6, 90)
-    pl("R7", 46.6, 56.4, 90)
-    pl("R8", 48.0, 56.4, 90)
-    pl("C9", 49.4, 54.2, 90)
-    pl("U28", 51.6, 57.6, 0)
-    pl("C30", 54.4, 57.6, 90)
+    pl("U23", 42.0, 47.0, 180)                # TLC59711
+    pl("R23", 45.95, 43.3, 90)
+    pl("C24", 46.3, 50.3, 0)
+    pl("U27", 54.0, 49.0, 270)               # ADS7953
+    pl("C28", 49.3, 44.0, 0)
+    pl("C29", 48.7, 45.3, 0)
+    pl("R9", 47.0, 51.9, 0)
+    pl("R10", 49.2, 51.9, 0)
+    pl("C10", 49.2, 53.1, 0)
+    pl("R12", 47.0, 54.3, 0)
+    pl("R13", 49.2, 54.3, 0)
+    pl("TH1", 49.2, 55.5, 0)
+    pl("R11", 47.0, 55.5, 0)
+    pl("R7", 46.6, 57.8, 90)
+    pl("R8", 48.0, 57.8, 90)
+    pl("C9", 49.4, 57.8, 90)
+    pl("U28", 47.0, 48.2, 0)
+    pl("C30", 49.6, 48.0, 90)
     return bd
 
 

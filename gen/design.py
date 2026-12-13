@@ -213,9 +213,9 @@ for i in range(1, NCH + 1):
          "7": "OC_REF", "8": f"ISN{i}", "9": f"ISN{i}", "10": f"SF{i}"}, mpn="INA381A3IDGSR", lcsc="C1849466",
         side="B")
     C(f"CA{i}", P, "100n", "+3V3", "GND", side="B")
-    R(f"RG{i}", P, "10R", f"GD{i}", f"G{i}", side="B")
-    R(f"RGP{i}", P, "10k", f"G{i}", "GND", side="B")
-    R(f"RPU{i}", P, "4k7", "+3V3", f"PW{i}", side="B")
+    R(f"RG{i}", P, "10R", f"GD{i}", f"G{i}", side="F")
+    R(f"RGP{i}", P, "10k", f"G{i}", f"SH{i}", side="F")      # Gate-Source: hält den MOSFET auch bei offener Sicherung aus
+    R(f"RPU{i}", P, "4k7", "+3V3", f"PW{i}", side="B")      # sitzt beim TLC59711 (Unterseite, über Vias)
     R(f"RE{i}", P, "4k7", "DRV_EN", f"EN{i}", side="B")      # EN hat intern 200k nach +12V: 4k7 -> sicher low
     # Sicherungserkennung unabhängig vom Kanalzustand: Sicherung ok -> SF = 0 V (CHS low);
     # ausgelöst -> SF über 10k auf +5 V (Kanal aus) bzw. auf 24 V (Kanal an) -> CHS high.
@@ -223,8 +223,8 @@ for i in range(1, NCH + 1):
     R(f"RB{i}", P, "10k", "+5V", f"SF{i}", side="B")
     C(f"CT{i}", P, "100n", f"CHS{i}", "GND", side="B")
     # Mittelwertfilter (10 ms) für die Leistungsmessung; der Überstromvergleicher bleibt ungefiltert an ISN
-    R(f"RF{i}", P, "10k", f"ISN{i}", f"ISF{i}", side="B")
-    C(f"CF{i}", P, "1u", f"ISF{i}", "GND", side="B")
+    R(f"RF{i}", P, "10k", f"ISN{i}", f"ISF{i}", side="F")    # sitzt beim Messwandler
+    C(f"CF{i}", P, "1u", f"ISF{i}", "GND", side="F")
 
 # ================================================================ Controllerfront
 FB = "F"
