@@ -1,18 +1,18 @@
 diff --git a/include/hardware.h b/include/hardware.h
-index 22f3252..2ad76ab 100644
+index 22f3252..80544c2 100644
 --- a/include/hardware.h
 +++ b/include/hardware.h
 @@ -1,5 +1,43 @@
  #pragma once
  
 +/**
-+ * @brief  OpenKNX LED-Dimmer CV REG 12CH (Controllerfront + Basis ohne Mikrocontroller)
-+ *         TLC59711 / ADS7953 / 74HC165 hinter ISO6762 am SPI0, Front: WS2812 und Taster ueber 74HC165
++ * @brief  OpenKNX LED-Dimmer CV REG 12CH (Controllerfront + Basis mit eigenem Controller STM32G0B1)
++ *         Basis hinter ISO6762 am SPI0 (CS = Rahmen, LATCH = Reset der Basis), Front: WS2812 und Taster ueber 74HC165
 + */
-+#ifdef BOARD_OPENKNX_DIM_CV_REG_12CH_TLC
++#ifdef BOARD_OPENKNX_DIM_CV_REG_12CH
 +    #define DEVICE_ID                               "OKNX-DIM-CV-REG-12CH"
 +    #define HARDWARE_NAME                           "OKNX-DIM-CV-REG-12CH"
-+    #define DEVICE_NAME                             "OpenKNX LED-Dimmer CV REG 12CH (TLC59711, Strommessung)"
++    #define DEVICE_NAME                             "OpenKNX LED-Dimmer CV REG 12CH (Strommessung)"
 +    #define PROG_LED_PIN                            9
 +    #define PROG_LED_PIN_ACTIVE_ON                  HIGH
 +    #define PROG_BUTTON_PIN                         10
@@ -22,14 +22,14 @@ index 22f3252..2ad76ab 100644
 +    #define KNX_UART_RX_PIN                         1
 +    #define KNX_UART_TX_PIN                         0
 +
-+    #define LEDMODULE_DIMMER_TLC59711
-+    #define LEDMODULE_TLC_SPI                       SPI
-+    #define LEDMODULE_TLC_MISO_PIN                  4
-+    #define LEDMODULE_TLC_CS_PIN                    5
-+    #define LEDMODULE_TLC_SCK_PIN                   6
-+    #define LEDMODULE_TLC_MOSI_PIN                  7
-+    #define LEDMODULE_TLC_LATCH_PIN                 15
-+    #define LEDMODULE_TLC_IRQ_PIN                   14
++    #define LEDMODULE_DIMMER_BASEMCU
++    #define LEDMODULE_BASE_SPI                      SPI
++    #define LEDMODULE_BASE_MISO_PIN                 4
++    #define LEDMODULE_BASE_CS_PIN                   5
++    #define LEDMODULE_BASE_SCK_PIN                  6
++    #define LEDMODULE_BASE_MOSI_PIN                 7
++    #define LEDMODULE_BASE_LATCH_PIN                15
++    #define LEDMODULE_BASE_IRQ_PIN                  14
 +    #define LEDMODULE_MAX_LIGHT_CHANNELS            12
 +    #define LEDMODULE_MEASURE_CUSTOM
 +    #define LEDMODULE_VOLTAGE_MEASURE_CUSTOM
@@ -62,7 +62,7 @@ index 22f3252..2ad76ab 100644
 +#endif
 \ No newline at end of file
 diff --git a/platformio.custom.ini b/platformio.custom.ini
-index 1e1ac94..1a33421 100644
+index 1e1ac94..618faca 100644
 --- a/platformio.custom.ini
 +++ b/platformio.custom.ini
 @@ -137,4 +137,23 @@ build_flags =
@@ -73,26 +73,26 @@ index 1e1ac94..1a33421 100644
 \ No newline at end of file
 +  -D BOARD_AB_SMARTHOUSE_CC_REG_12CH
 +
-+; OpenKNX LED-Dimmer CV REG 12CH mit TLC59711-Basis (dieses Projekt)
-+[env:develop_OpenKNX_DIM_CV_REG_12CH_TLC]
++; OpenKNX LED-Dimmer CV REG 12CH: Controllerfront + Basis mit eigenem Controller (dieses Projekt)
++[env:develop_OpenKNX_DIM_CV_REG_12CH]
 +extends = RP2040_custom_develop, RP2040_16MB, RP2040_UPLOAD_USB
 +build_flags =
 +   ${RP2040_custom_develop.build_flags}
-+  -D BOARD_OPENKNX_DIM_CV_REG_12CH_TLC
++  -D BOARD_OPENKNX_DIM_CV_REG_12CH
 +lib_ignore =
 +  OFM-SwitchActuator
 +  BL0942
 +
-+[env:release_OpenKNX_DIM_CV_REG_12CH_TLC]
++[env:release_OpenKNX_DIM_CV_REG_12CH]
 +extends = RP2040_custom_releases, RP2040_16MB
 +build_flags =
 +   ${RP2040_custom_releases.build_flags}
-+  -D BOARD_OPENKNX_DIM_CV_REG_12CH_TLC
++  -D BOARD_OPENKNX_DIM_CV_REG_12CH
 +lib_ignore =
 +  OFM-SwitchActuator
 +  BL0942
 diff --git a/src/main.cpp b/src/main.cpp
-index dabee2e..2bc1799 100644
+index dabee2e..8800166 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
 @@ -10,6 +10,9 @@
@@ -109,7 +109,7 @@ index dabee2e..2bc1799 100644
      
      openknx.addModule(7, openknxLedModule);
      openknx.addModule(8, openknxFunctionBlocksModule);
-+#if defined(DBM_ChannelCount) && defined(LEDMODULE_DIMMER_TLC59711)
++#if defined(DBM_ChannelCount) && defined(LEDMODULE_DIMMER_BASEMCU)
 +    openknx.addModule(10, openknxDimmerBaseModule);
 +#endif
  

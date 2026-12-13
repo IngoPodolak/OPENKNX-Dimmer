@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
-  <!-- Zusatzobjekte der Dimmer-Basis (TLC59711/ADS7953): Sicherungen, Überstrom, Energie, Betriebsstunden -->
+  <!-- Zusatzobjekte der Dimmer-Basis (Controller STM32G0B1): Sicherungen, Überstrom, Energie, Betriebsstunden -->
   <ManufacturerData>
     <Manufacturer RefId="M-00FA">
       <ApplicationPrograms>

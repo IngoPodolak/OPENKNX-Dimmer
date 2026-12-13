@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Holt die OpenKNX-Quellen in den Ordner build/ und spielt die Anpassungen für diese Hardware ein.
-# Aufruf im Ordner firmware/:   ./setup.sh        eigene Applikation (LedDimmerTLC, mit Zusatzobjekten der Basis)
+# Aufruf im Ordner firmware/:   ./setup.sh        eigene Applikation (LedDimmerCV12, mit Zusatzobjekten der Basis)
 #                               ./setup.sh ab     unveränderte Applikation von OAM-LedDimmer-AB 0.13
-# Danach:  cd build/OAM-LedDimmer-AB && pio run -e release_OpenKNX_DIM_CV_REG_12CH_TLC
+# Danach:  cd build/OAM-LedDimmer-AB && pio run -e release_OpenKNX_DIM_CV_REG_12CH
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$HERE/build"
@@ -28,19 +28,31 @@ tail -n +2 OAM-LedDimmer-AB/dependencies.txt | tr -d '\r' | while read -r hash b
   echo "ok  $name @ $hash"
 done
 
-# Anpassungen für die TLC59711-Basis
-if ! grep -q BOARD_OPENKNX_DIM_CV_REG_12CH_TLC OAM-LedDimmer-AB/include/hardware.h; then
+# Anpassungen für diese Hardware (Basis mit eigenem Controller)
+if ! grep -q BOARD_OPENKNX_DIM_CV_REG_12CH OAM-LedDimmer-AB/include/hardware.h; then
   git -C OAM-LedDimmer-AB apply "$HERE/patches/OAM-LedDimmer-AB.patch"
 fi
-if [ ! -f OFM-LedModule/src/HWDimmer/HWDimmerTLC59711.cpp ]; then
+if [ ! -f OFM-LedModule/src/HWDimmer/HWDimmerBaseMCU.cpp ]; then
   git -C OFM-LedModule apply "$HERE/patches/OFM-LedModule.patch"
 fi
+
+# Basis-Firmware: mit arm-none-eabi-gcc neu bauen, sonst die mitgelieferte Fassung (base/basis_firmware.h) nehmen.
+# Die Front trägt sie in sich und spielt sie selbst auf die Basis.
+if [ "${BUILD_BASE:-0}" = "1" ] && command -v arm-none-eabi-gcc >/dev/null; then
+  [ -d cmsis_device_g0/.git ] || git clone --depth 1 https://github.com/STMicroelectronics/cmsis_device_g0.git
+  [ -d cmsis_core/.git ] || git clone --depth 1 https://github.com/STMicroelectronics/cmsis_core.git
+  make -C "$HERE/base" CMSIS_DEVICE="$BUILD/cmsis_device_g0" CMSIS_CORE="$BUILD/cmsis_core" OUT="$BUILD/base"
+  python3 "$HERE/base/bin2h.py" "$BUILD/base/basis.bin" "$HERE/base/basis_firmware.h"
+  echo "ok  Basis-Firmware neu gebaut"
+fi
+cp "$HERE/base/basis_protocol.h" OFM-LedModule/src/HWDimmer/BasisProtocol.h
+cp "$HERE/base/basis_firmware.h" OFM-LedModule/src/HWDimmer/BasisFirmware.h
 
 # Eigene Applikation: XML, erzeugte knxprod.h und das Zusatzmodul in den Bau-Ordner legen
 if [ "${1:-}" != "ab" ]; then
   cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/
   cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
-  echo "ok  eigene Applikation LedDimmerTLC"
+  echo "ok  eigene Applikation LedDimmerCV12"
 else
   git -C OAM-LedDimmer-AB checkout -q -- include/knxprod.h
   rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp
@@ -54,4 +66,4 @@ fi
 
 echo
 echo "Fertig. Bauen mit:"
-echo "  cd build/OAM-LedDimmer-AB && pio run -e release_OpenKNX_DIM_CV_REG_12CH_TLC"
+echo "  cd build/OAM-LedDimmer-AB && pio run -e release_OpenKNX_DIM_CV_REG_12CH"

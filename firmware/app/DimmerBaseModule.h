@@ -1,10 +1,10 @@
 #pragma once
 // Zusatzobjekte der Dimmer-Basis: Sicherungs- und Stromalarme, Strom je Kanal, Energiezähler, Betriebsstunden.
-// Gehört zur Applikation LedDimmerTLC (Modul DBM in DimmerBase.share.xml / DimmerBase.templ.xml).
+// Gehört zur Applikation LedDimmerCV12 (Modul DBM in DimmerBase.share.xml / DimmerBase.templ.xml).
 #include "OpenKNX.h"
 #include "LedModule.h"
 
-#ifdef LEDMODULE_DIMMER_TLC59711
+#ifdef LEDMODULE_DIMMER_BASEMCU
 
 class DimmerBaseModule : public OpenKNX::Module
 {
@@ -25,10 +25,10 @@ class DimmerBaseModule : public OpenKNX::Module
 
   private:
     static const uint8_t CHANNELS = DBM_ChannelCount;
-    HWDimmerTLC59711 *dimmer();
-    void processAlarms(HWDimmerTLC59711 *hw, bool cyclic);
-    void processChannels(HWDimmerTLC59711 *hw, uint32_t elapsedMs);
-    void processEnergy(HWDimmerTLC59711 *hw, uint32_t elapsedMs);
+    HWDimmerBaseMCU *dimmer();
+    void processAlarms(HWDimmerBaseMCU *hw, bool cyclic);
+    void processChannels(HWDimmerBaseMCU *hw, uint32_t elapsedMs);
+    void processEnergy(HWDimmerBaseMCU *hw, uint32_t elapsedMs);
 
     uint32_t _lastRun = 0;
     bool _started = false;

@@ -1,110 +1,32 @@
 diff --git a/src/HWDimmer/BaseBoardProtocol.h b/src/HWDimmer/BaseBoardProtocol.h
 new file mode 100644
-index 0000000..5bfec19
+index 0000000..529e797
 --- /dev/null
 +++ b/src/HWDimmer/BaseBoardProtocol.h
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,225 @@
 +#pragma once
-+// Protocol of the MCU-less dimmer base board (TLC59711 + 2 x 74HC165 + ADS7953 behind an isolator).
-+// Pure C++ without Arduino dependencies, so it can be tested on a PC (see test/ in the firmware folder).
++// Interface between the controller front (RP2040) and the dimmer base with its own controller (STM32G0B1).
++// Pure functions without Arduino dependencies, so they can be tested on a PC (firmware/test/test_baseboard.cpp).
 +//
-+//   CS high : SCK reaches the TLC59711 and the 74HC165 chain (MOSI -> TLC, 165 -> MISO)
-+//   CS low  : ADS7953 selected, TLC59711 and 74HC165 see no clock
-+//   LATCH   : low = 74HC165 load, rising edge = shift mode and retrigger of the watchdog (about 220 ms)
++// Base, on the SPI of the front behind an isolator:
++//   CS    = NSS of the base controller, one frame of 48 bytes per transfer (BasisProtocol.h, shared with the base firmware)
++//   LATCH = reset of the base controller (low = reset)
++//   MOSI  = selects the boot loader of the base controller while it is released from reset (high = boot loader)
++#include "BasisProtocol.h"
 +#include <math.h>
 +#include <stdint.h>
-+#include <string.h>
 +
 +namespace BaseBoard
 +{
-+    constexpr uint8_t CHANNELS = 12;
-+    constexpr uint8_t TLC_FRAME_BYTES = 28; // 224 bit
-+
-+    // ---------------------------------------------------------------- TLC59711
-+    // Function control: OUTTMG = 1 (outputs change on the rising edge), EXTGCK = 0 (internal oscillator),
-+    // TMGRST = 0 (do NOT restart the PWM counter with every frame: frames are sent every few ms and a
-+    // restart would modulate the brightness), DSPRPT = 1 (auto repeat), BLANK = 0.
-+    constexpr uint8_t TLC_WRITE_CMD = 0x25;
-+    constexpr bool TLC_OUTTMG = true;
-+    constexpr bool TLC_EXTGCK = false;
-+    constexpr bool TLC_TMGRST = false;
-+    constexpr bool TLC_DSPRPT = true;
-+
-+    // Channel i (0..11 = terminal 1..12) is wired to this TLC output index (0 = OUTR0, 1 = OUTG0, 2 = OUTB0,
-+    // 3 = OUTR1 ... 11 = OUTB3): pins 3..8 are PW1..PW6, pins 13..18 are PW7..PW12, i.e. straight through.
-+    inline uint8_t tlcOutputOfChannel(uint8_t channel) { return channel; }
-+
-+    // Build the 224-bit frame. levels[] are 16-bit grayscale values per channel, blank forces all outputs off.
-+    // Bit order on the wire (MSB first): 6 bit command, 5 bit function, 3 x 7 bit brightness (B, G, R),
-+    // then 12 x 16 bit grayscale beginning with OUTB3 and ending with OUTR0.
-+    inline void buildTlcFrame(const uint16_t levels[CHANNELS], bool blank, uint8_t out[TLC_FRAME_BYTES])
-+    {
-+        uint32_t head = ((uint32_t)TLC_WRITE_CMD << 26) |
-+                        ((uint32_t)TLC_OUTTMG << 25) | ((uint32_t)TLC_EXTGCK << 24) |
-+                        ((uint32_t)TLC_TMGRST << 23) | ((uint32_t)TLC_DSPRPT << 22) |
-+                        ((uint32_t)blank << 21) |
-+                        ((uint32_t)0x7F << 14) | ((uint32_t)0x7F << 7) | (uint32_t)0x7F;
-+        out[0] = head >> 24;
-+        out[1] = head >> 16;
-+        out[2] = head >> 8;
-+        out[3] = head;
-+
-+        uint16_t byOutput[CHANNELS] = {0};
-+        for (uint8_t ch = 0; ch < CHANNELS; ch++)
-+            byOutput[tlcOutputOfChannel(ch)] = blank ? 0 : levels[ch];
-+
-+        uint8_t pos = 4;
-+        for (int8_t o = CHANNELS - 1; o >= 0; o--) // OUTB3 first, OUTR0 last
-+        {
-+            out[pos++] = byOutput[o] >> 8;
-+            out[pos++] = byOutput[o] & 0xFF;
-+        }
-+    }
-+
-+    // ---------------------------------------------------------------- 74HC165 chain (fuse status)
-+    // The first two bytes clocked back during a TLC frame: byte 0 bit n = fuse input of channel n + 1 (1..8),
-+    // byte 1 bit 0..3 = channel 9..12, byte 1 bit 4..7 are tied to GND on the board.
-+    // A high input means: fuse blown or not inserted.
-+    struct FuseStatus
-+    {
-+        bool valid;    // false: the base does not answer (no 24 V, not plugged)
-+        uint16_t open; // bit n = fuse of channel n + 1 is open
-+    };
-+
-+    inline FuseStatus parseFuseStatus(uint8_t byte0, uint8_t byte1)
-+    {
-+        FuseStatus s;
-+        s.valid = (byte1 & 0xF0) == 0; // unpowered isolator output idles high -> 0xFF
-+        s.open = s.valid ? (uint16_t)(byte0 | ((uint16_t)(byte1 & 0x0F) << 8)) : 0;
-+        return s;
-+    }
-+
-+    // ---------------------------------------------------------------- ADS7953
-+    constexpr uint8_t ADC_CH_CURRENT_FIRST = 0; // 0..11 current of channel 1..12
-+    constexpr uint8_t ADC_CH_V24 = 12;
-+    constexpr uint8_t ADC_CH_NTC = 13;
-+    constexpr uint8_t ADC_CH_V12 = 14;
-+    constexpr uint8_t ADC_CH_GND = 15; // tied to GND: plausibility check
-+    constexpr uint8_t ADC_CHANNELS = 16;
-+
-+    // GPIO0 of the ADS7953 is OC_RESET: high = overcurrent shutdown latched (normal), low pulse = reset.
-+    constexpr uint16_t ADC_FRAME_GPIO_PROGRAM = 0x4001; // GPIO0 output, GPIO1..3 inputs, no alarm functions
-+
-+    // Manual mode, program bits enabled, range 1 (0..Vref), channel address in the answer, GPIO0 level.
-+    inline uint16_t adcManualFrame(uint8_t nextChannel, bool ocResetHigh)
-+    {
-+        return (uint16_t)(0x1800 | ((uint16_t)(nextChannel & 0x0F) << 7) | (ocResetHigh ? 0x0001 : 0x0000));
-+    }
-+
-+    inline uint8_t adcAnswerChannel(uint16_t answer) { return answer >> 12; }
-+    inline uint16_t adcAnswerValue(uint16_t answer) { return answer & 0x0FFF; }
++    constexpr uint8_t CHANNELS = BASIS_CHANNELS;
 +
 +    // ---------------------------------------------------------------- conversions
++    // measured values arrive as 16 bit, left aligned average of the 12 bit converter (65536 = reference voltage)
 +    constexpr float ADC_VREF = 2.5f;
-+    constexpr float ADC_FULL = 4096.0f;
++    constexpr float ADC_FULL = 65536.0f;
 +    constexpr float SHUNT_OHM = 0.002f;
 +    constexpr float INA_GAIN = 100.0f;                               // INA381A3
-+    constexpr float AMP_PER_COUNT = ADC_VREF / ADC_FULL / (SHUNT_OHM * INA_GAIN); // 3.05 mA
++    constexpr float AMP_PER_COUNT = ADC_VREF / ADC_FULL / (SHUNT_OHM * INA_GAIN); // 0.19 mA
 +    constexpr float V24_DIVIDER = (100.0f + 10.0f) / 10.0f;
 +    constexpr float V24_DIODE_DROP = 0.35f; // SS34 between the terminals and the measured logic supply
 +    constexpr float V12_DIVIDER = (100.0f + 22.0f) / 22.0f;
@@ -112,7 +34,7 @@ index 0000000..5bfec19
 +    constexpr float NTC_BETA = 3380.0f; // NCP15XH103
 +    constexpr float NTC_SERIES = 10000.0f;
 +
-+    inline float countsToAmp(int32_t counts) { return counts <= 0 ? 0.0f : (float)counts * AMP_PER_COUNT; }
++    inline float countsToAmp(float counts) { return counts <= 0.0f ? 0.0f : counts * AMP_PER_COUNT; }
 +
 +    inline float countsToV24(uint16_t counts)
 +    {
@@ -125,7 +47,7 @@ index 0000000..5bfec19
 +    // NTC to GND, 10 k to Vref: ratiometric, the reference voltage cancels out.
 +    inline float countsToCelsius(uint16_t counts)
 +    {
-+        if (counts < 8 || counts > 4087)
++        if (counts < 128 || counts > 65392)
 +            return -1000.0f; // shorted or open sensor
 +        float r = NTC_SERIES * (float)counts / (ADC_FULL - (float)counts);
 +        float invT = 1.0f / 298.15f + logf(r / NTC_R25) / NTC_BETA;
@@ -149,6 +71,162 @@ index 0000000..5bfec19
 +        k.hand = raw & 0x0001;
 +        k.keys = (raw >> 1) & 0x0FFF;
 +        return k;
++    }
++
++    // ---------------------------------------------------------------- firmware update of the base controller
++    // Boot loader of the STM32 on SPI (ST application note AN4286). The front carries the firmware of the base and
++    // writes it whenever the base reports another version or does not answer but its boot loader does.
++    struct FlashPort
++    {
++        virtual uint8_t transfer(uint8_t out) = 0; // one byte, at least 15 us apart
++        virtual uint32_t millisNow() = 0;
++        virtual ~FlashPort() {}
++    };
++
++    constexpr uint8_t BL_SYNC = 0x5A;
++    constexpr uint8_t BL_ACK = 0x79;
++    constexpr uint8_t BL_NACK = 0x1F;
++    constexpr uint32_t BL_FLASH_BASE = 0x08000000UL;
++    constexpr uint16_t BL_PAGE_BYTES = 2048;
++    constexpr uint16_t BL_BLOCK_BYTES = 256;
++
++    // answer of the boot loader to the bytes sent before: BL_ACK, BL_NACK or 0 (nothing within the time)
++    inline uint8_t blWaitAnswer(FlashPort &port, uint32_t timeoutMs)
++    {
++        port.transfer(0x00);
++        uint32_t start = port.millisNow();
++        do
++        {
++            uint8_t answer = port.transfer(0x00);
++            if (answer == BL_ACK || answer == BL_NACK)
++            {
++                port.transfer(BL_ACK); // the host confirms the answer
++                return answer;
++            }
++        } while (port.millisNow() - start < timeoutMs);
++        return 0;
++    }
++
++    inline bool blWaitAck(FlashPort &port, uint32_t timeoutMs) { return blWaitAnswer(port, timeoutMs) == BL_ACK; }
++
++    // Is a boot loader listening? A fresh one acknowledges the synchronisation byte; one that was synchronised
++    // before takes the bytes as a damaged command and rejects them. Both prove that it is there.
++    inline bool blDetect(FlashPort &port)
++    {
++        port.transfer(BL_SYNC);
++        return blWaitAnswer(port, 20) != 0;
++    }
++
++    inline bool blCommand(FlashPort &port, uint8_t command)
++    {
++        port.transfer(BL_SYNC);
++        port.transfer(command);
++        port.transfer((uint8_t)~command);
++        return blWaitAck(port, 100);
++    }
++
++    inline bool blAddress(FlashPort &port, uint32_t address)
++    {
++        uint8_t a[4] = {(uint8_t)(address >> 24), (uint8_t)(address >> 16), (uint8_t)(address >> 8), (uint8_t)address};
++        for (uint8_t i = 0; i < 4; i++)
++            port.transfer(a[i]);
++        port.transfer(a[0] ^ a[1] ^ a[2] ^ a[3]);
++        return blWaitAck(port, 100);
++    }
++
++    // erase 'count' pages starting with page 'first'
++    inline bool blErasePages(FlashPort &port, uint16_t first, uint16_t count)
++    {
++        if (count == 0 || !blCommand(port, 0x44))
++            return false;
++        uint16_t n = count - 1;
++        port.transfer(n >> 8);
++        port.transfer(n & 0xFF);
++        port.transfer((n >> 8) ^ (n & 0xFF));
++        if (!blWaitAck(port, 100))
++            return false;
++        uint8_t sum = 0;
++        for (uint16_t i = 0; i < count; i++)
++        {
++            uint16_t page = first + i;
++            port.transfer(page >> 8);
++            port.transfer(page & 0xFF);
++            sum ^= (page >> 8) ^ (page & 0xFF);
++        }
++        port.transfer(sum);
++        return blWaitAck(port, 200UL * count + 1000);
++    }
++
++    // write up to 256 bytes (even number) to the flash memory
++    inline bool blWrite(FlashPort &port, uint32_t address, const uint8_t *data, uint16_t length)
++    {
++        if (length == 0 || length > BL_BLOCK_BYTES || (length & 1))
++            return false;
++        if (!blCommand(port, 0x31) || !blAddress(port, address))
++            return false;
++        uint8_t n = (uint8_t)(length - 1);
++        uint8_t sum = n;
++        port.transfer(n);
++        for (uint16_t i = 0; i < length; i++)
++        {
++            port.transfer(data[i]);
++            sum ^= data[i];
++        }
++        port.transfer(sum);
++        return blWaitAck(port, 1000);
++    }
++
++    inline bool blRead(FlashPort &port, uint32_t address, uint8_t *data, uint16_t length)
++    {
++        if (length == 0 || length > BL_BLOCK_BYTES)
++            return false;
++        if (!blCommand(port, 0x11) || !blAddress(port, address))
++            return false;
++        uint8_t n = (uint8_t)(length - 1);
++        port.transfer(n);
++        port.transfer((uint8_t)~n);
++        if (!blWaitAck(port, 100))
++            return false;
++        port.transfer(0x00); // dummy
++        for (uint16_t i = 0; i < length; i++)
++            data[i] = port.transfer(0x00);
++        return true;
++    }
++
++    // start the program at 'address' (needed once after the very first programming, see docs)
++    inline bool blGo(FlashPort &port, uint32_t address)
++    {
++        return blCommand(port, 0x21) && blAddress(port, address);
++    }
++
++    // one block of the image: write and read back. 'block' counts from 0; size must be even.
++    inline uint16_t blBlockCount(uint32_t size) { return (uint16_t)((size + BL_BLOCK_BYTES - 1) / BL_BLOCK_BYTES); }
++    inline uint16_t blPageCount(uint32_t size) { return (uint16_t)((size + BL_PAGE_BYTES - 1) / BL_PAGE_BYTES); }
++
++    // compare one block of the memory with the image
++    inline bool blVerifyBlock(FlashPort &port, const uint8_t *image, uint32_t size, uint16_t block, bool &same)
++    {
++        uint32_t offset = (uint32_t)block * BL_BLOCK_BYTES;
++        if (offset >= size)
++            return false;
++        uint16_t length = (size - offset > BL_BLOCK_BYTES) ? BL_BLOCK_BYTES : (uint16_t)(size - offset);
++        uint8_t check[BL_BLOCK_BYTES];
++        if (!blRead(port, BL_FLASH_BASE + offset, check, length))
++            return false;
++        same = memcmp(check, image + offset, length) == 0;
++        return true;
++    }
++
++    inline bool blProgramBlock(FlashPort &port, const uint8_t *image, uint32_t size, uint16_t block)
++    {
++        uint32_t offset = (uint32_t)block * BL_BLOCK_BYTES;
++        if (offset >= size)
++            return false;
++        uint16_t length = (size - offset > BL_BLOCK_BYTES) ? BL_BLOCK_BYTES : (uint16_t)(size - offset);
++        if (!blWrite(port, BL_FLASH_BASE + offset, image + offset, length))
++            return false;
++        bool same = false;
++        return blVerifyBlock(port, image, size, block, same) && same;
 +    }
 +} // namespace BaseBoard
 diff --git a/src/HWDimmer/HWDimmer.cpp b/src/HWDimmer/HWDimmer.cpp
@@ -288,54 +366,75 @@ index fa219ef..d1b9823 100644
      bool _powerSupplyStatusRead = false;
  #endif
      StatusValueState _statusVoltage;
-diff --git a/src/HWDimmer/HWDimmerTLC59711.cpp b/src/HWDimmer/HWDimmerTLC59711.cpp
+diff --git a/src/HWDimmer/HWDimmerBaseMCU.cpp b/src/HWDimmer/HWDimmerBaseMCU.cpp
 new file mode 100644
-index 0000000..dd3fa53
+index 0000000..2eac482
 --- /dev/null
-+++ b/src/HWDimmer/HWDimmerTLC59711.cpp
-@@ -0,0 +1,547 @@
-+#include "HWDimmerTLC59711.h"
++++ b/src/HWDimmer/HWDimmerBaseMCU.cpp
+@@ -0,0 +1,836 @@
++#include "HWDimmerBaseMCU.h"
++#include "BasisFirmware.h"
 +
-+#ifdef LEDMODULE_DIMMER_TLC59711
++#ifdef LEDMODULE_DIMMER_BASEMCU
 +
 +using namespace BaseBoard;
 +
-+    #ifndef LEDMODULE_TLC_SPI
-+        #define LEDMODULE_TLC_SPI SPI
++    #ifndef LEDMODULE_BASE_SPI
++        #define LEDMODULE_BASE_SPI SPI
 +    #endif
-+    #ifndef LEDMODULE_TLC_SPI_CLOCK
-+        #define LEDMODULE_TLC_SPI_CLOCK 2000000
++    #ifndef LEDMODULE_BASE_SPI_CLOCK
++        #define LEDMODULE_BASE_SPI_CLOCK 1000000
 +    #endif
 +    #ifndef LEDMODULE_FRONT_PIXEL_BRIGHTNESS
 +        #define LEDMODULE_FRONT_PIXEL_BRIGHTNESS 20 // of 255, the front is supplied by the KNX bus
 +    #endif
 +
-+    #define BASE_SERVICE_INTERVAL 5   // ms between two service steps
-+    #define BASE_FRAME_INTERVAL 20    // ms: refresh of the PWM values, fuse status and watchdog
++    #define BASE_FRAME_INTERVAL 5     // ms between two frames (dim values, measured values, fuse status)
++    #define BASE_BOOT_TIME 60         // ms from the release of the reset until the firmware of the base answers
++    #define BASE_LOADER_TIME 40       // ms from the release of the reset until the boot loader answers
++    #define BASE_START_TIME 200       // ms after programming (the base may restart once to store its boot setting)
++    #define BASE_PAUSE_TIME 2000      // ms until the next attempt when nothing answers
 +    #define BASE_ONLINE_SETTLE 300    // ms after the base answered until measurements are trusted
 +    #define OFFSET_SETTLE 400         // ms a channel must be off until its zero offset is taken
 +    #define NOLOAD_AMP 0.03f          // below this current a switched-on channel counts as "no load"
 +    #define NOLOAD_LEVEL 3277         // only judged above 5 % brightness
 +    #define NOLOAD_TIME 1500          // ms
 +    #define OC_RETRY_INTERVAL 10000   // ms between automatic resets of the overcurrent latch
++    #define PROBE_LEVEL 655           // 1 %: duty while examining a channel without current
++    #define PROBE_TIME 80             // ms
++    #define PROBE_AMP 0.02f           // mean current at 1 % duty that proves a load (2 A at full duty)
 +
-+static const SPISettings spiSettings(LEDMODULE_TLC_SPI_CLOCK, MSBFIRST, SPI_MODE0);
++static const SPISettings spiSettings(LEDMODULE_BASE_SPI_CLOCK, MSBFIRST, SPI_MODE0);
++static const SPISettings spiSettingsLoader(1000000, MSBFIRST, SPI_MODE0);
 +
-+HWDimmerTLC59711::HWDimmerTLC59711(uint8_t numChannels)
-+    : HWDimmer(numChannels), _pixels(14, LEDMODULE_FRONT_PIXEL_PIN, NEO_GRB + NEO_KHZ800)
++namespace
 +{
-+    // Base interface. CS idles high (registers selected, ADC deselected), LATCH idles low (no watchdog trigger).
-+    pinMode(LEDMODULE_TLC_CS_PIN, OUTPUT);
-+    digitalWrite(LEDMODULE_TLC_CS_PIN, HIGH);
-+    pinMode(LEDMODULE_TLC_LATCH_PIN, OUTPUT);
-+    digitalWrite(LEDMODULE_TLC_LATCH_PIN, LOW);
-+    LEDMODULE_TLC_SPI.setRX(LEDMODULE_TLC_MISO_PIN);
-+    LEDMODULE_TLC_SPI.setSCK(LEDMODULE_TLC_SCK_PIN);
-+    LEDMODULE_TLC_SPI.setTX(LEDMODULE_TLC_MOSI_PIN);
-+    LEDMODULE_TLC_SPI.begin();
++    struct SpiFlashPort : BaseBoard::FlashPort
++    {
++        uint8_t transfer(uint8_t out) override
++        {
++            uint8_t in = LEDMODULE_BASE_SPI.transfer(out);
++            delayMicroseconds(20); // the boot loader needs 15 us between two bytes
++            return in;
++        }
++        uint32_t millisNow() override { return millis(); }
++    };
++    SpiFlashPort flashPort;
++} // namespace
 +
-+    // All outputs off before the watchdog is triggered for the first time.
-+    sendFrame(false);
++HWDimmerBaseMCU::HWDimmerBaseMCU(uint8_t numChannels, uint16_t pwmFrequency)
++    : HWDimmer(numChannels), _pwmFrequency(pwmFrequency), _pixels(14, LEDMODULE_FRONT_PIXEL_PIN, NEO_GRB + NEO_KHZ800)
++{
++    // Base interface. CS idles high, LATCH idles high (low = reset of the base controller).
++    pinMode(LEDMODULE_BASE_CS_PIN, OUTPUT);
++    digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++    pinMode(LEDMODULE_BASE_LATCH_PIN, OUTPUT);
++    digitalWrite(LEDMODULE_BASE_LATCH_PIN, HIGH);
++    LEDMODULE_BASE_SPI.setRX(LEDMODULE_BASE_MISO_PIN);
++    LEDMODULE_BASE_SPI.setSCK(LEDMODULE_BASE_SCK_PIN);
++    LEDMODULE_BASE_SPI.setTX(LEDMODULE_BASE_MOSI_PIN);
++    LEDMODULE_BASE_SPI.begin();
++    _stateSince = millis();
 +
 +    // Front
 +    pinMode(LEDMODULE_FRONT_KEY_CLK_PIN, OUTPUT);
@@ -347,79 +446,138 @@ index 0000000..dd3fa53
 +    _pixels.clear();
 +    _pixels.show();
 +
-+    logDebugP("TLC59711 base driver ready (%u channels)", numChannels);
++    logDebugP("Base driver ready (%u channels, PWM %u Hz, base firmware %u.%u included)", numChannels, pwmFrequency, BASIS_FIRMWARE_VERSION >> 8, BASIS_FIRMWARE_VERSION & 0xFF);
 +}
 +
-+std::string HWDimmerTLC59711::logPrefix()
++std::string HWDimmerBaseMCU::logPrefix()
 +{
-+    return "TLC59711";
++    return "BaseMCU";
 +}
 +
 +// ------------------------------------------------------------------------------------------ base board
 +
-+/**
-+ * @brief Send all PWM values and read the fuse status in the same transfer.
-+ * @param pulseLatch load the fuse inputs and retrigger the watchdog of the base (outputs enabled)
-+ */
-+void HWDimmerTLC59711::sendFrame(bool pulseLatch)
++void HWDimmerBaseMCU::setState(BaseState state)
 +{
-+    uint16_t out[CHANNELS];
++    _state = state;
++    _stateSince = millis();
++}
++
++/**
++ * @brief MOSI also selects the boot loader of the base controller: it must be held while the base starts
++ */
++void HWDimmerBaseMCU::holdMosi(bool high)
++{
++    if (!_mosiHeld)
++        LEDMODULE_BASE_SPI.end();
++    pinMode(LEDMODULE_BASE_MOSI_PIN, OUTPUT);
++    digitalWrite(LEDMODULE_BASE_MOSI_PIN, high ? HIGH : LOW);
++    _mosiHeld = true;
++}
++
++void HWDimmerBaseMCU::releaseMosi()
++{
++    if (!_mosiHeld)
++        return;
++    LEDMODULE_BASE_SPI.setRX(LEDMODULE_BASE_MISO_PIN);
++    LEDMODULE_BASE_SPI.setSCK(LEDMODULE_BASE_SCK_PIN);
++    LEDMODULE_BASE_SPI.setTX(LEDMODULE_BASE_MOSI_PIN);
++    LEDMODULE_BASE_SPI.begin();
++    _mosiHeld = false;
++}
++
++void HWDimmerBaseMCU::resetBase(bool bootLoader)
++{
++    digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++    holdMosi(bootLoader);
++    digitalWrite(LEDMODULE_BASE_LATCH_PIN, LOW);
++    delay(2);
++    digitalWrite(LEDMODULE_BASE_LATCH_PIN, HIGH);
++}
++
++void HWDimmerBaseMCU::baseOffline()
++{
++    _baseOnline = false;
++    _adcReady = false;
++    _noLoad = 0;
++    _overcurrent = 0;
++    _classified = 0;
++    _probeMask = 0;
 +    for (uint8_t i = 0; i < CHANNELS; i++)
-+    {
-+        bool blocked = (_fuseOpen >> i) & 1; // never drive a channel without fuse (see hardware docs)
-+        out[i] = (i < numChannels && !blocked) ? _hwLevel[i] : 0;
-+    }
++        _current[i] = 0.0f;
++    _v24 = 0.0f;
++    _v12 = 0.0f;
++}
 +
-+    uint8_t buffer[TLC_FRAME_BYTES];
-+    buildTlcFrame(out, false, buffer);
++/**
++ * @brief Send the dim values and receive the status of the base (one frame in both directions)
++ * @return true if the answer is valid (it is then stored in _status)
++ */
++bool HWDimmerBaseMCU::exchangeFrame(bool enable)
++{
++    BasisCommand command;
++    memset(&command, 0, sizeof(command));
++    command.flags = (enable ? BASIS_CMD_ENABLE : 0) | (_probeMask ? BASIS_CMD_OC_TRANSPARENT : 0);
++    command.sequence = ++_sequence;
++    command.ocResetCounter = _ocResetCounter;
++    command.pwmFrequency = _pwmFrequency;
++    for (uint8_t i = 0; i < CHANNELS && i < numChannels; i++)
++        command.level[i] = ((_probeMask >> i) & 1) ? PROBE_LEVEL : _hwLevel[i];
++    basisSealCommand(&command);
 +
-+    if (pulseLatch)
-+    {
-+        digitalWrite(LEDMODULE_TLC_LATCH_PIN, LOW); // parallel load of the fuse inputs
-+        delayMicroseconds(2);
-+        digitalWrite(LEDMODULE_TLC_LATCH_PIN, HIGH); // shift mode, rising edge retriggers the watchdog
-+        delayMicroseconds(2);
-+    }
-+
-+    LEDMODULE_TLC_SPI.beginTransaction(spiSettings);
-+    LEDMODULE_TLC_SPI.transfer(buffer, TLC_FRAME_BYTES); // always a complete frame, answer replaces the buffer
-+    LEDMODULE_TLC_SPI.endTransaction();
-+    delayMicroseconds(8); // TLC59711 latches after 8 clock periods without clock
++    uint8_t buffer[BASIS_FRAME_BYTES];
++    memcpy(buffer, &command, BASIS_FRAME_BYTES);
++    LEDMODULE_BASE_SPI.beginTransaction(spiSettings);
++    digitalWrite(LEDMODULE_BASE_CS_PIN, LOW);
++    delayMicroseconds(5);
++    LEDMODULE_BASE_SPI.transfer(buffer, BASIS_FRAME_BYTES);
++    digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++    LEDMODULE_BASE_SPI.endTransaction();
 +
 +    _frameDirty = false;
 +    _lastFrame = millis();
 +
-+    if (!pulseLatch)
-+        return;
++    BasisStatus status;
++    memcpy(&status, buffer, BASIS_FRAME_BYTES);
++    if (!basisStatusValid(&status))
++        return false;
++    _status = status;
++    return true;
++}
 +
-+    FuseStatus status = parseFuseStatus(buffer[0], buffer[1]);
-+    if (!status.valid)
++void HWDimmerBaseMCU::storeCurrent(uint8_t channel, uint16_t value)
++{
++    // zero offset of the current amplifier: tracked while the channel is off
++    if (_hwLevel[channel] == 0 && !((_probeMask >> channel) & 1))
 +    {
-+        if (_baseOnline)
-+            logInfoP("Base does not answer (no 24 V?)");
-+        _baseOnline = false;
-+        _baseAnswerCount = 0;
-+        _adcReady = false;
-+        return;
++        if (_offSince[channel] == 0)
++            _offSince[channel] = millis() | 1;
++        else if (millis() - _offSince[channel] > OFFSET_SETTLE && value < 1280)
++            _adcOffset[channel] += ((float)value - _adcOffset[channel]) * 0.1f;
 +    }
++    else
++        _offSince[channel] = 0;
 +
-+    if (!_baseOnline)
-+    {
-+        if (++_baseAnswerCount < 3)
-+            return;
-+        // base is (again) powered: the TLC59711 lost its values and the ADC its configuration
-+        _baseOnline = true;
-+        _baseOnlineSince = millis();
-+        _frameDirty = true;
-+        _ocResetRequest = true;
-+        adcInit();
-+        logInfoP("Base online");
-+    }
++    float amp = countsToAmp((float)value - _adcOffset[channel]);
++    if (_hwLevel[channel] == 0 || amp < 0.006f)
++        amp = 0.0f;
++    _current[channel] += (amp - _current[channel]) * 0.1f; // the base already averages over 12.5 ms
++    if (_current[channel] < 0.003f)
++        _current[channel] = 0.0f;
++}
 +
-+    // a fuse counts as open after three equal readings in a row (PWM edges couple into the inputs)
++void HWDimmerBaseMCU::processStatus()
++{
++    if (_status.flags & BASIS_ST_WATCHDOG)
++        logErrorP("Base controller was restarted by its watchdog");
++    if (_status.flags & BASIS_ST_TIMEOUT)
++        logInfoP("Base switched off: no frames from the front for too long");
++    if (_status.flags & BASIS_ST_BAD_FRAME)
++        logDebugP("Base received a damaged frame");
++
++    // a fuse counts as open after three equal readings in a row
 +    _fuseOpenRaw[2] = _fuseOpenRaw[1];
 +    _fuseOpenRaw[1] = _fuseOpenRaw[0];
-+    _fuseOpenRaw[0] = status.open;
++    _fuseOpenRaw[0] = _status.fuseOpen;
 +    uint16_t stableOpen = _fuseOpenRaw[0] & _fuseOpenRaw[1] & _fuseOpenRaw[2];
 +    uint16_t stableClosed = ~(_fuseOpenRaw[0] | _fuseOpenRaw[1] | _fuseOpenRaw[2]);
 +    uint16_t newOpen = (_fuseOpen | stableOpen) & ~stableClosed;
@@ -427,116 +585,281 @@ index 0000000..dd3fa53
 +    {
 +        logInfoP("Fuse status changed: 0x%03X (bit n = channel n+1 open)", newOpen);
 +        _fuseOpen = newOpen;
-+        _frameDirty = true;
 +    }
-+}
 +
-+uint16_t HWDimmerTLC59711::adcTransfer(uint16_t frame)
-+{
-+    LEDMODULE_TLC_SPI.beginTransaction(spiSettings);
-+    digitalWrite(LEDMODULE_TLC_CS_PIN, LOW);
-+    uint16_t answer = LEDMODULE_TLC_SPI.transfer16(frame);
-+    digitalWrite(LEDMODULE_TLC_CS_PIN, HIGH);
-+    LEDMODULE_TLC_SPI.endTransaction();
-+    return answer;
-+}
-+
-+void HWDimmerTLC59711::adcInit()
-+{
-+    adcTransfer(ADC_FRAME_GPIO_PROGRAM); // GPIO0 = output (OC_RESET)
-+    _adcNext = 0;
-+    _adcWarmup = 0;
-+    _adcReady = false;
-+    _ocResetFrames = 0;
++    if (!(_status.flags & BASIS_ST_ADC_VALID))
++        return;
++    _adcReady = true;
++    for (uint8_t i = 0; i < CHANNELS; i++)
++        storeCurrent(i, _status.adc[i]);
++    _v24 = countsToV24(_status.adc[BASIS_ADC_V24]);
++    _v12 = countsToV12(_status.adc[BASIS_ADC_V12]);
++    _temperature = countsToCelsius(_status.adc[BASIS_ADC_NTC]);
 +}
 +
 +/**
-+ * @brief One conversion per call. The answer carries its own channel number (two frames delay).
++ * @brief Is the boot loader of the base listening? CS stays low if it is.
 + */
-+void HWDimmerTLC59711::adcStep()
++bool HWDimmerBaseMCU::findLoader()
 +{
-+    bool resetHigh = true;
++    LEDMODULE_BASE_SPI.beginTransaction(spiSettingsLoader);
++    digitalWrite(LEDMODULE_BASE_CS_PIN, LOW);
++    delayMicroseconds(50);
++    bool found = blDetect(flashPort);
++    LEDMODULE_BASE_SPI.endTransaction();
++    if (!found)
++        digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++    return found;
++}
++
++void HWDimmerBaseMCU::loaderFailed(const char *what)
++{
++    logErrorP("Base firmware: %s failed", what);
++    digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++    _programFailures++;
++    setState(BaseState::Pause);
++}
++
++/**
++ * @brief Keeps the connection to the base: find it, update its firmware if needed, then exchange frames
++ *
++ * A new base controller (empty memory) waits in its boot loader after power-on and must NOT be reset before it
++ * is programmed (limitation of its boot loader, it would hang until the next power-on). Therefore the boot loader
++ * is always tried first without a reset, and resets are used only in every fourth attempt.
++ */
++void HWDimmerBaseMCU::serviceBase()
++{
++    uint32_t elapsed = millis() - _stateSince;
++
++    switch (_state)
++    {
++        case BaseState::Probe:
++            if (millis() - _lastFrame < BASE_FRAME_INTERVAL)
++                return;
++            if (exchangeFrame(false))
++            {
++                _invalidCount = 0;
++                if (++_validCount < 3)
++                    return;
++                bool current = _status.protocolVersion == BASIS_PROTOCOL_VERSION && _status.firmwareVersion == BASIS_FIRMWARE_VERSION;
++                if ((current && !_forceUpdate) || _justProgrammed || _programFailures >= 3)
++                {
++                    if (!current)
++                        logErrorP("Base firmware %u.%u does not match %u.%u and could not be updated", _status.firmwareVersion >> 8, _status.firmwareVersion & 0xFF, BASIS_FIRMWARE_VERSION >> 8, BASIS_FIRMWARE_VERSION & 0xFF);
++                    _justProgrammed = false;
++                    _forceUpdate = false;
++                    _resetTried = false;
++                    _offlineLogged = false;
++                    _cycle = 0;
++                    _baseOnline = true;
++                    _baseOnlineSince = millis();
++                    _frameDirty = true;
++                    _ocResetRequest = true;
++                    logInfoP("Base online, firmware %u.%u", _status.firmwareVersion >> 8, _status.firmwareVersion & 0xFF);
++                    setState(BaseState::Run);
++                    return;
++                }
++                logInfoP("Base firmware %u.%u is replaced by %u.%u", _status.firmwareVersion >> 8, _status.firmwareVersion & 0xFF, BASIS_FIRMWARE_VERSION >> 8, BASIS_FIRMWARE_VERSION & 0xFF);
++                _memoryDiffers = true; // no comparison needed
++                resetBase(true);
++                setState(BaseState::WaitLoader);
++                return;
++            }
++            _validCount = 0;
++            if (++_invalidCount < 20)
++                return;
++            _invalidCount = 0;
++            _memoryDiffers = false;
++            if (findLoader())
++            {
++                // new base, or the base was powered while the front was not (MOSI high selects the boot loader)
++                _programBlock = 0;
++                _loaderRetries = 0;
++                setState(BaseState::Verify);
++            }
++            else if ((_cycle & 3) != 0)
++                setState(BaseState::Pause);
++            else if (!_resetTried)
++            {
++                _resetTried = true;
++                resetBase(false);
++                setState(BaseState::WaitBoot);
++            }
++            else
++            {
++                resetBase(true);
++                setState(BaseState::WaitLoader);
++            }
++            return;
++
++        case BaseState::WaitBoot:
++            if (elapsed < BASE_BOOT_TIME)
++                return;
++            releaseMosi();
++            _validCount = 0;
++            _invalidCount = 0;
++            setState(BaseState::Probe);
++            return;
++
++        case BaseState::WaitLoader:
++            if (elapsed < BASE_LOADER_TIME)
++                return;
++            releaseMosi();
++            if (findLoader())
++            {
++                _programBlock = 0;
++                _loaderRetries = 0;
++                setState(_memoryDiffers ? BaseState::Erase : BaseState::Verify);
++                return;
++            }
++            if (_memoryDiffers)
++                _programFailures++; // the firmware runs, but its boot loader cannot be reached
++            else if (!_offlineLogged)
++            {
++                logInfoP("Base does not answer (no 24 V?)");
++                _offlineLogged = true;
++            }
++            setState(BaseState::Pause);
++            return;
++
++        case BaseState::Verify:
++        {
++            bool same = false;
++            LEDMODULE_BASE_SPI.beginTransaction(spiSettingsLoader);
++            bool ok = blVerifyBlock(flashPort, basisFirmware, basisFirmwareSize, _programBlock, same);
++            LEDMODULE_BASE_SPI.endTransaction();
++            if (!ok)
++            {
++                // the boot loader may have seen parts of frames before: it finds its way back with the next command
++                if (++_loaderRetries >= 3)
++                    loaderFailed("reading the memory");
++                return;
++            }
++            _loaderRetries = 0;
++            if (!same)
++            {
++                logInfoP("Boot loader of the base found, writing firmware %u.%u (%u bytes)", BASIS_FIRMWARE_VERSION >> 8, BASIS_FIRMWARE_VERSION & 0xFF, (unsigned)basisFirmwareSize);
++                _programBlock = 0;
++                setState(BaseState::Erase);
++                return;
++            }
++            if (++_programBlock < blBlockCount(basisFirmwareSize))
++                return; // next block in the next loop
++            // the firmware is there already: start it
++            LEDMODULE_BASE_SPI.beginTransaction(spiSettingsLoader);
++            ok = blGo(flashPort, BL_FLASH_BASE);
++            LEDMODULE_BASE_SPI.endTransaction();
++            if (!ok)
++            {
++                loaderFailed("starting the firmware");
++                return;
++            }
++            digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++            holdMosi(false);
++            setState(BaseState::WaitStart);
++            return;
++        }
++
++        case BaseState::Erase:
++        {
++            LEDMODULE_BASE_SPI.beginTransaction(spiSettingsLoader);
++            bool ok = blErasePages(flashPort, 0, blPageCount(basisFirmwareSize));
++            LEDMODULE_BASE_SPI.endTransaction();
++            _programBlock = 0;
++            if (ok)
++                setState(BaseState::Program);
++            else
++                loaderFailed("erasing");
++            return;
++        }
++
++        case BaseState::Program:
++        {
++            LEDMODULE_BASE_SPI.beginTransaction(spiSettingsLoader);
++            bool ok = blProgramBlock(flashPort, basisFirmware, basisFirmwareSize, _programBlock);
++            bool done = ok && ++_programBlock >= blBlockCount(basisFirmwareSize);
++            if (done)
++                ok = blGo(flashPort, BL_FLASH_BASE);
++            LEDMODULE_BASE_SPI.endTransaction();
++            if (ok && !done)
++                return; // next block in the next loop
++            if (!ok)
++            {
++                loaderFailed("writing");
++                return;
++            }
++            digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++            logInfoP("Base firmware written and verified");
++            _programFailures = 0;
++            // On its first start the firmware enables the boot loader pin and restarts once: MOSI must be low then.
++            holdMosi(false);
++            _justProgrammed = true;
++            setState(BaseState::WaitStart);
++            return;
++        }
++
++        case BaseState::WaitStart:
++            if (elapsed < BASE_START_TIME)
++                return;
++            releaseMosi();
++            _validCount = 0;
++            _invalidCount = 0;
++            _resetTried = false;
++            setState(BaseState::Probe);
++            return;
++
++        case BaseState::Pause:
++            if (elapsed < BASE_PAUSE_TIME)
++                return;
++            _validCount = 0;
++            _invalidCount = 0;
++            _resetTried = false;
++            _cycle++;
++            setState(BaseState::Probe);
++            return;
++
++        case BaseState::Run:
++            break;
++    }
++
++    // ---- normal operation
++    if (_forceUpdate)
++    {
++        baseOffline();
++        _memoryDiffers = true;
++        resetBase(true);
++        setState(BaseState::WaitLoader);
++        return;
++    }
++    if (!_frameDirty && millis() - _lastFrame < BASE_FRAME_INTERVAL)
++        return;
++    if (millis() - _lastFrame < 2)
++        return;
++
 +    if (_ocResetRequest)
 +    {
 +        _ocResetRequest = false;
-+        _ocResetFrames = 2; // GPIO0 low for two frames (much longer than the required 100 ns)
++        _ocResetCounter++;
 +        _ocLastReset = millis();
 +    }
-+    if (_ocResetFrames > 0)
-+    {
-+        _ocResetFrames--;
-+        resetHigh = false;
-+    }
 +
-+    uint16_t answer = adcTransfer(adcManualFrame(_adcNext, resetHigh));
-+    _adcNext = (_adcNext + 1) % ADC_CHANNELS;
-+
-+    if (_adcWarmup < 4) // first answers after power-up belong to frames before the configuration
++    if (exchangeFrame(true))
 +    {
-+        _adcWarmup++;
++        _invalidCount = 0;
++        processStatus();
 +        return;
 +    }
-+    storeAdc(adcAnswerChannel(answer), adcAnswerValue(answer));
-+    if (adcAnswerChannel(answer) == ADC_CHANNELS - 1)
-+        _adcReady = true;
-+}
-+
-+void HWDimmerTLC59711::storeAdc(uint8_t channel, uint16_t value)
-+{
-+    _adcRaw[channel] = value;
-+
-+    if (channel < CHANNELS)
-+    {
-+        // zero offset of the current amplifier: tracked while the channel is off
-+        if (_hwLevel[channel] == 0)
-+        {
-+            if (_offSince[channel] == 0)
-+                _offSince[channel] = millis() | 1;
-+            else if (millis() - _offSince[channel] > OFFSET_SETTLE && value < 80)
-+                _adcOffset[channel] += ((float)value - _adcOffset[channel]) * 0.1f;
-+        }
-+        else
-+            _offSince[channel] = 0;
-+
-+        float amp = countsToAmp((int32_t)lroundf((float)value - _adcOffset[channel]));
-+        if (_hwLevel[channel] == 0 || amp < 0.006f)
-+            amp = 0.0f;
-+        _current[channel] += (amp - _current[channel]) * 0.25f; // the hardware already averages over 10 ms
-+        if (_current[channel] < 0.003f)
-+            _current[channel] = 0.0f;
-+    }
-+    else if (channel == ADC_CH_V24)
-+        _v24 = countsToV24(value);
-+    else if (channel == ADC_CH_V12)
-+        _v12 = countsToV12(value);
-+    else if (channel == ADC_CH_NTC)
-+        _temperature = countsToCelsius(value);
-+}
-+
-+void HWDimmerTLC59711::serviceBase()
-+{
-+    if (millis() - _lastService < BASE_SERVICE_INTERVAL)
++    if (++_invalidCount < 10)
 +        return;
-+    _lastService = millis();
-+
-+    if (_frameDirty || millis() - _lastFrame >= BASE_FRAME_INTERVAL)
-+        sendFrame(true);
-+
-+    if (!_baseOnline)
-+    {
-+        for (uint8_t i = 0; i < CHANNELS; i++)
-+            _current[i] = 0.0f;
-+        _v24 = 0.0f;
-+        _v12 = 0.0f;
-+        return;
-+    }
-+
-+    adcStep();
-+    adcStep();
-+    adcStep();
++    logInfoP("Base does not answer any more");
++    baseOffline();
++    _validCount = 0;
++    _invalidCount = 0;
++    _resetTried = false;
++    setState(BaseState::Probe);
 +}
 +
-+void HWDimmerTLC59711::processCurrentSense()
++void HWDimmerBaseMCU::processCurrentSense()
 +{
 +    serviceBase();
 +
@@ -546,10 +869,37 @@ index 0000000..dd3fa53
 +        return;
 +    }
 +
++    // Examination running: the overcurrent latch is released and the channels in question run at 1 % duty. A channel
++    // that carries current now was switched off by the overcurrent protection, the others have no load.
++    if (_probeMask)
++    {
++        if (millis() - _probeSince < PROBE_TIME)
++            return;
++        for (uint8_t i = 0; i < CHANNELS; i++)
++        {
++            if (!((_probeMask >> i) & 1))
++                continue;
++            float amp = countsToAmp((float)_status.adc[i] - _adcOffset[i]);
++            if (amp > PROBE_AMP)
++            {
++                _overcurrent |= (1 << i);
++                logInfoP("CH%02u: switched off by the overcurrent protection (overload or short circuit)", i + 1);
++            }
++            else
++                logInfoP("CH%02u: switched on, but no current (no load connected?)", i + 1);
++        }
++        _classified |= _probeMask;
++        _probeMask = 0;
++        _ocResetRequest = true; // lock the protection again in a defined state
++        _frameDirty = true;
++        return;
++    }
++
 +    // A channel that is switched on but carries no current is either without load or switched off by the
 +    // overcurrent comparator of the base. The latch is reset when a channel is switched on (setLevelInternal)
 +    // and, as long as such a channel exists, every OC_RETRY_INTERVAL.
 +    bool retry = false;
++    uint16_t toProbe = 0;
 +    for (uint8_t i = 0; i < numChannels && i < CHANNELS; i++)
 +    {
 +        bool suspicious = _hwLevel[i] >= NOLOAD_LEVEL && !((_fuseOpen >> i) & 1) && _current[i] < NOLOAD_AMP;
@@ -557,6 +907,8 @@ index 0000000..dd3fa53
 +        {
 +            _noLoadSince[i] = 0;
 +            _noLoad &= ~(1 << i);
++            _overcurrent &= ~(1 << i);
++            _classified &= ~(1 << i);
 +            continue;
 +        }
 +        if (_noLoadSince[i] == 0)
@@ -565,18 +917,28 @@ index 0000000..dd3fa53
 +        {
 +            _noLoad |= (1 << i);
 +            retry = true;
++            if (!((_classified >> i) & 1))
++                toProbe |= (1 << i);
 +        }
++    }
++    if (toProbe)
++    {
++        // all channels without current take part: none of them may run at full duty while the latch is released
++        _probeMask = _noLoad;
++        _probeSince = millis();
++        _frameDirty = true;
++        return;
 +    }
 +    if (retry && millis() - _ocLastReset > OC_RETRY_INTERVAL)
 +        _ocResetRequest = true;
 +}
 +
-+void HWDimmerTLC59711::loop()
++void HWDimmerBaseMCU::loop()
 +{
 +    HWDimmer::loop();
 +}
 +
-+void HWDimmerTLC59711::setLevelInternal(uint16_t level, uint8_t channel)
++void HWDimmerBaseMCU::setLevelInternal(uint16_t level, uint8_t channel)
 +{
 +    if (channel >= CHANNELS)
 +        return;
@@ -588,39 +950,39 @@ index 0000000..dd3fa53
 +    _frameDirty = true;
 +}
 +
-+uint16_t HWDimmerTLC59711::scale(uint16_t level, HWDimmer::DimLUTType lutType)
++uint16_t HWDimmerBaseMCU::scale(uint16_t level, HWDimmer::DimLUTType lutType)
 +{
 +    return dimLUT[lutType].Val(level);
 +}
 +
-+uint16_t HWDimmerTLC59711::getScaleMax(HWDimmer::DimLUTType lutType)
++uint16_t HWDimmerBaseMCU::getScaleMax(HWDimmer::DimLUTType lutType)
 +{
 +    return dimLUT[lutType].Max();
 +}
 +
-+void HWDimmerTLC59711::outputLUT()
++void HWDimmerBaseMCU::outputLUT()
 +{
 +    logDebugP("Count %d LAST: %d", VALUE_KNX_COUNT - 1, dimLUT[0].Val(VALUE_KNX_COUNT - 1));
 +}
 +
-+bool HWDimmerTLC59711::checkConnection()
++bool HWDimmerBaseMCU::checkConnection()
 +{
 +    return _baseOnline;
 +}
 +
-+void HWDimmerTLC59711::reconnect()
++void HWDimmerBaseMCU::reconnect()
 +{
-+    _frameDirty = true; // values are sent again as soon as the base answers
++    _frameDirty = true; // the values are sent with every frame anyway
 +}
 +
 +// ------------------------------------------------------------------------------------------ measurement
 +
-+float HWDimmerTLC59711::getCurrent(uint8_t channel)
++float HWDimmerBaseMCU::getCurrent(uint8_t channel)
 +{
 +    return channel < CHANNELS ? _current[channel] : 0.0f;
 +}
 +
-+float HWDimmerTLC59711::getTotalCurrent()
++float HWDimmerBaseMCU::getTotalCurrent()
 +{
 +    float total = 0.0f;
 +    for (uint8_t i = 0; i < numChannels && i < CHANNELS; i++)
@@ -628,29 +990,29 @@ index 0000000..dd3fa53
 +    return total;
 +}
 +
-+float HWDimmerTLC59711::getVoltage(uint8_t channel)
++float HWDimmerBaseMCU::getVoltage(uint8_t channel)
 +{
 +    return _v24;
 +}
 +
-+float HWDimmerTLC59711::getTotalPower()
++float HWDimmerBaseMCU::getTotalPower()
 +{
 +    return getTotalCurrent() * _v24;
 +}
 +
-+float HWDimmerTLC59711::getTemperature(uint8_t channel)
++float HWDimmerBaseMCU::getTemperature(uint8_t channel)
 +{
 +    return _temperature;
 +}
 +
-+float HWDimmerTLC59711::getTemperatureAvg()
++float HWDimmerBaseMCU::getTemperatureAvg()
 +{
 +    return _baseOnline && _adcReady ? _temperature : -1000.0f;
 +}
 +
 +// ------------------------------------------------------------------------------------------ front
 +
-+void HWDimmerTLC59711::readFrontKeys()
++void HWDimmerBaseMCU::readFrontKeys()
 +{
 +    digitalWrite(LEDMODULE_FRONT_KEY_LOAD_PIN, LOW);
 +    delayMicroseconds(2);
@@ -717,7 +1079,7 @@ index 0000000..dd3fa53
 +    }
 +}
 +
-+void HWDimmerTLC59711::processFrontInput()
++void HWDimmerBaseMCU::processFrontInput()
 +{
 +    if (!ParamLED_FrontControlInput)
 +        return;
@@ -727,7 +1089,7 @@ index 0000000..dd3fa53
 +    readFrontKeys();
 +}
 +
-+void HWDimmerTLC59711::setPixel(uint8_t index, uint8_t r, uint8_t g, uint8_t b)
++void HWDimmerBaseMCU::setPixel(uint8_t index, uint8_t r, uint8_t g, uint8_t b)
 +{
 +    uint32_t color = ((uint32_t)r << 16) | ((uint32_t)g << 8) | b;
 +    if (_pixelColor[index] == color)
@@ -740,7 +1102,7 @@ index 0000000..dd3fa53
 +/**
 + * @brief Status lights: 0 = supply, 1 = manual mode, 2..13 = channel 1..12
 + */
-+void HWDimmerTLC59711::processFrontOutput()
++void HWDimmerBaseMCU::processFrontOutput()
 +{
 +    if (millis() - _lastPixelUpdate < 100)
 +        return;
@@ -756,9 +1118,11 @@ index 0000000..dd3fa53
 +    }
 +    else
 +    {
-+        // supply: green = base answers and 24 V present, red blinking otherwise
++        // supply: green = base answers and 24 V present, blue = firmware of the base is written, red blinking otherwise
 +        bool supplyOk = _baseOnline && _v24 > 18.0f;
-+        if (supplyOk)
++        if (_state == BaseState::Verify || _state == BaseState::Erase || _state == BaseState::Program || _state == BaseState::WaitStart)
++            setPixel(0, 0, 0, blink ? B : B / 4);
++        else if (supplyOk)
 +            setPixel(0, 0, B, 0);
 +        else
 +            setPixel(0, blink ? B : 0, 0, 0);
@@ -772,8 +1136,10 @@ index 0000000..dd3fa53
 +
 +            if ((_fuseOpen >> i) & 1)
 +                setPixel(2 + i, B, 0, 0); // fuse blown or missing
++            else if ((_overcurrent >> i) & 1)
++                setPixel(2 + i, ((millis() / 100) & 1) ? B : 0, 0, 0); // fast: switched off by the overcurrent protection
 +            else if ((_noLoad >> i) & 1)
-+                setPixel(2 + i, blink ? B : 0, 0, 0); // on, but no current: overcurrent shutdown or no load
++                setPixel(2 + i, blink ? B : 0, 0, 0); // slow: on, but no current (no load)
 +            else if (_currentManualMode[i])
 +                setPixel(2 + i, B, B * 2 / 3, 0); // manual: yellow
 +            else if (level == 0)
@@ -798,18 +1164,25 @@ index 0000000..dd3fa53
 +
 +// ------------------------------------------------------------------------------------------ diagnosis
 +
-+void HWDimmerTLC59711::printState()
++void HWDimmerBaseMCU::printState()
 +{
-+    logInfoP("Base: %s, 24 V: %.2f V, 12 V: %.2f V, temperature: %.1f C", _baseOnline ? "online" : "OFFLINE", _v24, _v12, _temperature);
-+    logInfoP("Fuses open: 0x%03X, no load/tripped: 0x%03X", _fuseOpen, _noLoad);
++    logInfoP("Base: %s, firmware %u.%u, PWM %u Hz, 24 V: %.2f V, 12 V: %.2f V, temperature: %.1f C", _baseOnline ? "online" : "OFFLINE", _status.firmwareVersion >> 8, _status.firmwareVersion & 0xFF, _status.pwmFrequency, _v24, _v12, _temperature);
++    logInfoP("Fuses open: 0x%03X, no current: 0x%03X, of these overcurrent: 0x%03X", _fuseOpen, _noLoad, _overcurrent);
 +    for (uint8_t i = 0; i < numChannels && i < CHANNELS; i++)
-+        logInfoP("CH%02u: pwm %5u  raw %4u  offset %5.1f  %.3f A%s", i + 1, _hwLevel[i], _adcRaw[i], _adcOffset[i], _current[i], _currentManualMode[i] ? "  (manual)" : "");
++        logInfoP("CH%02u: pwm %5u  raw %5u  offset %6.1f  %.3f A%s", i + 1, _hwLevel[i], _status.adc[i], _adcOffset[i], _current[i], _currentManualMode[i] ? "  (manual)" : "");
 +}
 +
-+void HWDimmerTLC59711::runTestMode()
++void HWDimmerBaseMCU::runTestMode()
 +{
++    if (!_baseOnline)
++    {
++        logInfoP("Test mode not possible: base is offline");
++        return;
++    }
 +    logInfoP("Test mode: each channel 2 s at 25 %%, then all off");
 +    logIndentUp();
++    uint16_t saved[CHANNELS];
++    memcpy(saved, _hwLevel, sizeof(saved));
 +    for (uint8_t ch = 0; ch < numChannels && ch < CHANNELS; ch++)
 +    {
 +        for (uint8_t i = 0; i < CHANNELS; i++)
@@ -817,40 +1190,35 @@ index 0000000..dd3fa53
 +        uint32_t start = millis();
 +        while (millis() - start < 2000)
 +        {
-+            sendFrame(true);
-+            if (_baseOnline)
-+            {
-+                adcStep();
-+                adcStep();
-+                adcStep();
-+            }
++            if (exchangeFrame(true))
++                processStatus();
 +            delay(5);
 +        }
 +        logInfoP("CH%02u: %.3f A, fuse %s", ch + 1, _current[ch], ((_fuseOpen >> ch) & 1) ? "OPEN" : "ok");
 +    }
-+    for (uint8_t i = 0; i < CHANNELS; i++)
-+        _hwLevel[i] = 0;
-+    sendFrame(true);
++    memcpy(_hwLevel, saved, sizeof(saved));
++    _frameDirty = true;
 +    logIndentDown();
 +}
 +
 +/**
-+ * @brief Lookup tables to map the 4096 KNX steps to the 16 bit range of the TLC59711
++ * @brief Lookup tables to map the 4096 KNX steps to the 16 bit range of the base
 + *  0: linear, 1: x^1.5, 2: x^2
 + */
 +HWDimmer::LUT<VALUE_KNX_COUNT> HWDimmer::dimLUT[] = {HWDimmer::LUT<VALUE_KNX_COUNT>(DIM_RANGE, 1.0), HWDimmer::LUT<VALUE_KNX_COUNT>(DIM_RANGE, 1.5), HWDimmer::LUT<VALUE_KNX_COUNT>(DIM_RANGE, 2)};
 +
-+#endif // LEDMODULE_DIMMER_TLC59711
-diff --git a/src/HWDimmer/HWDimmerTLC59711.h b/src/HWDimmer/HWDimmerTLC59711.h
++#endif // LEDMODULE_DIMMER_BASEMCU
+diff --git a/src/HWDimmer/HWDimmerBaseMCU.h b/src/HWDimmer/HWDimmerBaseMCU.h
 new file mode 100644
-index 0000000..9f9d807
+index 0000000..d7500bd
 --- /dev/null
-+++ b/src/HWDimmer/HWDimmerTLC59711.h
-@@ -0,0 +1,106 @@
++++ b/src/HWDimmer/HWDimmerBaseMCU.h
+@@ -0,0 +1,145 @@
 +#pragma once
-+// Hardware driver for dimmer bases without microcontroller:
-+// TLC59711 (12 x 16 bit PWM), ADS7953 (current, voltage, temperature), 2 x 74HC165 (fuse status),
-+// all behind an isolator on the SPI of the controller front; watchdog on LATCH.
++// Hardware driver for the dimmer base with its own controller (STM32G0B1) behind an isolator on the SPI of the
++// controller front. The base generates the PWM (16 bit, selectable frequency, staggered edges), measures current,
++// voltage and temperature and watches the fuses. The front sends the dim values every few milliseconds and
++// updates the firmware of the base when needed.
 +// Front panel: WS2812 status lights and keys via 2 x 74HC165.
 +#include "BaseBoardProtocol.h"
 +#include "HWDimmer.h"
@@ -862,10 +1230,10 @@ index 0000000..9f9d807
 +#define DIM_RESOLUTION_BIT 16
 +#define DIM_RANGE ((1 << DIM_RESOLUTION_BIT) - 1)
 +
-+class HWDimmerTLC59711 : public HWDimmer
++class HWDimmerBaseMCU : public HWDimmer
 +{
 +  public:
-+    HWDimmerTLC59711(uint8_t numChannels);
++    HWDimmerBaseMCU(uint8_t numChannels, uint16_t pwmFrequency);
 +
 +    void loop() override;
 +    uint16_t scale(uint16_t level, HWDimmer::DimLUTType lutType) override;
@@ -886,11 +1254,15 @@ index 0000000..9f9d807
 +    // additional status of this hardware
 +    bool baseOnline() { return _baseOnline; }
 +    uint16_t fuseOpenMask() { return _fuseOpen; }
-+    uint16_t noLoadMask() { return _noLoad; }
++    uint16_t noLoadMask() { return _noLoad; }           // on, but no current (includes the overcurrent channels)
++    uint16_t overcurrentMask() { return _overcurrent; } // of these: switched off by the overcurrent protection
++    uint16_t baseFirmwareVersion() { return _status.firmwareVersion; }
++    uint16_t pwmFrequency() { return _status.pwmFrequency; }
 +    float driverVoltage() { return _v12; }
 +    uint16_t outputLevel(uint8_t channel) { return channel < BaseBoard::CHANNELS ? _hwLevel[channel] : 0; }
 +    bool measurementValid() { return _baseOnline && _adcReady; }
 +    void resetOvercurrent() { _ocResetRequest = true; }
++    void requestBaseUpdate() { _forceUpdate = true; }
 +    void printState();
 +
 +  protected:
@@ -901,33 +1273,64 @@ index 0000000..9f9d807
 +    float measureSupplyVoltage() override { return _v24; }
 +
 +  private:
++    enum class BaseState : uint8_t
++    {
++        Probe,      // exchange frames and wait for valid answers
++        WaitBoot,   // base was reset, wait until its firmware runs
++        WaitLoader, // base was reset into its boot loader
++        Verify,     // boot loader answers: compare the memory of the base with the included firmware
++        Erase,
++        Program,
++        WaitStart, // firmware was started by the boot loader
++        Run,
++        Pause // nothing answers (no 24 V?), try again later
++    };
++
 +    void serviceBase();
-+    void sendFrame(bool pulseLatch);
-+    uint16_t adcTransfer(uint16_t frame);
-+    void adcInit();
-+    void adcStep();
-+    void storeAdc(uint8_t channel, uint16_t value);
++    bool exchangeFrame(bool enable);
++    void processStatus();
++    void resetBase(bool bootLoader);
++    bool findLoader();
++    void loaderFailed(const char *what);
++    void holdMosi(bool high);
++    void releaseMosi();
++    void setState(BaseState state);
++    void baseOffline();
++    void storeCurrent(uint8_t channel, uint16_t value);
 +    void readFrontKeys();
 +    void setPixel(uint8_t index, uint8_t r, uint8_t g, uint8_t b);
 +
 +    // output state
 +    uint16_t _hwLevel[BaseBoard::CHANNELS] = {0}; // what the channels shall output (16 bit)
++    uint16_t _pwmFrequency;
 +    bool _frameDirty = true;
 +    uint32_t _lastFrame = 0;
-+    uint32_t _lastService = 0;
++    uint8_t _sequence = 0;
++    uint8_t _ocResetCounter = 0;
 +
 +    // base status
++    BaseState _state = BaseState::Probe;
++    uint32_t _stateSince = 0;
++    BasisStatus _status = {};
 +    bool _baseOnline = false;
-+    uint8_t _baseAnswerCount = 0;
++    bool _mosiHeld = false;
++    bool _resetTried = false;
++    bool _memoryDiffers = false;
++    uint8_t _cycle = 1; // resets of the base only in every fourth attempt, not in the first one
++    uint8_t _loaderRetries = 0;
++    bool _justProgrammed = false;
++    bool _forceUpdate = false;
++    bool _offlineLogged = false;
++    uint8_t _validCount = 0;
++    uint8_t _invalidCount = 0;
++    uint8_t _programFailures = 0;
++    uint16_t _programBlock = 0;
 +    uint32_t _baseOnlineSince = 0;
 +    uint16_t _fuseOpen = 0;
 +    uint16_t _fuseOpenRaw[3] = {0, 0, 0};
 +
 +    // measurement
-+    uint8_t _adcNext = 0;
 +    bool _adcReady = false;
-+    uint8_t _adcWarmup = 0;
-+    uint16_t _adcRaw[BaseBoard::ADC_CHANNELS] = {0};
 +    float _adcOffset[BaseBoard::CHANNELS] = {0};
 +    uint32_t _offSince[BaseBoard::CHANNELS] = {0};
 +    float _current[BaseBoard::CHANNELS] = {0};
@@ -935,12 +1338,15 @@ index 0000000..9f9d807
 +    float _v12 = 0.0f;
 +    float _temperature = -1000.0f;
 +
-+    // overcurrent latch of the base (INA381): reset by a low pulse on GPIO0 of the ADC
++    // overcurrent latch of the base (INA381): reset by the base on request
 +    bool _ocResetRequest = true;
-+    uint8_t _ocResetFrames = 0;
 +    uint32_t _ocLastReset = 0;
-+    uint16_t _noLoad = 0; // channel is on, but no current flows (tripped, open load or lamp missing)
++    uint16_t _noLoad = 0;      // channel is on, but no current flows (tripped, open load or lamp missing)
++    uint16_t _overcurrent = 0; // subset of _noLoad: current flows as soon as the latch is released
++    uint16_t _classified = 0;  // subset of _noLoad: already examined
 +    uint32_t _noLoadSince[BaseBoard::CHANNELS] = {0};
++    uint16_t _probeMask = 0; // channels examined right now (latch released, 1 % duty)
++    uint32_t _probeSince = 0;
 +
 +    // front
 +    Adafruit_NeoPixel _pixels;
@@ -954,7 +1360,7 @@ index 0000000..9f9d807
 +    bool _handKey = false;
 +};
 diff --git a/src/LedModule.cpp b/src/LedModule.cpp
-index c55b9ab..fb6803b 100644
+index c55b9ab..bf3c0be 100644
 --- a/src/LedModule.cpp
 +++ b/src/LedModule.cpp
 @@ -18,7 +18,10 @@ void LedModule::setup(bool configured)
@@ -962,9 +1368,9 @@ index c55b9ab..fb6803b 100644
      logIndentUp();
  
 -#if defined(LEDMODULE_DIMMER_PCA9685)
-+#if defined(LEDMODULE_DIMMER_TLC59711)
-+    _pDimmer = new HWDimmerTLC59711(LEDMODULE_MAX_LIGHT_CHANNELS);
-+    logInfoP("LEDMODULE_DIMMER_TLC59711");
++#if defined(LEDMODULE_DIMMER_BASEMCU)
++    _pDimmer = new HWDimmerBaseMCU(LEDMODULE_MAX_LIGHT_CHANNELS, (ParamLED_PwmFrequency + 1) * PWM_FREQUENCY_FACTOR);
++    logInfoP("LEDMODULE_DIMMER_BASEMCU");
 +#elif defined(LEDMODULE_DIMMER_PCA9685)
      logInfoP("LEDMODULE_DIMMER_PCA9685");
      _pDimmer = new HWDimmerPCA(HWDimmerPCA::PCAType::PCA9685, LEDMODULE_PCA_ADDR,
@@ -978,32 +1384,40 @@ index c55b9ab..fb6803b 100644
          temperature = _pDimmer->getTemperatureAvg();
  #endif
          if (temperature > TEMPERATURE_INVALID)
-@@ -505,6 +508,10 @@ void LedModule::showHelp()
+@@ -505,6 +508,11 @@ void LedModule::showHelp()
      openknx.console.printHelpLine("led state", "Print ledModule status");
      openknx.console.printHelpLine("led lut", "Print LED LUT");
      openknx.console.printHelpLine("led test mode", "Simple hardware test mode");
-+#ifdef LEDMODULE_DIMMER_TLC59711
++#ifdef LEDMODULE_DIMMER_BASEMCU
 +    openknx.console.printHelpLine("led base", "Base board: supply, fuses, current per channel");
 +    openknx.console.printHelpLine("led ocreset", "Reset the overcurrent shutdown of the base board");
++    openknx.console.printHelpLine("led baseupdate", "Write the firmware of the base board again");
 +#endif
  }
  
  bool LedModule::processCommand(const std::string cmd, bool diagnoseKo)
-@@ -594,6 +601,21 @@ bool LedModule::processCommand(const std::string cmd, bool diagnoseKo)
+@@ -594,6 +602,28 @@ bool LedModule::processCommand(const std::string cmd, bool diagnoseKo)
          return true;
      }
  
-+#ifdef LEDMODULE_DIMMER_TLC59711
++#ifdef LEDMODULE_DIMMER_BASEMCU
 +    if (cmd == "led base")
 +    {
-+        static_cast<HWDimmerTLC59711 *>(_pDimmer)->printState();
++        static_cast<HWDimmerBaseMCU *>(_pDimmer)->printState();
 +        return true;
 +    }
 +
 +    if (cmd == "led ocreset")
 +    {
-+        static_cast<HWDimmerTLC59711 *>(_pDimmer)->resetOvercurrent();
++        static_cast<HWDimmerBaseMCU *>(_pDimmer)->resetOvercurrent();
 +        logInfoP("Overcurrent shutdown reset requested");
++        return true;
++    }
++
++    if (cmd == "led baseupdate")
++    {
++        static_cast<HWDimmerBaseMCU *>(_pDimmer)->requestBaseUpdate();
++        logInfoP("Update of the base firmware requested (all channels are off meanwhile)");
 +        return true;
 +    }
 +#endif
@@ -1012,15 +1426,15 @@ index c55b9ab..fb6803b 100644
      {
          openknx.watchdog.deactivate();
 diff --git a/src/LedModule.h b/src/LedModule.h
-index 3bfdbbe..f3e6cde 100644
+index 3bfdbbe..b07b7b8 100644
 --- a/src/LedModule.h
 +++ b/src/LedModule.h
 @@ -20,6 +20,9 @@
  #ifdef LEDMODULE_DIMMMER_WS
      #include "HWDimmer/HWDimmerWS.h"
  #endif
-+#ifdef LEDMODULE_DIMMER_TLC59711
-+    #include "HWDimmer/HWDimmerTLC59711.h"
++#ifdef LEDMODULE_DIMMER_BASEMCU
++    #include "HWDimmer/HWDimmerBaseMCU.h"
 +#endif
  #include "Channels/CentralObject.h"
  #include "Channels/LightChannel.h"
@@ -1034,7 +1448,7 @@ index 3bfdbbe..f3e6cde 100644
      void setup(bool configured) override;
  #ifdef OPENKNX_DUALCORE
 diff --git a/src/LedModuleConfig.h b/src/LedModuleConfig.h
-index 5fdfca7..7fa52e5 100644
+index 5fdfca7..6d64ce0 100644
 --- a/src/LedModuleConfig.h
 +++ b/src/LedModuleConfig.h
 @@ -2,7 +2,7 @@
@@ -1042,7 +1456,7 @@ index 5fdfca7..7fa52e5 100644
  #include "OpenKNX.h"
  
 -#if !defined(LEDMODULE_DIMMER_PCA9685) & !defined(LEDMODULE_DIMMMER_RP2040)
-+#if !defined(LEDMODULE_DIMMER_PCA9685) & !defined(LEDMODULE_DIMMMER_RP2040) & !defined(LEDMODULE_DIMMER_TLC59711)
++#if !defined(LEDMODULE_DIMMER_PCA9685) & !defined(LEDMODULE_DIMMMER_RP2040) & !defined(LEDMODULE_DIMMER_BASEMCU)
      #warning Define LEDMODULE_DIMMER_PCA9685 or LEDMODULE_DIMMMER_RP2040 in LedModuleHWConfig.h
      #define LEDMODULE_PWMDRIVER "Not Configured!"
  #endif
@@ -1051,7 +1465,7 @@ index 5fdfca7..7fa52e5 100644
  #endif
  
 -#if !defined(LEDMODULE_PWM_PINS) & defined(LEDMODULE_DIMMER_PCA9685)
-+#if !defined(LEDMODULE_PWM_PINS) & (defined(LEDMODULE_DIMMER_PCA9685) | defined(LEDMODULE_DIMMER_TLC59711))
++#if !defined(LEDMODULE_PWM_PINS) & (defined(LEDMODULE_DIMMER_PCA9685) | defined(LEDMODULE_DIMMER_BASEMCU))
      #define LEDMODULE_PWM_PINS 0 // dummy value to define pins arry for compiler
  #endif
  
@@ -1060,10 +1474,10 @@ index 5fdfca7..7fa52e5 100644
  #endif
  
 +/**
-+ * @brief HW dimming is based on SPI PWM driver TLC59711 behind an isolator (base board without MCU)
++ * @brief HW dimming is done by the controller of the base board (STM32G0B1) behind an isolator on SPI
 + */
-+#ifdef LEDMODULE_DIMMER_TLC59711
-+    #define LEDMODULE_PWMDRIVER "TLC59711"
++#ifdef LEDMODULE_DIMMER_BASEMCU
++    #define LEDMODULE_PWMDRIVER "BaseMCU"
 +    #define LEDMODULE_FLASH_SIZE 128
 +    #define LEDMODULE_FLASH_OFFSET 128
 +#endif

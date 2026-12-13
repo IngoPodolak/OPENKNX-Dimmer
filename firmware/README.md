@@ -1,18 +1,26 @@
 # Firmware
 
-Es gibt **eine** Firmware, sie läuft nur auf dem RP2040 der Controllerfront. Grundlage ist die OpenKNX-Firmware **OAM-LedDimmer-AB 0.13.2** mit dem Modul **OFM-LedModule** (beide GPL-3.0). Dieses Projekt ergänzt dort eine Hardwarevariante für die Basis ohne Mikrocontroller.
+Es gibt **zwei** Programme, aufgespielt wird nur eines:
 
-> **Stand 2026-12-13:** Die Firmware übersetzt fehlerfrei, die Schnittstelle zur Basis ist am Rechner gegen Modelle der Bausteine geprüft (`test/`). **An echter Hardware ist noch nichts getestet** – es gibt noch keinen Prototyp.
+| | läuft auf | Aufgabe |
+| --- | --- | --- |
+| **Front-Firmware** (`.uf2`) | RP2040 der Controllerfront | KNX, alle Funktionen, Front. Grundlage ist die OpenKNX-Firmware **OAM-LedDimmer-AB 0.13.2** mit dem Modul **OFM-LedModule** (beide GPL-3.0); dieses Projekt ergänzt eine Hardwarevariante für die Basis |
+| **Basis-Firmware** (`base/`) | STM32G0B1 auf der Basis | erzeugt die PWM (16 bit, Frequenz aus der ETS, versetzte Schaltzeitpunkte), misst Strom, Spannung, Temperatur, überwacht die Sicherungen |
+
+Die Basis-Firmware steckt **in der Front-Firmware** und wird von der Front selbst auf die Basis gespielt: beim ersten Einschalten (Baustein ab Werk leer) und immer dann, wenn die Basis eine andere Fassung meldet. Dafür ist kein Programmiergerät nötig. Währenddessen blinkt der Lichtpunkt NETZ blau (Dauer ca. 2 s).
+
+> **Stand 2026-12-13:** Beide Programme übersetzen fehlerfrei. Rahmenformat, PWM-Einteilung, Umrechnungen und der Ablauf des Aufspielens sind am Rechner geprüft (`test/`, das Aufspielen gegen ein Modell des ST-Startladers nach AN4286). **An echter Hardware ist noch nichts getestet** – es gibt noch keinen Prototyp. Für den Fall, dass das Aufspielen über die Front am Prototyp nicht auf Anhieb klappt, hat die Basis Prüfpunkte für ein ST-Link (SWDIO, SWCLK, NRST, GND, 3V3); die fertige Datei dafür ist `release/basis-firmware-1.0.bin` (Adresse 0x08000000).
 
 ## Was enthalten ist
 
 | Datei | Inhalt |
 | --- | --- |
-| `setup.sh` | holt die OpenKNX-Quellen in genau den Ständen des Releases 0.13.2 nach `build/`, spielt die Anpassungen ein und legt die eigene Applikation dazu (`./setup.sh ab` lässt die Applikation von AB-SmartHouse unverändert) |
-| `patches/OFM-LedModule.patch` | neue Hardwarevariante `HWDimmerTLC59711`, Schnittstellen dafür im LED-Modul |
-| `patches/OAM-LedDimmer-AB.patch` | Platine `BOARD_OPENKNX_DIM_CV_REG_12CH_TLC` (Pins), Build-Umgebungen, Einbindung des Zusatzmoduls |
-| `app/` | eigene Applikation **LedDimmerTLC**: XML, Zusatzmodul `DimmerBaseModule` und die erzeugte `knxprod.h` |
-| `test/test_baseboard.cpp` | Rechnertest: Rahmen des TLC59711, Reihenfolge der Sicherungs- und Tastenbits, ADS7953-Ablauf, Umrechnungen |
+| `setup.sh` | holt die OpenKNX-Quellen in genau den Ständen des Releases 0.13.2 nach `build/`, spielt die Anpassungen ein und legt die eigene Applikation dazu (`./setup.sh ab` lässt die Applikation von AB-SmartHouse unverändert; `BUILD_BASE=1 ./setup.sh` baut auch die Basis-Firmware neu) |
+| `base/` | Basis-Firmware für den STM32G0B1: `main.c` (ohne Betriebssystem, nur Registerzugriffe), `basis_protocol.h` (Rahmenformat, von beiden Programmen benutzt), `basis_firmware.h` (fertiges Abbild für die Front) |
+| `patches/OFM-LedModule.patch` | neue Hardwarevariante `HWDimmerBaseMCU`, Schnittstellen dafür im LED-Modul |
+| `patches/OAM-LedDimmer-AB.patch` | Platine `BOARD_OPENKNX_DIM_CV_REG_12CH` (Pins), Build-Umgebungen, Einbindung des Zusatzmoduls |
+| `app/` | eigene Applikation **LedDimmerCV12**: XML, Zusatzmodul `DimmerBaseModule` und die erzeugte `knxprod.h` |
+| `test/test_baseboard.cpp` | Rechnertest: Rahmen und Prüfsumme, PWM-Einteilung für 100–2000 Hz, Umrechnungen, Tastenbits, Aufspielen der Basis-Firmware |
 | `release/` | fertig gebaute Firmware (ungetestet, siehe oben) und der Bausatz für die knxprod |
 
 ## ETS-Applikation (knxprod)
@@ -45,38 +53,45 @@ Energiezähler und Betriebsstunden werden beim Busspannungsausfall und beim Neus
 
 Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.1. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
 
-**knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: `knxprod-bausatz.zip` entpacken, `OpenKNXproducer-x64.exe` aus dem Release von `OpenKNX/OpenKNXproducer` (Ordner `tools\Windows`) dazulegen, `knxprod-erzeugen.bat` starten. Das Ergebnis `LedDimmerTLC.knxprod` in die ETS importieren. Dieser letzte Schritt ist noch nicht ausprobiert.
+**knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: `knxprod-bausatz.zip` entpacken, `OpenKNXproducer-x64.exe` aus dem Release von `OpenKNX/OpenKNXproducer` (Ordner `tools\Windows`) dazulegen, `knxprod-erzeugen.bat` starten. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Dieser letzte Schritt ist noch nicht ausprobiert.
 
-**Ohne Wirkung bei dieser Hardware:** der Parameter „PWM-Frequenz“. Der TLC59711 arbeitet fest mit ca. 152 Hz Grundperiode, verteilt auf 128 Teilimpulse (wirksam ca. 19,5 kHz).
+**PWM-Frequenz:** Der Parameter „PWM-Frequenz“ (200–1200 Hz) wirkt. Für sehr tiefes Dimmen (0,1 %) sind 400 oder 600 Hz die bessere Wahl: je niedriger die Frequenz, desto länger ist der kürzeste Lichtimpuls und desto weniger verfälscht ihn die Leitung zum LED-Streifen. Bei 600 Hz ist der Impuls bei 0,1 % etwa 1,7 µs lang, bei 1200 Hz nur 0,8 µs. Wer Kameras im Raum hat, nimmt eher 1000–1200 Hz.
 
 ## Was die Hardwarevariante macht
 
 | Thema | Umsetzung |
 | --- | --- |
-| PWM | 16 bit je Kanal, alle 20 ms (bei Änderung sofort) ein vollständiger 224-Bit-Rahmen. Der PWM-Zähler wird dabei nicht neu gestartet |
-| Wächter | Jeder Rahmen erzeugt eine LATCH-Flanke. Bleibt die Firmware stehen, sperrt die Basis nach ca. 220 ms alle Treiber |
-| Start | Erst ein Rahmen mit Null ohne LATCH, dann der Regelbetrieb. Ohne ETS-Programmierung bleiben die Ausgänge aus |
-| Basis ohne 24 V | wird erkannt (Antwort der Eingangskette). Kommt die Basis zurück, werden PWM-Werte und ADC-Einstellung neu geschrieben |
-| Sicherung | Kanal mit ausgelöster oder fehlender Sicherung wird nicht angesteuert (3 gleiche Lesungen), Lichtpunkt rot |
-| Strom | ADS7953, 3 Wandlungen je 5 ms, Nullpunkt je Kanal wird bei ausgeschaltetem Kanal nachgeführt; Werte in A für die Schutzfunktionen des Moduls |
-| Spannung, Temperatur | 24 V (Objekt Netzteilspannung), 12 V der Treiber (nur Konsole), NTC der Basis (Objekt Temperatur) |
-| Überstrom | Die Abschaltung der Basis ist verriegelt. Zurückgesetzt wird beim Einschalten eines Kanals und, solange ein eingeschalteter Kanal keinen Strom führt, alle 10 s. Die Firmware kann eine Überstromabschaltung nicht von „keine Last“ unterscheiden: beides zeigt der Lichtpunkt rot blinkend |
-| Front | Lichtpunkte: NETZ grün (rot blinkend ohne Basis/24 V), HAND gelb, Kanal grün (gedimmt unter 50 %), gelb im Handbetrieb, rot bei Sicherung. Kanaltaste: Handbetrieb des Kanals ein/aus mit der Helligkeit aus der ETS. HAND-Taste: alle Kanäle zurück an den Bus |
-| Konsole (USB) | `led base` zeigt Versorgung, Sicherungen und Strom je Kanal, `led ocreset` setzt die Überstromabschaltung zurück, `led test mode` schaltet jeden Kanal 2 s auf 25 % |
+| PWM | 16 bit je Kanal, erzeugt von den Zeitgebern des Basis-Controllers (Takt 64 MHz, Schrittweite 16–78 ns). Sieben Zeitgeber laufen um je 1/7 Periode versetzt; die Kanäle eines Paares schalten gegenläufig (einer ein, wenn der andere aus). So schalten nie alle Kanäle im selben Moment, das Netzteil sieht keinen gemeinsamen Stromsprung |
+| Übertragung | Die Front schickt alle 5 ms (bei Änderung sofort) einen Rahmen mit 48 Byte: Dimmwerte, Frequenz, Freigabe. Im selben Rahmen kommt der Status zurück: Messwerte, Sicherungen. Beide Richtungen mit Prüfsumme (CRC-16) |
+| Sicherer Zustand | Nach Reset sind die PWM-Anschlüsse hochohmig und die Treiber gesperrt. Freigegeben wird erst durch gültige Rahmen. Bleiben die Rahmen 1 s aus (Front hängt oder fehlt), schaltet die Basis alle Kanäle aus. Der Controller der Basis hat einen eigenen Wächter (200 ms) |
+| Start | Die Front sucht die Basis, prüft deren Firmware-Fassung, spielt sie bei Bedarf neu auf und gibt dann frei. Ohne ETS-Programmierung bleiben die Ausgänge aus |
+| Basis ohne 24 V | wird erkannt (keine Antwort), die Front versucht es alle 2 s erneut |
+| Sicherung | Die Basis schaltet einen Kanal mit ausgelöster oder fehlender Sicherung selbst ab; die Front meldet ihn nach 3 gleichen Lesungen, Lichtpunkt rot |
+| Strom | Der Basis-Controller misst alle 15 Eingänge fortlaufend und mittelt über 12,5 ms. Der Nullpunkt je Kanal wird bei ausgeschaltetem Kanal nachgeführt; Werte in A für die Schutzfunktionen des Moduls |
+| Spannung, Temperatur | 24 V (Objekt Netzteilspannung), 12 V der Treiber, NTC der Basis (Objekt Temperatur) |
+| Überstrom | Die Abschaltung der Basis ist verriegelt (reine Hardware, unabhängig von beiden Programmen). Zurückgesetzt wird beim Einschalten eines Kanals und, solange ein eingeschalteter Kanal keinen Strom führt, alle 10 s |
+| Überstrom oder keine Last? | Führt ein eingeschalteter Kanal keinen Strom, prüft die Front einmal: Verriegelung für 80 ms lösen, betroffene Kanäle auf 1 %. Fließt dabei Strom, war es die Überstromabschaltung (Lichtpunkt blinkt schnell rot), sonst fehlt die Last (blinkt langsam rot). Auf dem Bus melden beide Fälle dasselbe Objekt „kein Strom / Überstrom“ |
+| Front | Lichtpunkte: NETZ grün (rot blinkend ohne Basis/24 V, blau beim Aufspielen der Basis-Firmware), HAND gelb, Kanal grün (gedimmt unter 50 %), gelb im Handbetrieb, rot bei Sicherung. Kanaltaste: Handbetrieb des Kanals ein/aus mit der Helligkeit aus der ETS. HAND-Taste: alle Kanäle zurück an den Bus |
+| Konsole (USB) | `led base` zeigt Versorgung, Firmware der Basis, Sicherungen und Strom je Kanal, `led ocreset` setzt die Überstromabschaltung zurück, `led baseupdate` spielt die Basis-Firmware neu auf, `led test mode` schaltet jeden Kanal 2 s auf 25 % |
+
+### Wie die Front die Basis programmiert
+
+Die vorhandenen Leitungen reichen dafür: **LATCH** ist der Reset des Basis-Controllers (low = Reset), **MOSI** bestimmt beim Loslassen des Resets, ob der Controller sein Programm startet (low) oder den eingebauten Startlader von ST (high). Der Startlader spricht über dieselbe SPI-Schnittstelle. Ablauf: Reset mit MOSI high → Startlader antwortet → benötigte Seiten löschen → in Blöcken zu 256 Byte schreiben und jeden Block zurücklesen → Programm starten. Ein fabrikneuer Controller startet immer im Startlader; beim ersten Lauf stellt die Basis-Firmware den Baustein einmalig so ein, dass MOSI künftig wie beschrieben wirkt.
 
 ## Noch offen
 
 - Funktionen, die MDT hat und das OpenKNX-LED-Modul nicht: **Dim2Warm, HCL, Sequenzen**. Das sind Erweiterungen der Kanal-Logik im LED-Modul, nicht der Hardware-Schicht.
 - knxprod auf einem PC mit ETS erzeugen und in der ETS prüfen (siehe oben).
 - Prüfung der Basis-Kennung (BASE_ID) und der KNX-Busspannung an den ADC-Eingängen der Front.
-- Test an der Hardware, danach Abgleich der Dimmkurve im untersten Bereich.
+- Eigenes Busobjekt für „Überstrom“ getrennt von „keine Last“ (die Front unterscheidet es bereits, siehe oben).
+- Test an der Hardware: zuerst das Aufspielen der Basis-Firmware, dann Abgleich der Dimmkurve im untersten Bereich (Einschaltverzögerung der Treiber ausgleichen).
 
 ## Bauen
 
 ```
 ./setup.sh            # eigene Applikation; "./setup.sh ab" für die Applikation von AB-SmartHouse
 cd build/OAM-LedDimmer-AB
-pio run -e release_OpenKNX_DIM_CV_REG_12CH_TLC
+pio run -e release_OpenKNX_DIM_CV_REG_12CH
 ```
 
 Unter Windows: die Quellen mit den Skripten aus `restore/` von OAM-LedDimmer-AB holen und die beiden Patches mit `git apply` einspielen. Erstes Aufspielen: Magnetkappe abnehmen, BOOT halten, USB-C einstecken, die `.uf2` auf das Laufwerk kopieren. Die Front lässt sich so auch ohne Basis flashen.

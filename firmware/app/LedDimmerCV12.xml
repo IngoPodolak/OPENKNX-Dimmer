@@ -2,7 +2,7 @@
 <?xml-model href="../../Organization/knxprod-support/knx_project_20/knx-editor.xsd" type="application/xml" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
 
-  <op:config href="LedDimmerTLC.conf.xml" />
+  <op:config href="LedDimmerCV12.conf.xml" />
   
   <op:ETS
     OpenKnxId="0xAF"
@@ -11,9 +11,9 @@
     ReplacesVersions="%LED_ReplacesVersions%"
     ApplicationRevision="0"
     FirmwareRevision="0"
-    ProductName="LED-Dimmer CV REG 12CH (TLC59711)"
+    ProductName="LED-Dimmer CV REG 12CH"
     BusCurrent="10"
-    OrderNumber="OpenKnxLedDimmer12TLC"
+    OrderNumber="OpenKnxLedDimmer12"
   />
 
   <op:define prefix="LED_AB" ModuleType="99"

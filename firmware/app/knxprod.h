@@ -19,7 +19,7 @@
 #define ETS_ModuleId_LOG 8
 #define ETS_ModuleId_FCB 9
 #define ETS_ModuleId_DBM 10
-#define MAIN_FirmwareName "LED-Dimmer CV REG 12CH (TLC59711)"
+#define MAIN_FirmwareName "LED-Dimmer CV REG 12CH"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 44
 #define MAIN_ApplicationVersion 1
@@ -27,7 +27,7 @@
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 17504
 #define MAIN_MaxKoNumber 1407
-#define MAIN_OrderNumber "OpenKnxLedDimmer12TLC"
+#define MAIN_OrderNumber "OpenKnxLedDimmer12"
 #define BASE_ModuleVersion 24
 #define UCT_ModuleVersion 5
 #define LED_ModuleVersion 13

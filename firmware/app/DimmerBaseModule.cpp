@@ -1,13 +1,13 @@
 #include "DimmerBaseModule.h"
 
-#ifdef LEDMODULE_DIMMER_TLC59711
+#ifdef LEDMODULE_DIMMER_BASEMCU
 
     #define DBM_FLASH_VERSION 1
     #define DBM_RUN_INTERVAL 250 // ms
 
-HWDimmerTLC59711 *DimmerBaseModule::dimmer()
+HWDimmerBaseMCU *DimmerBaseModule::dimmer()
 {
-    return static_cast<HWDimmerTLC59711 *>(openknxLedModule.getDimmer());
+    return static_cast<HWDimmerBaseMCU *>(openknxLedModule.getDimmer());
 }
 
 void DimmerBaseModule::processAfterStartupDelay()
@@ -28,7 +28,7 @@ void DimmerBaseModule::loop(bool configured)
     if (elapsed > 5000)
         elapsed = DBM_RUN_INTERVAL; // first run or a long blocking operation: do not count that time
 
-    HWDimmerTLC59711 *hw = dimmer();
+    HWDimmerBaseMCU *hw = dimmer();
     if (hw == nullptr)
         return;
 
@@ -54,7 +54,7 @@ void DimmerBaseModule::loop(bool configured)
     }
 }
 
-void DimmerBaseModule::processAlarms(HWDimmerTLC59711 *hw, bool cyclic)
+void DimmerBaseModule::processAlarms(HWDimmerBaseMCU *hw, bool cyclic)
 {
     bool online = hw->baseOnline();
     uint16_t fuse = online ? hw->fuseOpenMask() : 0;
@@ -89,7 +89,7 @@ void DimmerBaseModule::processAlarms(HWDimmerTLC59711 *hw, bool cyclic)
     _sentNoCurrent = noCurrent;
 }
 
-void DimmerBaseModule::processChannels(HWDimmerTLC59711 *hw, uint32_t elapsedMs)
+void DimmerBaseModule::processChannels(HWDimmerBaseMCU *hw, uint32_t elapsedMs)
 {
     for (uint8_t _channelIndex = 0; _channelIndex < CHANNELS; _channelIndex++)
     {
@@ -129,7 +129,7 @@ void DimmerBaseModule::processChannels(HWDimmerTLC59711 *hw, uint32_t elapsedMs)
     }
 }
 
-void DimmerBaseModule::processEnergy(HWDimmerTLC59711 *hw, uint32_t elapsedMs)
+void DimmerBaseModule::processEnergy(HWDimmerBaseMCU *hw, uint32_t elapsedMs)
 {
     if (hw->measurementValid())
     {
@@ -161,7 +161,7 @@ void DimmerBaseModule::processInputKo(GroupObject &ko)
         case DBM_KoOvercurrentReset:
             if (ko.value(DPT_Trigger))
             {
-                HWDimmerTLC59711 *hw = dimmer();
+                HWDimmerBaseMCU *hw = dimmer();
                 if (hw != nullptr)
                     hw->resetOvercurrent();
                 logInfoP("Overcurrent shutdown reset by KNX");
@@ -229,4 +229,4 @@ bool DimmerBaseModule::processCommand(const std::string cmd, bool diagnoseKo)
 
 DimmerBaseModule openknxDimmerBaseModule;
 
-#endif // LEDMODULE_DIMMER_TLC59711
+#endif // LEDMODULE_DIMMER_BASEMCU
