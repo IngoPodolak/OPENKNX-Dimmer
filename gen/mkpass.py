@@ -1,6 +1,6 @@
 """Zwischenstand für einen weiteren Verlege-Durchlauf: Route-Board + SES, doppelte Vias (< 0,05 mm) entfernen."""
-import sys, pcbnew
-sys.path.insert(0, "/home/claude/dimmer/hw")
+import sys, os, pcbnew
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ses import import_ses
 pre, ses, out = sys.argv[1:4]
 b = pcbnew.LoadBoard(pre)
