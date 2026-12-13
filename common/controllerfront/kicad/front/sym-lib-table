@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "ckf")(type "KiCad")(uri "${KIPRJMOD}/../lib/ckf.kicad_sym")(options "")(descr ""))
+)

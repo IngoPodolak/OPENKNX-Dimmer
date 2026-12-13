@@ -1,6 +1,6 @@
 # OpenKNX-Controllerfront (gemeinsamer Baustein)
 
-> Stand 12.12.2026, Version 0.2 (Designrichtlinie 4. Fassung: einziger Controller des Geräts, Basis ohne Mikrocontroller).
+> Stand 13.12.2026, **Version 1.0: eine Universal-Front für alle Geräte** (Designrichtlinie 4. Fassung). KiCad-Daten in [`kicad/`](kicad/README.md).
 > Dieser Ordner liegt **gleichlautend** in allen Geräte-Repositories (Schaltaktor, LED-Dimmer, Heizungsaktor).
 > Änderungen immer in allen drei Repositories gleichzeitig machen.
 
@@ -34,9 +34,37 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | USB-C | direkt am RP2040 (UF2), Buchse **stehend in der Front, unter der Magnetkappe**, daneben BOOT und RESET |
 | Anzeige | **adressierbare RGB-LEDs** (WS2812B-2020 o. ä., 5 V) in einer Kette, Pegelwandler 74AHCT1G125 (3,3 V → 5 V) |
 | PROG-LED | **diskrete rote LED** direkt am GPIO (muss auch bei hängender LED-Kette/Firmware gehen) |
-| Taster | Schieberegister **74HC165** in Kette (2 Stück = 16 Eingänge bei 12 Kanälen, erweiterbar bis 4): Kanaltaster und HAND |
-| 1-Wire | optional **DS2484** (I²C 0x18) auf der Front, kompatibel zum OpenKNX-OneWire-Modul; Sensorklemme sitzt auf der Basis |
+| Taster | 12 Kanaltaster + HAND über 2 × **74HC165** (16 Eingänge, 3 frei auf +3,3 V); Taster XKB TS-1187A 5,1 × 5,1 mm, auch für PROG, BOOT, RESET |
+| 1-Wire | **DS2484** (I²C 0x18) auf der Front, immer bestückt, an X1.13; kompatibel zum OpenKNX-OneWire-Modul; Sensorklemme sitzt auf der Basis |
 | Verbindung zur Basis | **X1: 2 × 7 Pins, Raster 2,54 mm** (Buchsenleiste Front, Stiftleiste Basis) |
+
+## 2a. Universal-Front: eine Platine für alle Geräte
+
+- **Höchstens 12 Kanäle.** Jeder Kanal hat einen RGB-Lichtpunkt und einen Taster. Dazu kommen NETZ, HAND und PROG.
+- **Geräte mit weniger Kanälen** bestücken die gleiche Platine. Die übrigen Lichtpunkte und Taster bleiben dunkel bzw. ohne Funktion oder werden in der Firmware **umbelegt** – die Lichtpunkte sind RGB und können z. B. Messwerte, Betriebsarten, Störungen oder Sammelmeldungen anzeigen (Farbe, Helligkeit, Blinken).
+- **Das Gehäuse passt sich an**, nicht die Platine: Beschriftung, Tastenkappen und Lichtfenster je Gerät. Im 12-TE-Gehäuse (Schaltaktor) sitzt die 6-TE-Front links über X1.
+- **Was die Basis braucht:** X1 an der festen Stelle (Abschnitt 8), Isolator ISO7762F, BASE_ID-Widerstand. Mehr legt die Front nicht fest.
+
+## 2b. Bauteile und Lieferbarkeit (geprüft 13.12.2026 bei LCSC)
+
+| Bauteil | Teil | LCSC | Ersatz |
+|---|---|---|---|
+| Controller | RP2040 | C2040 | – (rund 38 000 auf Lager) |
+| Flash | W25Q128JVSIQ | C97521 | – |
+| Quarz 12 MHz | X322512MSB4SI (20 pF Last → **2 × 33 pF**) | C9002 | ABM8-272-T3 (10 pF, dann 15 pF) |
+| RGB-Lichtpunkt | Worldsemi WS2812B-2020 | C965555 | **XINGLIGHT XL-2020RGBC-WS2812B** (C5349955, gleiche Pinfolge 1 DO / 2 GND / 3 DI / 4 VDD) – LCSC meldet beim Worldsemi-Teil widersprüchliche Bestände |
+| Pegelwandler | SN74AHCT1G125DBVR | C7484 | – |
+| Tasterregister | 74HC165D | C5613 | – |
+| 1-Wire | DS2484R+T | C124886 | – (rund 3 700 auf Lager) |
+| LDO 3,3 V | ME6211C33M5G-N | C82942 | AP2112K-3.3TRG1 (C51118), gleiche Pinfolge |
+| USB-C stehend 8,8 mm | SHOU HAN TYPE-C 16P LTH8.8 | C5187469 | GCT USB4115-03-C (gleiches Lötbild) |
+| USB-Schutz | USBLC6-2SC6 | C7519 | – |
+| Dioden | B5819W | C8598 | SS14 |
+| Taster | XKB TS-1187A-B-A-B 5,1 × 5,1 mm | C318884 | – |
+| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm |
+| KNX | OpenKNX NanoBCU V2 (VCC2 5 V) | – | selbst bestücken (OpenKNX-Modul) |
+
+Vor jeder Bestellung den Bestand im JLCPCB-Bestückungsdialog noch einmal prüfen; die Ersatzteile passen ohne Platinenänderung.
 
 ### Strombudget (am Bus)
 
@@ -126,27 +154,34 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 | Wächter | 74LVC1G123 an LATCH → /OE der Ausgaberegister; Ausfallzustand je Gerät festlegen und in der README nennen |
 | Versorgung Basisseite | aus L+N (gekapseltes Netzteilmodul) bzw. aus 24 V; versorgt Seite 2 des Isolators und den Leistungsteil |
 
-## 8. Mechanik
+## 8. Mechanik (Universal-Front v1.0)
 
-- Controller-Kern (Servicefeld) links: KNX-Schriftzug, PROG-LED, PROG-Taster, USB-C, BOOT, RESET. Breite ca. 13,5 mm, bei allen Geräten gleich.
-- Gerätespalte rechts: NETZ- und HAND-LED, ca. 11,5 mm.
-- Dazwischen das Kanalfeld, Raster je Gerät (z. B. 6 TE: 12 Kanäle).
-- Zwei Breiten: **6 TE (105 mm)** und **12 TE (210 mm)**. Der Kern ist in KiCad ein wiederverwendbarer Block (hierarchisches Blatt + gleiche Platzierung).
-- **Frontoptik: Variante 1 „Lichtpunkt“** (festgelegt 12.12.2026): je Kanal ein runder RGB-Lichtpunkt hinter klarem Fenster Ø 2,2 mm, Nummer darüber, Bedienelement darunter. Vorlage: `vorschau/Frontoptik_01_lichtpunkt.png`. Die übrigen Vorschaubilder bleiben nur als Referenz.
-- Die Geräte-LED oben rechts heißt **NETZ** (in den Vorschaubildern noch „BUS“ beschriftet).
+| Maß (Ansicht von vorne, Ursprung oben links der Platine) | Wert |
+|---|---|
+| Platine | **101 × 36 mm**, 1,6 mm, **4 Lagen** (In1 GND, In2 +3,3 V) |
+| **X1 Mitte** (Buchse 2 × 7 auf der Rückseite) | **x = 4,05 / y = 26,67 mm**, senkrecht, Pin 1 oben links |
+| Befestigung M2,5 | (2,05 / 3,05) und (99,35 / 13,55) |
+| Lichtpunkte Kanal 1–12 | y = 6,45; x = 16,72 + (Kanal − 1) × 6,333 |
+| Taster Kanal 1–12 | y = 13,65; gleiche x wie die Lichtpunkte |
+| NETZ / HAND (Lichtpunkt) / HAND-Taster | x = 95,3; y = 6,45 / 19,25 / 25,85 |
+| PROG-LED / PROG / RESET / USB-C / BOOT | (6,0 / 6,6) · (5,05 / 11,45) · (10,45 / 4,65) · (10,65 / 19,4) · (10,45 / 29,6) |
+
+- Lage und Raster entsprechen der bisherigen Dimmer-Front; Dimmer-Gehäuse passt ohne Änderung an den Tasten.
+- Schaltaktor (12 TE): die Front sitzt links, X1 trifft die Basis an derselben Stelle (Basis-X1 x = 3,82, Abweichung 0,23 mm, im Gehäuse ausgleichen). Das Gehäuse verteilt Beschriftung über die volle Breite.
+- Heizungsaktor: die Basis bekommt X1 an derselben Stelle (direkt gesteckt, Flachbandkabel entfällt).
+- **Frontoptik: Variante 1 „Lichtpunkt“**, Geräte-LED oben rechts heißt **NETZ**.
 
 ## 9. Umstellung der Geräte
 
-| Gerät | Heute | Umstellung |
-|---|---|---|
-| Schaltaktor | Front mit KNX-RP2040 und NanoBCU, Isolator auf der Front, Mess-Controller auf der Basis, LEDs über 74HC595 | Mess-Controller entfällt, ADS131M08 + Relais-Register direkt am isolierten SPI (ISO7762 auf der Basis), X1 neu, LEDs auf RGB-Kette |
-| LED-Dimmer | RP2040, NanoBCU, USB-C auf der Basis (2. Fassung der Richtlinie), Front nur Anzeige | RP2040/NanoBCU/USB-C auf die Front, eigener Controller (STM32G0B1) für PWM und Messung auf der Basis am isolierten SPI, ISO7762 – **Ausnahme** von „Basis ohne Mikrocontroller“ (flackerfreies Dimmen bis 0,1 %); LATCH = Reset des Basis-Controllers, MOSI wählt beim Start dessen Startlader |
-| Heizungsaktor | XIAO RP2040 auf der Front, WS2812B-2020, 16-poliges Flachband | Controllerfront, X1 2×7, TLC5925 + MCP3204 am isolierten SPI, Ux/Nx und KNX nach unten, Netzteil auf der Platinenunterseite (v1.1) |
+| Gerät | Umstellung auf die Universal-Front |
+|---|---|
+| Schaltaktor | Front tauschen (bisher 206 × 45 mm); Basis bleibt; Gehäuse: Frontteil auf 6-TE-Platine links anpassen |
+| LED-Dimmer | Front tauschen (bisher 6 Lagen, ohne 1-Wire); Basis und Gehäuse bleiben; Isolator auf ISO6762F/ISO7762F |
+| Heizungsaktor | Front tauschen; **Basis: X1 an die gemeinsame Stelle**, Flachbandkabel entfällt; Isolator ISO7762F |
 
-## 10. Vor der Umsetzung prüfen
+## 10. Vor der Bestellung prüfen
 
-1. NanoBCU V2, Variante VCC2 = 5 V: maximal entnehmbarer Strom an VCC2 laut OpenKNX-Wiki.
-2. WS2812B-2020 bzw. Alternative: Ruhestrom, Verfügbarkeit bei JLCPCB und Lichtausbeute durch das Ø-2,2-mm-Fenster.
-3. ISO7762: Kanalrichtung (4 hin, 2 zurück) gegen die Belegung in Abschnitt 3, Verfügbarkeit bei JLCPCB/LCSC.
-4. Wächterzeit (74LVC1G123, R/C) je Gerät festlegen.
-5. Bauhöhe USB-C stehend unter der Magnetkappe.
+1. DS2484-Pinbelegung gegen das Datenblatt: **geprüft** (1 SLPZ, 2 SDA, 3 SCL, 4 GND, 5 IO, 6 VCC).
+2. Bestand von WS2812B-2020 bei JLCPCB; sonst XL-2020RGBC-WS2812B (C5349955) eintragen.
+3. LCSC-Nummer 33 pF/0402 (C1562) prüfen.
+4. Erstes Muster: Busstrom messen (Ziel < 25 mA bei 15 % LED-Helligkeit).
