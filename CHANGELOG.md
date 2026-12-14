@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-14 (gemeinsamer Front-Ordner, aus dem Heizungsaktor-Repository übernommen)
+- Bestückungsdatei der Front (`front_CPL_JLCPCB.csv`): Drehwinkel für JLCPCB umgerechnet (Korrektur je Bauform, Unterseite gespiegelt, `gen/fab.py`); bisher standen die KiCad-Winkel unverändert darin. Gerber-Daten unverändert.
+- Front-Beschreibung: Stiftleiste mit langen Stiften für X1 (Stapelabstand 22 mm) und Einbaulage der NanoBCU ergänzt (Lötbild unverändert `NanoBCU_Soldered` der OpenKNX-KiCad-Bibliothek).
+
 ## 2026-12-14 (gemeinsame Front-Beschreibung)
 - `common/controllerfront/README.md` aus dem Schaltaktor-Repository übernommen: Hinweis zum abweichenden Ablauf beim Schaltaktor (X1.10 high-aktiv, keine LATCH-Flanke vor dem Schieben) und berichtigte Lage von X1 an dessen Basis. Für dieses Gerät ändert sich nichts.
 

@@ -8,8 +8,6 @@ Die Controllerfront ist die Frontplatine aller OpenKNX-Geräte dieser Familie. S
 KNX-Ankopplung, Mikrocontroller, USB-C, Bedienung und Anzeige sitzen auf ihr.
 Die Grundplatine („Basis“) enthält nur noch Klemmen, Versorgung, den Leistungsteil und einfache SPI-Bausteine – **keinen eigenen Mikrocontroller**. Der RP2040 der Front ist der einzige Controller des Geräts.
 
-> **Ausnahme LED-Dimmer:** Seine Basis hat einen eigenen Controller (STM32G0B1) für PWM und Messung, weil flackerfreies Dimmen bis 0,1 % mit einem PWM-Baustein am SPI nicht erreichbar ist. An der Front ändert das nichts: gleiche Platine, gleicher X1. Nur die Bedeutung zweier Leitungen ist beim Dimmer anders (Abschnitt 6a).
-
 ![Blockschaltbild](blockschaltbild.svg)
 
 Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`, `gpio_front.csv`, `vorschau/` (10 Vorschaubilder der Frontoptik + Skript `front_vorschau.py`).
@@ -63,8 +61,8 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | USB-Schutz | USBLC6-2SC6 | C7519 | – |
 | Dioden | B5819W | C8598 | SS14 |
 | Taster | XKB TS-1187A-B-A-B 5,1 × 5,1 mm | C318884 | – |
-| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm |
-| KNX | OpenKNX NanoBCU V2 (VCC2 5 V) | – | selbst bestücken (OpenKNX-Modul) |
+| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm. Auf der Basis dazu eine Stiftleiste mit **langen Stiften** (Stiftende 17–20 mm über der Platine, Stapelabstand 22 mm) – eine gewöhnliche Stiftleiste erreicht die Buchse nicht |
+| KNX | OpenKNX NanoBCU V2 (VCC2 5 V) | – | selbst bestücken (OpenKNX-Modul), mit gewinkelter Stiftleiste flach auf die Rückseite: Lötbild ist unverändert `NanoBCU_Soldered` aus der OpenKNX-KiCad-Bibliothek. Stift **KNX** ins eckige Lötauge (Beschriftung KNX … Vcc2 steht auf der Rückseite), das Modul liegt im aufgedruckten Rahmen Richtung Unterkante der Front |
 
 Vor jeder Bestellung den Bestand im JLCPCB-Bestückungsdialog noch einmal prüfen; die Ersatzteile passen ohne Platinenänderung.
 
@@ -147,18 +145,7 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 
 **Ausnahme Schaltaktor (BASE_ID 0 Ω) – unbedingt beachten:** Dort ist X1.10 **high-aktiv** (high = Messtakt an die 12 Messchips) und der Schiebetakt der Ausgaberegister ist nicht gesperrt. Nach jeder Messabfrage stehen beliebige Daten in den Registern. Die Firmware darf deshalb **keine LATCH-Flanke vor dem Schieben** geben (Schritt 1/2 oben entfällt) und muss vor jeder steigenden LATCH-Flanke alle Registerbytes neu schieben – sonst bekommen Relaisspulen ungewollte Impulse. Ablauf: `docs/hardware.md` im Schaltaktor-Repository.
 
-**Firmware:** Es gibt nur die Front-Firmware. Update über ETS oder USB-C, die Basis braucht keins (Ausnahme Dimmer, siehe 6a).
-
-## 6a. Abweichung beim LED-Dimmer
-
-| Leitung | Schaltaktor, Heizungsaktor | LED-Dimmer |
-|---|---|---|
-| LATCH | Übernahme + Wächter | **Reset des Basis-Controllers** (low = Reset). Der Pull-down der Front hält die Basis im Reset, bis die Front-Firmware läuft |
-| CS_ADC | Messwandler auswählen | rahmt die Datenrahmen (48 Byte hin und zurück) |
-| SPI_MOSI | Daten | Daten; beim Freigeben des Resets zusätzlich: low = Programm starten, high = Startlader |
-| IRQ | DRDY des Messwandlers | zurzeit nicht benutzt |
-
-Die Front spielt die Firmware der Dimmer-Basis selbst auf (über den Startlader des STM32 an derselben SPI-Schnittstelle). Der Isolator muss beim Dimmer der **F-Typ** sein (Ausgänge low ohne Front).
+**Firmware:** Es gibt nur die Front-Firmware. Update über ETS oder USB-C, die Basis braucht keins.
 
 ## 7. Pflichten der Basis (alle Geräte)
 
@@ -193,7 +180,7 @@ Die Front spielt die Firmware der Dimmer-Basis selbst auf (über den Startlader 
 | Gerät | Umstellung auf die Universal-Front |
 |---|---|
 | Schaltaktor | Front tauschen (bisher 206 × 45 mm); Basis bleibt; Gehäuse: Frontteil auf 6-TE-Platine links anpassen |
-| LED-Dimmer | Front tauschen (bisher 6 Lagen, ohne 1-Wire); Basis bleibt (Isolator ISO6762F/ISO7762F – **erledigt 14.12.2026**); Gehäuse: Servicefeld anpassen (USB-C sitzt 3,8 mm tiefer); Firmware auf IRQ = GPIO 22 und Start über LATCH angepasst |
+| LED-Dimmer | Front tauschen (bisher 6 Lagen, ohne 1-Wire); Basis und Gehäuse bleiben; Isolator auf ISO6762F/ISO7762F |
 | Heizungsaktor | Front tauschen; **Basis: X1 an die gemeinsame Stelle**, Flachbandkabel entfällt; Isolator ISO7762F – **erledigt 14.12.2026 (Basis v3.0)** |
 
 ## 10. Vor der Bestellung prüfen
@@ -202,4 +189,3 @@ Die Front spielt die Firmware der Dimmer-Basis selbst auf (über den Startlader 
 2. Bestand von WS2812B-2020 bei JLCPCB; sonst XL-2020RGBC-WS2812B (C5349955) eintragen.
 3. LCSC-Nummer 33 pF/0402 (C1562) prüfen.
 4. Erstes Muster: Busstrom messen (Ziel < 25 mA bei 15 % LED-Helligkeit).
-5. **Drehung der Bauteile in der JLCPCB-Vorschau prüfen**, vor allem auf der Rückseite: U1, U2, U4, U5, U6, U7, U8 (Pin 1 am Punkt im Bestückungsdruck), D1, D2 (Strich = Kathode). Die Bestückungsliste enthält seit 14.12.2026 die Korrekturwinkel, an einer echten Bestellung ist das noch nicht bestätigt.
