@@ -70,9 +70,13 @@ if [ "${1:-}" != "ab" ]; then
   cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp "$HERE"/app/DimmerHclModule.h "$HERE"/app/DimmerHclModule.cpp OAM-LedDimmer-AB/src/
   cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
   echo "ok  eigene Applikation LedDimmerCV12"
+  # Module ohne passende Hardware (Binäreingänge, virtuelle Taster, Sensoren) nicht mitbauen
+  grep -q "^  OFM-BinaryInput$" OAM-LedDimmer-AB/platformio.custom.ini || \
+    sed -i 's/^  BL0942$/  BL0942\n  OFM-BinaryInput\n  OFM-VirtualButton\n  OFM-SensorModule\n  OGM-SensorDevices/' OAM-LedDimmer-AB/platformio.custom.ini
 else
   git -C OAM-LedDimmer-AB checkout -q -- include/knxprod.h
   rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/DimmerHclModule.*
+  sed -i '/^  OFM-BinaryInput$/d; /^  OFM-VirtualButton$/d; /^  OFM-SensorModule$/d; /^  OGM-SensorDevices$/d' OAM-LedDimmer-AB/platformio.custom.ini
   echo "ok  Applikation von OAM-LedDimmer-AB"
 fi
 

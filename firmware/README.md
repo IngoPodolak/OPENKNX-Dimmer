@@ -29,7 +29,7 @@ Es gibt zwei Wege, Firmware und knxprod müssen zusammenpassen:
 
 | | Firmware | knxprod |
 | --- | --- | --- |
-| **A – eigene Applikation** (empfohlen) | `release/firmware-OKNX-DIM-12CH_eigene-Applikation-0.2.uf2` | aus `release/knxprod-bausatz.zip` erzeugen (siehe unten) |
+| **A – eigene Applikation** (empfohlen) | `release/firmware-OKNX-DIM-12CH_eigene-Applikation-0.3.uf2` | aus `release/knxprod-bausatz.zip` erzeugen (siehe unten) |
 | **B – Applikation von AB-SmartHouse** | `release/firmware-OKNX-DIM-12CH_AB-Applikation-0.13.2.uf2` | Release 0.13.2 von `OpenKNX/OAM-LedDimmer-AB` |
 
 In beiden Fällen in der ETS als **Hardware-Variante „Const. Voltage, REG, 12-fach mit Strommessung“** wählen, dann sind Messung, Frontbedienung, Netzteilspannung und Temperatur sichtbar.
@@ -53,7 +53,7 @@ Energiezähler und Betriebsstunden werden beim Busspannungsausfall und beim Neus
 
 **Ab 0.2 außerdem Human Centric Lighting:** 3 Lichtmanager (universelles OpenKNX-Modul OFM-LightManager) mit Stützpunkt-Tabellen, Astro, Außenfühler und Master/Slave über Gruppenadressen, dazu die Seite „HCL-Zuordnung“ für TW- und RGBTW-Kanäle. Beschreibung: [docs/hcl.md](../docs/hcl.md).
 
-Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.2 (ersetzt 0.1). Beim Wechsel von 0.1 auf 0.2 in der ETS die Applikation aktualisieren; bestehende Einstellungen bleiben, die Lichtmanager sind anfangs aus. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
+Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.3 (ersetzt 0.2 und 0.1). Beim Wechsel auf 0.3 in der ETS die Applikation aktualisieren; bestehende Einstellungen bleiben. Ab 0.3 fehlen die Bereiche der Vorlage, für die der Dimmer keine Hardware hat (Binäreingänge, Schaltaktor-Relais, virtuelle Taster, Sensormodul); die Treiberspannung steht auf der Seite „Diagnose“. Logik und Funktionsblöcke bleiben. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
 
 **knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: `knxprod-bausatz.zip` entpacken, `OpenKNXproducer-x64.exe` aus dem Release von `OpenKNX/OpenKNXproducer` (Ordner `tools\Windows`) dazulegen, `knxprod-erzeugen.bat` starten. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Dieser letzte Schritt ist noch nicht ausprobiert.
 

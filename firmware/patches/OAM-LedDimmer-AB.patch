@@ -92,13 +92,29 @@ index 1e1ac94..618faca 100644
 +  OFM-SwitchActuator
 +  BL0942
 diff --git a/src/main.cpp b/src/main.cpp
-index dabee2e..e30468c 100644
+index dabee2e..dc97a70 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -10,6 +10,13 @@
+@@ -1,7 +1,11 @@
+ #include "OpenKNX.h"
+ #include "Logic.h"
+-#include "GpioBinaryInputModule.h"
+-#include "VirtualButtonModule.h"
++#ifdef BI_ChannelCount
++    #include "GpioBinaryInputModule.h"
++#endif
++#ifdef BTN_ChannelCount
++    #include "VirtualButtonModule.h"
++#endif
+ #include "FileTransferModule.h"
+ #include "FunctionBlocksModule.h"
+ 
+@@ -10,8 +14,17 @@
  #endif
  
  #include "LedModule.h"
+-#include "SensorDevices.h"
+-#include "SensorModule.h"
 +#ifdef DBM_ChannelCount // application with the additional objects of the dimmer base
 +    #include "DimmerBaseModule.h"
 +#endif
@@ -106,10 +122,28 @@ index dabee2e..e30468c 100644
 +    #include "LightManagerModule.h"
 +    #include "DimmerHclModule.h"
 +#endif
- #include "SensorDevices.h"
- #include "SensorModule.h"
++#ifdef SENS_ModuleVersion // nur in der Applikation von AB-SmartHouse (Sensormodul)
++    #include "SensorDevices.h"
++    #include "SensorModule.h"
++#endif
  
-@@ -31,6 +38,13 @@ void setup()
+ void setup()
+ {
+@@ -21,16 +34,27 @@ void setup()
+ #if OPENKNX_BI_GPIO_COUNT > 0 && BI_ChannelCount > 0
+     openknx.addModule(2, openknxGpioBinaryInputModule);
+ #endif
++#ifdef BTN_ChannelCount
+     openknx.addModule(3, openknxVirtualButtonModule);
++#endif
+ #if OPENKNX_SWA_CHANNEL_COUNT > 0 && SWA_ChannelCount > 0
+     openknx.addModule(4, openknxSwitchActuatorModule);
+ #endif
+     openknx.addModule(9, openknxFileTransferModule);
++#ifdef SENS_ModuleVersion
+     openknx.addModule(5, openknxSensorModule);
+     openknx.addModule(6, openknxSensorDevicesModule);
++#endif
      
      openknx.addModule(7, openknxLedModule);
      openknx.addModule(8, openknxFunctionBlocksModule);

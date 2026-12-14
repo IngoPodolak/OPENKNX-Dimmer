@@ -112,7 +112,11 @@
                   </when>
                 </choose>
 
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="Treiber" UIHint="Headline" />
+              </ParameterBlock>
+
+              <ParameterBlock Id="%AID%_PB-nnn" Name="BaseDiagnose" Text="Diagnose" Icon="wrench-cog" ShowInComObjectTree="true">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Treiberspannung" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Basis erzeugt aus den 24 V eine Hilfsspannung von etwa 12 V für die Ansteuerung der Leistungstransistoren. Sinkt sie deutlich, schalten die Transistoren nicht mehr voll durch. Nur zur Fehlersuche nötig." UIHint="Information" />
                 <ParameterRefRef RefId="%AID%_UP-%TT%00003_R-%TT%0000301" />
                 <choose ParamRefId="%AID%_UP-%TT%00003_R-%TT%0000301">
                   <when test="1">
