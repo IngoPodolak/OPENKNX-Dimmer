@@ -22,23 +22,30 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(glob.glob(G + "/*")):
         z.write(f, os.path.basename(f))
 
-# Drehwinkel KiCad -> JLCPCB. Korrekturen je Bauform wie in den JLCPCB-Werkzeugen für KiCad (Tabelle aus JLCKicadTools,
-# ergänzt um QFN-56 und WS2812B-2020); Unterseite: Winkel an der Y-Achse gespiegelt (180 - Winkel), danach die Korrektur.
-# Zweipolige und symmetrische Teile (R, C, Taster) brauchen keine Korrektur. Die stehende USB-C-Buchse hat ein eigenes
-# Lötbild ohne Eintrag: in der JLC-Vorschau prüfen, ebenso Pin 1 jedes IC.
-import re
-ROT = [(r"^SOT-223", 180), (r"^SOT-23", -90), (r"^TSSOP-", 270), (r"^SSOP-", 270), (r"^SOIC-", 270),
-       (r"^QFN-", 270), (r"^LED_WS2812B-2020", 90)]
+# Drehwinkel für JLCPCB. Die Bestückung richtet sich nach dem Lötbild der JLC-Bibliothek (EasyEDA), nicht nach KiCad.
+# 1. Bauteile auf der Rückseite: Winkel an der Y-Achse spiegeln (180 - Winkel), wie es JLCPCB erwartet.
+# 2. Korrektur je Bauteil: um so viel ist das JLC-Lötbild gegen das KiCad-Lötbild verdreht (Pin 1 verglichen,
+#    ermittelt aus den EasyEDA-Lötbildern der LCSC-Nummern). Nicht aufgeführte Teile brauchen keine Korrektur
+#    (geprüft: RP2040, WS2812B-2020, B5819W, LED 0603, Quarz, USB-C, Taster).
+#    Bewusst je LCSC-Nummer und nicht je Bauform: die üblichen Tabellen "je Bauform" (QFN 270, SOT-23 -90, LED +90)
+#    stimmen hier für drei Teile nicht mit dem JLC-Lötbild überein: RP2040 (C2040) und WS2812B-2020 (C965555) liegen im
+#    JLC-Lötbild genauso wie in KiCad (keine Korrektur), der SN74AHCT1G125 (C7484) ist gegenüber den anderen SOT-23
+#    um weitere 90 Grad gedreht. Nachprüfen: easyeda2kicad --lcsc_id <Nr> --footprint, Lage von Pad 1 vergleichen.
+ROT_JLC = {
+    "C82942": 270,   # ME6211C33 (SOT-23-5)
+    "C7519": 270,    # USBLC6-2SC6 (SOT-23-6)
+    "C124886": 270,  # DS2484R (SOT-23-6)
+    "C7484": 180,    # SN74AHCT1G125DBVR (SOT-23-5, JLC-Lötbild anders gedreht als beim ME6211)
+    "C97521": 270,   # W25Q128JVS (SOIC-8)
+    "C5613": 270,    # 74HC165D (SOIC-16)
+}
 
 
-def rot_jlc(fpn, rot, bottom):
-    if bottom:
-        rot = 180 - rot
-    for pat, add in ROT:
-        if re.match(pat, fpn):
-            rot += add
-            break
-    return rot % 360
+def jlc_rotation(fp, lcsc):
+    rot = fp.GetOrientationDegrees() % 360
+    if fp.IsFlipped():
+        rot = (180 - rot) % 360
+    return (rot + ROT_JLC.get(lcsc, 0)) % 360
 
 
 b = pcbnew.LoadBoard(B)
@@ -59,8 +66,7 @@ for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
         continue
     pos = fp.GetPosition()
     cpl.append([ref, "%.3f" % pcbnew.ToMM(pos.x), "%.3f" % -pcbnew.ToMM(pos.y),
-                "Bottom" if fp.IsFlipped() else "Top",
-                "%.1f" % rot_jlc(fpn, fp.GetOrientationDegrees(), fp.IsFlipped())])
+                "Bottom" if fp.IsFlipped() else "Top", "%.1f" % jlc_rotation(fp, lcsc)])
 with open(os.path.join(OUT, N + "_BOM_JLCPCB.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Bestückung"])

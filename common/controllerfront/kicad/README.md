@@ -35,11 +35,11 @@ python3 gen/fab.py front            # Gerber, BOM, CPL (erst nach fertiger Verdr
 
 - Gerber: `front_gerber.zip`, 4 Lagen, 1,6 mm, Lagenaufbau JLC04161H-7628 (Standard), Leiterbahn/Abstand min. 0,127 mm, Vias 0,6/0,3 mm – alles im kostenlosen Standardbereich.
 - Bestückung: „Assembly“ beidseitig, BOM + CPL hochladen. NanoBCU (M1) und X1-Buchse (J1) sind als **„selbst löten“** markiert und stehen nicht in der CPL.
-- Die CPL enthält die Drehwinkel-Korrektur für JLCPCB (`gen/fab.py`: Tabelle je Bauform, Unterseite gespiegelt). Im Bestückungs-Vorschauschritt trotzdem Pin 1 von RP2040, Flash, 74HC165 und den SOT-23-Bausteinen, die Dioden, die Lichtpunkte und vor allem die **USB-C-Buchse** prüfen (eigenes Lötbild, keine Korrektur hinterlegt).
+- Die CPL enthält die Drehwinkel für JLCPCB (`gen/fab.py`: Unterseite gespiegelt, Korrektur **je LCSC-Nummer** aus dem Vergleich mit den JLC-Lötbildern – nicht je Bauform, siehe Kommentar dort). Im Bestückungs-Vorschauschritt trotzdem Pin 1 von RP2040, Flash, 74HC165 und den SOT-23-Bausteinen, die Dioden, die Lichtpunkte und die **USB-C-Buchse** prüfen; an einer echten Bestellung ist das noch nicht bestätigt.
 
 ## Regeln (Stand dieser Version)
 
-- Leiterbahn 0,127 mm / Abstand 0,127 mm für Signale, 0,3 mm für +5 V, KNX+ und 5V_BCU.
+- Leiterbahn 0,127 mm / Abstand 0,127 mm für Signale, 0,3 mm für +5 V, KNX+ und 5V_BCU. VBUS (nur beim Flashen belastet) ist 0,3 mm, wo Platz ist, sonst 0,2 bzw. 0,127 mm.
 - IRQ liegt auf **GPIO 22** (nicht 14), siehe `../README.md` Abschnitt 4.
 - SWD-Testpunkte (SWCLK, SWDIO) direkt neben dem RP2040, +3,3 V und GND als weitere Testpunkte.
 
