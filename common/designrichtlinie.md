@@ -90,12 +90,12 @@ Gilt für alle Geräte der Familie. Alle Gehäuse erzeugt **ein** Generator, `co
 | Oberseite Klemmenblenden (Schulter) | 44,0 |
 | Frontfläche | **60,8** |
 
-- **Farben:** Gehäuse schwarz, Schrift weiß, als zweite Farbe 0,6 mm tief eingelegt (bündig). Rot als Akzent: Gerätekürzel (z. B. „DIM-12“), PROG-Taste, RESET, KNX.
+- **Farben:** Gehäuse schwarz, Schrift weiß, als zweite Farbe 0,6 mm tief eingelegt (bündig); Druckdateien als 3MF, Schrift und Akzente als Teile im selben Objekt (`common/werkzeuge/druck3mf.py`). Rot als Akzent: Gerätekürzel (z. B. „DIM-12“), PROG-Taste, RESET, KNX.
 - **Teile:** Unterteil (Wanne mit Hutschienennut), Klemmenblende oben und unten, Frontkappe (Wanne über der Controllerfront), Tasten, Riegel. Blenden und Kappe rasten seitlich ins Unterteil ein; die Blenden halten die Basisplatine.
 - **Klemmen:** Die Platine ist überall abgedeckt. Bei Hebelklemmen ist nur der vordere Teil mit den Hebeln offen, der hintere Teil der Klemme liegt unter der Blende; die Hebel lassen sich ganz öffnen. Sicherungen haben Platz für eine Sicherungszange.
 - **KNX-Stecker:** Pole nebeneinander (rot = +, schwarz = −), Leitungen von außen wie bei den WAGO-Klemmen. Die Öffnung ist nur 0,3 mm größer als der Stecker und reicht durch die Außenwand, damit er samt Leitungen nach vorne abgezogen werden kann; innen 1,6 mm Luft über die ganze Breite zum Abhebeln.
 - **Streifen zur Frontkappe:** Hebelklemmen und Sicherungen enden auf einer gemeinsamen Linie, der abgedeckte Streifen ist überall gleich breit. Passt ein Gruppentitel nicht hinein, steht er am Rand der Frontkappe.
-- **Servicefeld:** RESET, PROG, USB und BOOT linksbündig in einer Spalte, gleiche Schriftgröße.
+- **Servicefeld:** RESET, PROG, USB und BOOT linksbündig in einer Spalte, gleiche Schriftgröße. NETZ und HAND jeweils über ihrer Leuchte. „KNX“ in der Reihe der Gruppentitel.
 - **Beschriftung:** an den Klemmen auf der Blende, Gruppentitel (z. B. „AUSGÄNGE“, „NETZ“); bei Polpaaren (Ventil · N) Nummer und „N“ über den Polen. Auf der Kappe „OpenKNX <Kürzel>“ und eine Zeile mit den Eckdaten links; beim 12-TE-Gerät bleibt die rechte Hälfte frei.
 - **Tasten:** runde Stößel Ø 4,4 mm mit Kragen Ø 6,4 mm, in der Kappe geführt, ohne Federzungen; PROG rot. BOOT und RESET versenkt (Stift).
 - **Hutschiene:** fester Haken oben, Riegel unten mit zwei Federarmen und Griff; zum Abnehmen den Riegel mit dem Finger nach unten ziehen, ohne Werkzeug (Vorbild Hager). Ab 150 mm Breite zwei Riegel.

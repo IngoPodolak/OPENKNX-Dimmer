@@ -248,6 +248,9 @@ def main():
             parts.append(box(x - 1.9, y0 + 0.5, 30.0, x + 1.9, y1 - 0.5, 40.8, sd.get("farbe", [0.85, 0.15, 0.15])))
             parts.append(box(x - 1.9, y1 - 2.6, 40.8, x + 1.9, y1 - 0.5, 41.6, [0.9, 0.2, 0.2]))
             labels.append(txt(sd["text"], 1.8, x, fy1 + 1.7, ZS))
+    title_y = {}
+    # KNX-Titel zuletzt: auf die Höhe der übrigen Gruppentitel derselben Seite
+    titles.sort(key=lambda t: any(p["typ"] == "knx" for p in rows[t[0]] if hx(p["x"]) in t[2]))
     for side, t, xs, red, links in titles:
         poles = rows[side]
         pol = [p for p in poles if hx(p["x"]) in xs]
@@ -261,12 +264,13 @@ def main():
         x0, x1 = min(xs), max(xs)
         if pol[0]["typ"] == "knx":                   # keine Polbeschriftung: Titel direkt an die Klemme
             # auf derselben Höhe wie die Polbeschriftung der anderen Klemmen
-            labels.append(txt(t, 2.0, (x0 + x1) / 2, strip.get(side, edge + sgn * 1.7), ZS, font=FONTB, col=col))
+            labels.append(txt(t, 2.0, (x0 + x1) / 2, title_y.get(side, strip.get(side, edge + sgn * 1.7)), ZS, font=FONTB, col=col))
             continue
         near = edge if pol[0]["seitlich"] else pol[0]["ly"] + sgn * 1.05
         room = abs(capedge - near)
         if room >= 2.2:
-            labels.append(txt(t, 2.0 if room >= 3.4 else 1.6, (x0 + x1) / 2, (capedge + near) / 2, ZS, font=FONTB, col=col))
+            title_y.setdefault(side, (capedge + near) / 2)
+            labels.append(txt(t, 2.0 if room >= 3.4 else 1.6, (x0 + x1) / 2, title_y[side], ZS, font=FONTB, col=col))
         else:                                        # kein Platz im Streifen: auf den Rand der Frontkappe
             cap_extra.append(txt(t, 1.6, (x0 + x1) / 2, capedge + sgn * 1.9, ZF, font=FONTB, col=col))
     # ---------------------------------------------------------------- Frontkappe
@@ -309,7 +313,7 @@ def main():
     x, y = leds["LED1"]
     cap_labels.append(txt("NETZ", 1.6, fx(x), fy(y) + 3.2, ZF))
     x, y = leds["LED2"]
-    cap_labels.append(txt("HAND", 1.6, fx(x) - 2.2, fy(y), ZF, halign="right"))
+    cap_labels.append(txt("HAND", 1.6, fx(x), fy(y) + 3.2, ZF))   # über der Leuchte, in der Flucht von NETZ
     # Trennlinie Servicefeld
     sx = fx(13.6)
     cap_labels.append(box(sx - 0.15, fy(34.5), ZF - INLAY, sx + 0.15, fy(1.5), ZF + 0.02, C_TXT))

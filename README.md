@@ -52,7 +52,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Trennung Basis ↔ KNX | ISO6762F/ISO7762F (verstärkt), 8 mm mit Frässchlitz |
 | Versorgung | 24 V DC mit Verpolschutz und TVS · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front (KNX über OpenKNX-Toolbox vorbereitet) |
-| Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – STL vorhanden |
+| Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – Druckdateien (3MF) vorhanden |
 
 ## Bilder
 
@@ -75,7 +75,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | [Sicherheit](docs/sicherheit.md) | Absicherung, Verpolschutz, KNX-Trennung, Prüfungen |
 | [Fertigung](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
 | [Lieferbarkeit](docs/lieferbarkeit.md) | Bauteile, Ersatztypen |
-| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Ansichten, STL; frühere Aufputz-Variante |
+| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Ansichten, Druckdateien; frühere Aufputz-Variante |
 | [Varianten](docs/varianten.md) | weitere Geräte aus diesem Projekt ableiten |
 | [Generator](docs/generator.md) | KiCad-Dateien aus Python-Skripten erzeugen |
 | [Designrichtlinie](common/designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md) | gemeinsame Regeln und Front der Familie |
@@ -106,7 +106,7 @@ Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmwa
 | Basis (Leistungsteil) | vollständig verlegt, 0 offene Verbindungen, 0 Abstandsfehler, Fertigungsdaten in `fertigung/` |
 | Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
 | Firmware / ETS | Front-Firmware und Applikation 0.5 übersetzt und geprüft, Basis-Firmware 1.0 mit Rechnertests; an Hardware nicht erprobt |
-| Gehäuse | STL vorhanden, Anpassung nach dem ersten Muster |
+| Gehäuse | Druckdateien (3MF) vorhanden, Anpassung nach dem ersten Muster |
 | Offen | Muster, Wärmetest, Dim2Warm und Sequenzen |
 
 ## Aufbau des Repositorys

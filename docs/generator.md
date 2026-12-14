@@ -33,7 +33,7 @@ Das Hutschienengehäuse erzeugt der gemeinsame Generator der Gerätefamilie (Bes
 
 ```bash
 python3 common/werkzeuge/gehaeuse.py gehaeuse/gehaeuse.json --rot --bilder
-openscad -D 'teil="kappe"' -o gehaeuse/stl/DIM-12_kappe.stl gehaeuse/DIM-12_Gehaeuse_Druck.scad
+python3 common/werkzeuge/druck3mf.py gehaeuse DIM-12   # Druckdateien (3MF, Schrift integriert)
 ```
 
 Die frühere Aufputz-Variante (CadQuery) liegt unverändert in `gehaeuse/aufputz/`.
