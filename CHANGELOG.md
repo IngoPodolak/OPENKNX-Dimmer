@@ -6,6 +6,7 @@
 - **Drehwinkel der Bestückungsliste je LCSC-Nummer** statt je Bauform (`kicad/gen/fab.py`, Begründung im Kommentar): RP2040 und Lichtpunkte ohne Korrektur, U6 180°, übrige SOT-23/SOIC 270°, Rückseite gespiegelt. An einer echten Bestellung nicht bestätigt – in der JLCPCB-Vorschau prüfen.
 - Abschnitt 6a: Abweichungen des LED-Dimmers (Basis mit eigenem Controller, LATCH = Reset, Isolator F-Typ).
 - VBUS-Leiterbahnen der Front verbreitert, wo Platz ist (DRC 0 offen, 0 Abstandsfehler).
+- **Basis, X1:** Stückliste und Anleitung nennen jetzt eine Stiftleiste mit langen Stiften (bisher 11,5 mm – zu kurz für 22 mm Abstand).
 
 ## 2026-12-14 (gemeinsamer Front-Ordner, aus dem Heizungsaktor-Repository übernommen)
 - Bestückungsdatei der Front (`front_CPL_JLCPCB.csv`): Drehwinkel für JLCPCB umgerechnet (Korrektur je Bauform, Unterseite gespiegelt, `gen/fab.py`); bisher standen die KiCad-Winkel unverändert darin. Gerber-Daten unverändert.
