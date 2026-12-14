@@ -22,11 +22,10 @@ python3 route.py out/front_pre.kicad_pcb out/front_routed.kicad_pcb 60
 python3 finish.py out/power_final_pre.kicad_pcb out/power_routed.ses out/power.kicad_pcb out/drc_power.txt
 python3 finish.py out/front_final_pre.kicad_pcb out/front_routed.ses out/front.kicad_pcb out/drc_front.txt
 python3 export_jlc.py out/power.kicad_pcb P leistung ../fertigung/leistung
-python3 export_jlc.py out/front.kicad_pcb F front ../fertigung/front
 python3 schematic.py               # Schaltplan-PDF + Regelprüfung -> out/
 ```
 
-Fertige Platinen werden nach `leistung/` und `front/` kopiert.
+Die fertige Basis wird nach `leistung/` kopiert. Die Schritte `build_front`/`route … front` erzeugen nur noch die frühere Dimmer-Front und werden nicht mehr gebraucht: Die Frontplatine kommt aus `common/controllerfront/kicad` (Universal-Front).
 
 ## Gehäuse
 

@@ -136,7 +136,7 @@ docs/        Konzept, Sicherheit, Hardware, Varianten, Fertigung, Generator
 gen/         Python-Generatoren: Bibliothek, Schaltpläne, Platzierung, Regeln, Routing-Helfer
 lib/         Symbole und Footprints (KiCad)
 leistung/    KiCad-Projekt Grundplatine (Basis)
-front/       KiCad-Projekt Frontplatine (Controllerfront)
+(Front)      keine eigene Frontplatine: common/controllerfront/kicad (Universal-Front)
 fertigung/   Ausgabe für JLCPCB (wird erzeugt)
 gehaeuse/    3D-Druck-Dateien
 firmware/    OpenKNX-Firmware (läuft nur auf der Front)

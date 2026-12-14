@@ -29,7 +29,7 @@ Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen u
 | KNX-/SELV-Insel | KNX-Busklemme, X1, Seite 1 des Isolators, BASE_ID 4,7 kΩ | links unten |
 | Logikversorgung | TPS560430 (24 → 5 V), AMS1117-3.3 | |
 
-## Controllerfront (101 × 36 mm, 6 Lagen)
+## Controllerfront (101 × 36 mm, 4 Lagen, Universal-Front)
 
 Siehe [`common/controllerfront/README.md`](../common/controllerfront/README.md). Für den Dimmer: 12 Kanal-Lichtpunkte, 12 Kanaltaster, HAND-Taster, keine 1-Wire-Schnittstelle.
 
@@ -50,3 +50,8 @@ Die Buchse sitzt auf der Unterseite der Front. In ihrem Footprint ist die Nummer
 | B | Bauteile, Leistung (2 oz) | RP2040, Flash, NanoBCU, Register |
 
 Die Bahnen Shunt → Sicherung (SF1–SF12) liegen in In2 und In3 parallel (je 1,8 mm, 2 oz) und vor der Sicherungsreihe zusätzlich auf den Außenlagen. Sie laufen schräg und kreuzungsfrei vom MOSFET-Raster (7,2 mm) auf das Sicherungsraster (5,4 mm).
+
+## Am Muster prüfen (Stand 14.12.2026)
+
+- **3,3-V-Regler AMS1117:** Am Ausgang sitzen Keramikkondensatoren. Der Regler ist für Tantal ausgelegt; mit Keramik läuft er meist stabil, das ist aber nicht garantiert. Am Muster die 3,3 V mit dem Oszilloskop ansehen (Schwingen im Bereich 10 kHz … 1 MHz). Schwingt er, 1 Ω in Reihe zum 22-µF-Ausgangskondensator oder einen Tantal 22 µF bestücken.
+- Bestand und Ersatztypen: [lieferbarkeit.md](lieferbarkeit.md).

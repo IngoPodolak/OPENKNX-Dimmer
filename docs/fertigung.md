@@ -1,12 +1,12 @@
 # Fertigung bei JLCPCB
 
-> Die Fertigungsdaten beider Platinen liegen unter `fertigung/leistung/` und `fertigung/front/` (Stand der Prüfung: 0 offene Verbindungen, 0 Abstandsfehler). Vor der Bestellung die Hinweise unten und in der 3D-Vorschau von JLCPCB prüfen.
+> Die Fertigungsdaten der Basis liegen unter `fertigung/leistung/`, die der Universal-Front unter `common/controllerfront/kicad/front/fertigung/` (Stand der Prüfung: 0 offene Verbindungen, 0 Abstandsfehler). Vor der Bestellung die Hinweise unten und in der 3D-Vorschau von JLCPCB prüfen.
 
 ## Bestelloptionen
 
 | Option | Basis | Controllerfront |
 | --- | --- | --- |
-| Lagen | 6 | 6 |
+| Lagen | 6 | 4 |
 | Kupfer außen | 2 oz | 1 oz |
 | Kupfer innen | 2 oz (Kanalbahnen) | Standard |
 | Lötstopp | **schwarz** | **schwarz** |

@@ -38,7 +38,7 @@ Abweichungen von der Richtlinie:
 |---|---|---|---|
 | Controller auf der Basis | keiner | STM32G0B1 für PWM und Messung | flackerfreies Dimmen bis 0,1 % und versetzte Schaltzeitpunkte gehen nicht mit einem PWM-Baustein am SPI (siehe [docs/konzept.md](docs/konzept.md)). X1, Front und Isolator bleiben unverändert |
 | Isolator | ISO7762F | ISO6762FDWR (pinkompatibel, verstärkt), ISO7762FDWR als Ersatz | Es muss der **F-Typ** sein (Ausgänge low ohne Front), siehe [docs/hardware.md](docs/hardware.md) |
-| Front | eigene Dimmer-Front (`front/`) | **Universal-Front v1.0** aus `common/controllerfront/kicad/` | eine Frontplatine für alle Geräte; `front/` und `fertigung/front/` sind der alte Stand und werden nicht mehr bestellt |
+| Front | eigene Dimmer-Front (`front/`) | **Universal-Front v1.0** aus `common/controllerfront/kicad/` | eine Frontplatine für alle Geräte; die frühere eigene Dimmer-Front wurde am 14.12.2026 aus dem Repo entfernt |
 | Gehäusematerial | PC-FR bei 230 V | PETG/ASA | reine Kleinspannung (24 V) |
 | Lagen Basis | – | 6 Lagen, innen 2 oz | Kanalströme in den Innenlagen (Shunt → Sicherung) |
 
@@ -63,8 +63,7 @@ docs/        Dokumentation (Deutsch)
 gen/         Python-Generatoren (KiCad 7): Netzliste, Platzierung, Lagen, Routing-Helfer, Export, Schaltplan-PDF
 lib/         Footprints exakt aus der JLC/EasyEDA-Bibliothek (lcsc.pretty)
 leistung/    KiCad-Platine Basis (6 Lagen), Schaltplan-PDF, Regelprüfung
-front/       KiCad-Platine Controllerfront (6 Lagen)
-fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB (Basis und Front)
+fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB (Basis; Front siehe common/controllerfront/kicad/front/fertigung)
 gehaeuse/    3D-Druck-Gehäuse: Generator (CadQuery), Druckdateien, Bilder
 firmware/    OpenKNX-Firmware (nur auf der Front), Hardwarevariante (folgt)
 ```

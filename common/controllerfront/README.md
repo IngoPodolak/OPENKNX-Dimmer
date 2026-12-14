@@ -202,3 +202,5 @@ Die Front spielt die Firmware der Dimmer-Basis selbst auf (über den Startlader 
 2. Bestand von WS2812B-2020 bei JLCPCB; sonst XL-2020RGBC-WS2812B (C5349955) eintragen.
 3. LCSC-Nummer 33 pF/0402 (C1562) prüfen.
 4. Erstes Muster: Busstrom messen (Ziel < 25 mA bei 15 % LED-Helligkeit).
+5. Erstes Muster: Quarz. Der 12-MHz-Quarz (C9002) hat 20 pF Lastkapazität und ist mit 2 × 33 pF richtig beschaltet. Solche Quarze schwingen am RP2040 langsamer an als der von Raspberry Pi empfohlene Typ. Startet die Front nach dem Einschalten nicht zuverlässig, in der Firmware die Anlaufzeit verlängern (`PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64` im RP2040-Kern).
+6. Geprüft am 14.12.2026: NanoBCU-Anschluss 4 ist der Eingang (Rx) der BCU und liegt an GPIO 0 (TX des RP2040), Anschluss 5 (Tx) an GPIO 1. Tasten- und LED-Reihenfolge der Firmware von Dimmer und Heizungsaktor stimmen mit der Platine überein.
