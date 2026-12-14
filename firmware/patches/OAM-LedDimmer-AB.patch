@@ -92,25 +92,33 @@ index 1e1ac94..618faca 100644
 +  OFM-SwitchActuator
 +  BL0942
 diff --git a/src/main.cpp b/src/main.cpp
-index dabee2e..8800166 100644
+index dabee2e..e30468c 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -10,6 +10,9 @@
+@@ -10,6 +10,13 @@
  #endif
  
  #include "LedModule.h"
 +#ifdef DBM_ChannelCount // application with the additional objects of the dimmer base
 +    #include "DimmerBaseModule.h"
 +#endif
++#ifdef LMG_ChannelCount // application with Human Centric Lighting (OFM-LightManager + HCL-Zuordnung)
++    #include "LightManagerModule.h"
++    #include "DimmerHclModule.h"
++#endif
  #include "SensorDevices.h"
  #include "SensorModule.h"
  
-@@ -31,6 +34,9 @@ void setup()
+@@ -31,6 +38,13 @@ void setup()
      
      openknx.addModule(7, openknxLedModule);
      openknx.addModule(8, openknxFunctionBlocksModule);
 +#if defined(DBM_ChannelCount) && defined(LEDMODULE_DIMMER_BASEMCU)
 +    openknx.addModule(10, openknxDimmerBaseModule);
++#endif
++#ifdef LMG_ChannelCount
++    openknx.addModule(11, openknxLightManagerModule);
++    openknx.addModule(12, openknxDimmerHclModule);
 +#endif
  
  #ifdef BOARD_AB_SMARTHOUSE_CV_UP_6CH

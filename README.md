@@ -49,6 +49,7 @@ Abweichungen von der Richtlinie:
 | [docs/openknx-designrichtlinie.md](docs/openknx-designrichtlinie.md) | gemeinsame Regeln für alle Geräte |
 | [common/controllerfront/](common/controllerfront/README.md) | gemeinsame Controllerfront: X1, GPIO, Blockschaltbild, Frontoptik |
 | [docs/konzept.md](docs/konzept.md) | Funktionen, Bedienung, Sicherungs- und Überstromerkennung, Ausfallzustand |
+| [docs/hcl.md](docs/hcl.md) | Human Centric Lighting: 3 Kurven (Tabelle, Astro, Außenfühler), Master/Slave über Gruppenadressen, Zuordnung der Kanäle |
 | [docs/hardware.md](docs/hardware.md) | Blöcke, Klemmenlage, SPI-Kette, Lagenaufbau |
 | [docs/sicherheit.md](docs/sicherheit.md) | Absicherung, Verpolschutz, KNX-Trennung, Prüfungen |
 | [docs/varianten.md](docs/varianten.md) | wie aus diesem Projekt weitere Varianten entstehen |

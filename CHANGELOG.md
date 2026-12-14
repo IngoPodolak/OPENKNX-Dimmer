@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-14 (Human Centric Lighting, Applikation 0.2)
+- **HCL** mit dem universellen Lichtmanager von OpenKNX (**OFM-LightManager** 0.5.3, Zweig v1dev, Stand `d8fb37e`; im OpenKNX-Umfeld entwickelt, auch von Hue-Gateway, DALI-Gateway und NeoPixel genutzt). 3 Lichtmanager = 3 Kurven: Stützpunkt-Tabellen (4 Profile × 10 Punkte, Wochentag/Urlaub/Feiertag/Sommer/Winter), Astro-Punkte, Tageslicht-Ausgleich und Konstantlicht mit Lux-Fühler, externe Eingänge für Farbtemperatur und Helligkeit. Master/Slave über Gruppenadressen, auch zu DALI-Gateways und Fremdgeräten. Beschreibung: `docs/hcl.md`.
+- Neue Seite **HCL-Zuordnung** (`app/DimmerHcl.share.xml`, erzeugt von `app/gen_hcl_zuordnung.py`): je TW-Kanal 1–8 und RGBTW-Kanal 1–3 Lichtmanager, Wirkung (Farbtemperatur oder Farbtemperatur + Helligkeit), Pause bei manueller Bedienung; je Zeile KO „HCL aktiv“. Firmware dazu: `app/DimmerHclModule.*`, Konsolenbefehl `hcl`.
+- Applikation **0.2** (ersetzt 0.1), KOs bis 1500. OGM-Common für die eigene Applikation von 1.8.1 auf **1.9.1** angehoben (Kanalauswahl, vom Lichtmanager benötigt).
+- `release/`: Firmware `…eigene-Applikation-0.2.uf2` (ersetzt 0.1) und neuer knxprod-Bausatz. An der Hardware noch nicht getestet.
+- `setup.sh`: holt OFM-LightManager und OGM-Common 1.9.1, legt Verweise `LEDModule.*.xml` für Linux an (Groß-/Kleinschreibung).
+
 ## 2026-12-14 (Stapelabstand 24 mm)
 - **Stapelabstand Basis → Controllerfront von 22 auf 24 mm** (gemeinsame Festlegung für alle drei Geräte, Anlass ist der Schaltaktor: KNX-Modul der Universal-Front über einem Relais). Frontfläche 60,8 statt 58,8 mm; Basis und Schulter unverändert.
 - Gehäuse: `gehaeuse/case.py` mit Parameter `STACK`; Druckdateien (Unterteil, Frontkappe, Frontblende, Tasterstößel, Aufputz) und Ansichten neu erzeugt. Abstandshülse jetzt `Abstandshuelse_24mm.stl`, Schrauben M2.5 × 30 statt × 25.

@@ -15,11 +15,11 @@ Die Basis-Firmware steckt **in der Front-Firmware** und wird von der Front selbs
 
 | Datei | Inhalt |
 | --- | --- |
-| `setup.sh` | holt die OpenKNX-Quellen in genau den Ständen des Releases 0.13.2 nach `build/`, spielt die Anpassungen ein und legt die eigene Applikation dazu (`./setup.sh ab` lässt die Applikation von AB-SmartHouse unverändert; `BUILD_BASE=1 ./setup.sh` baut auch die Basis-Firmware neu) |
+| `setup.sh` | holt die OpenKNX-Quellen in genau den Ständen des Releases 0.13.2 nach `build/` (für die eigene Applikation dazu OFM-LightManager 0.5.3 und OGM-Common 1.9.1), spielt die Anpassungen ein und legt die eigene Applikation dazu (`./setup.sh ab` lässt die Applikation von AB-SmartHouse unverändert; `BUILD_BASE=1 ./setup.sh` baut auch die Basis-Firmware neu) |
 | `base/` | Basis-Firmware für den STM32G0B1: `main.c` (ohne Betriebssystem, nur Registerzugriffe), `basis_protocol.h` (Rahmenformat, von beiden Programmen benutzt), `basis_firmware.h` (fertiges Abbild für die Front) |
 | `patches/OFM-LedModule.patch` | neue Hardwarevariante `HWDimmerBaseMCU`, Schnittstellen dafür im LED-Modul |
 | `patches/OAM-LedDimmer-AB.patch` | Platine `BOARD_OPENKNX_DIM_CV_REG_12CH` (Pins), Build-Umgebungen, Einbindung des Zusatzmoduls |
-| `app/` | eigene Applikation **LedDimmerCV12**: XML, Zusatzmodul `DimmerBaseModule` und die erzeugte `knxprod.h` |
+| `app/` | eigene Applikation **LedDimmerCV12**: XML, Zusatzmodule `DimmerBaseModule` (Basis) und `DimmerHclModule` (HCL-Zuordnung), `gen_hcl_zuordnung.py` (erzeugt `DimmerHcl.share.xml`) und die erzeugte `knxprod.h` |
 | `test/test_baseboard.cpp` | Rechnertest: Rahmen und Prüfsumme, PWM-Einteilung für 100–2000 Hz, Umrechnungen, Tastenbits, Aufspielen der Basis-Firmware |
 | `release/` | fertig gebaute Firmware (ungetestet, siehe oben) und der Bausatz für die knxprod |
 
@@ -29,7 +29,7 @@ Es gibt zwei Wege, Firmware und knxprod müssen zusammenpassen:
 
 | | Firmware | knxprod |
 | --- | --- | --- |
-| **A – eigene Applikation** (empfohlen) | `release/firmware-OKNX-DIM-12CH_eigene-Applikation-0.1.uf2` | aus `release/knxprod-bausatz.zip` erzeugen (siehe unten) |
+| **A – eigene Applikation** (empfohlen) | `release/firmware-OKNX-DIM-12CH_eigene-Applikation-0.2.uf2` | aus `release/knxprod-bausatz.zip` erzeugen (siehe unten) |
 | **B – Applikation von AB-SmartHouse** | `release/firmware-OKNX-DIM-12CH_AB-Applikation-0.13.2.uf2` | Release 0.13.2 von `OpenKNX/OAM-LedDimmer-AB` |
 
 In beiden Fällen in der ETS als **Hardware-Variante „Const. Voltage, REG, 12-fach mit Strommessung“** wählen, dann sind Messung, Frontbedienung, Netzteilspannung und Temperatur sichtbar.
@@ -51,7 +51,9 @@ Beide enthalten alle Funktionen des OpenKNX-LED-Moduls: Einzelkanal, Tunable Whi
 
 Energiezähler und Betriebsstunden werden beim Busspannungsausfall und beim Neustart gespeichert.
 
-Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.1. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
+**Ab 0.2 außerdem Human Centric Lighting:** 3 Lichtmanager (universelles OpenKNX-Modul OFM-LightManager) mit Stützpunkt-Tabellen, Astro, Außenfühler und Master/Slave über Gruppenadressen, dazu die Seite „HCL-Zuordnung“ für TW- und RGBTW-Kanäle. Beschreibung: [docs/hcl.md](../docs/hcl.md).
+
+Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.2 (ersetzt 0.1). Beim Wechsel von 0.1 auf 0.2 in der ETS die Applikation aktualisieren; bestehende Einstellungen bleiben, die Lichtmanager sind anfangs aus. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
 
 **knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: `knxprod-bausatz.zip` entpacken, `OpenKNXproducer-x64.exe` aus dem Release von `OpenKNX/OpenKNXproducer` (Ordner `tools\Windows`) dazulegen, `knxprod-erzeugen.bat` starten. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Dieser letzte Schritt ist noch nicht ausprobiert.
 
@@ -80,7 +82,7 @@ Die vorhandenen Leitungen reichen dafür: **LATCH** ist der Reset des Basis-Cont
 
 ## Noch offen
 
-- Funktionen, die MDT hat und das OpenKNX-LED-Modul nicht: **Dim2Warm, HCL, Sequenzen**. Das sind Erweiterungen der Kanal-Logik im LED-Modul, nicht der Hardware-Schicht.
+- Funktionen, die MDT hat und das OpenKNX-LED-Modul nicht: **Dim2Warm, Sequenzen**. Das sind Erweiterungen der Kanal-Logik im LED-Modul, nicht der Hardware-Schicht. HCL ist ab 0.2 enthalten (siehe oben).
 - knxprod auf einem PC mit ETS erzeugen und in der ETS prüfen (siehe oben).
 - Prüfung der Basis-Kennung (BASE_ID) und der KNX-Busspannung an den ADC-Eingängen der Front.
 - Eigenes Busobjekt für „Überstrom“ getrennt von „keine Last“ (die Front unterscheidet es bereits, siehe oben).

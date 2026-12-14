@@ -28,6 +28,23 @@ tail -n +2 OAM-LedDimmer-AB/dependencies.txt | tr -d '\r' | while read -r hash b
   echo "ok  $name @ $hash"
 done
 
+# Human Centric Lighting: universeller Lichtmanager von OpenKNX (OFM-LightManager, Zweig v1dev).
+# Er braucht die Kanalauswahl aus OGM-Common 1.9 (Release-Zweig v1, 1.9.1).
+LMG_REV="d8fb37e"                # OFM-LightManager 0.5.3, derselbe Stand wie in OAM-NeoPixel
+OGM_REV="66bc4af"                # OGM-Common 1.9.1
+if [ "${1:-}" != "ab" ]; then
+  [ -d OFM-LightManager/.git ] || git clone --branch v1dev https://github.com/OpenKNX/OFM-LightManager.git
+  git -C OFM-LightManager fetch -q origin v1dev || true
+  git -C OFM-LightManager checkout -q "$LMG_REV"
+  ln -sfn ../../OFM-LightManager OAM-LedDimmer-AB/lib/OFM-LightManager
+  git -C OGM-Common fetch -q origin v1 || true
+  git -C OGM-Common checkout -q "$OGM_REV"
+  echo "ok  OFM-LightManager @ $LMG_REV, OGM-Common @ $OGM_REV"
+fi
+# Groß-/Kleinschreibung: die Applikation bindet LEDModule.*.xml ein, die Dateien heißen LedModule.*.xml
+ln -sf LedModule.share.xml OFM-LedModule/src/LEDModule.share.xml
+ln -sf LedModule.templ.xml OFM-LedModule/src/LEDModule.templ.xml
+
 # Anpassungen für diese Hardware (Basis mit eigenem Controller)
 if ! grep -q BOARD_OPENKNX_DIM_CV_REG_12CH OAM-LedDimmer-AB/include/hardware.h; then
   git -C OAM-LedDimmer-AB apply "$HERE/patches/OAM-LedDimmer-AB.patch"
@@ -50,12 +67,12 @@ cp "$HERE/base/basis_firmware.h" OFM-LedModule/src/HWDimmer/BasisFirmware.h
 
 # Eigene Applikation: XML, erzeugte knxprod.h und das Zusatzmodul in den Bau-Ordner legen
 if [ "${1:-}" != "ab" ]; then
-  cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/
+  cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp "$HERE"/app/DimmerHclModule.h "$HERE"/app/DimmerHclModule.cpp OAM-LedDimmer-AB/src/
   cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
   echo "ok  eigene Applikation LedDimmerCV12"
 else
   git -C OAM-LedDimmer-AB checkout -q -- include/knxprod.h
-  rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp
+  rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/DimmerHclModule.*
   echo "ok  Applikation von OAM-LedDimmer-AB"
 fi
 

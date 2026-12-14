@@ -19,16 +19,18 @@
 #define ETS_ModuleId_LOG 8
 #define ETS_ModuleId_FCB 9
 #define ETS_ModuleId_DBM 10
+#define ETS_ModuleId_LMG 11
+#define ETS_ModuleId_HCZ 12
 #define MAIN_FirmwareName "LED-Dimmer CV REG 12CH"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 44
-#define MAIN_ApplicationVersion 1
+#define MAIN_ApplicationVersion 2
 #define MAIN_FirmwareRevision 0
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 17504
-#define MAIN_MaxKoNumber 1407
+#define MAIN_ParameterSize 21573
+#define MAIN_MaxKoNumber 1500
 #define MAIN_OrderNumber "OpenKnxLedDimmer12"
-#define BASE_ModuleVersion 24
+#define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
 #define LED_ModuleVersion 13
 #define SWA_ModuleVersion 3
@@ -37,6 +39,7 @@
 #define SENS_ModuleVersion 75
 #define LOG_ModuleVersion 67
 #define FCB_ModuleVersion 10
+#define LMG_ModuleVersion 5
 // Parameter with single occurrence
 
 
@@ -127,6 +130,12 @@
 #define BASE_ModuleEnabled_DBM                   111      // 1 Bit, Bit 6
 #define     BASE_ModuleEnabled_DBMMask 0x40
 #define     BASE_ModuleEnabled_DBMShift 6
+#define BASE_ModuleEnabled_LMG                   111      // 1 Bit, Bit 5
+#define     BASE_ModuleEnabled_LMGMask 0x20
+#define     BASE_ModuleEnabled_LMGShift 5
+#define BASE_ModuleEnabled_HCZ                   111      // 1 Bit, Bit 4
+#define     BASE_ModuleEnabled_HCZMask 0x10
+#define     BASE_ModuleEnabled_HCZShift 4
 
 // Zeitbasis
 #define ParamBASE_StartupDelayBase                    ((knx.paramByte(BASE_StartupDelayBase) & BASE_StartupDelayBaseMask) >> BASE_StartupDelayBaseShift)
@@ -201,6 +210,10 @@
 #define ParamBASE_ModuleEnabled_FCB                   ((bool)(knx.paramByte(BASE_ModuleEnabled_FCB) & BASE_ModuleEnabled_FCBMask))
 // DBM
 #define ParamBASE_ModuleEnabled_DBM                   ((bool)(knx.paramByte(BASE_ModuleEnabled_DBM) & BASE_ModuleEnabled_DBMMask))
+// LMG
+#define ParamBASE_ModuleEnabled_LMG                   ((bool)(knx.paramByte(BASE_ModuleEnabled_LMG) & BASE_ModuleEnabled_LMGMask))
+// HCZ
+#define ParamBASE_ModuleEnabled_HCZ                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HCZ) & BASE_ModuleEnabled_HCZMask))
 
 #define BASE_KoHeartbeat 1
 #define BASE_KoTime 2
@@ -9678,18 +9691,2288 @@
 // Betriebsstunden
 #define KoDBM_ChHours                             (knx.getGroupObject(DBM_KoCalcNumber(DBM_KoChHours)))
 
+#define LMG_LMGHCLEnable                        17535      // 8 Bits, Bit 7-0
+#define LMG_LMGHCLMasterCount                   17536      // uint8_t
+#define LMG_LMGHCLUpdateInterval                17537      // uint16_t
+#define LMG_LMGHCLFadeDuration                  17539      // uint8_t
+#define LMG_LMGHCLLockFallback                  18545      // 8 Bits, Bit 7-0
+#define LMG_LMGHCLFallbackPolicy                18542      // 8 Bits, Bit 7-0
+#define LMG_LMGHCLFallbackDurationSec           18543      // uint16_t
+#define LMG_LMGHCLFallbackReleaseTime           18547      // 16 Bits, Bit 15-0
+#define LMG_LMGSummerActiveInit                 18549      // 8 Bits, Bit 7-0
+#define LMG_LMGSummerActiveSavePower            18550      // 1 Bit, Bit 7
+#define     LMG_LMGSummerActiveSavePowerMask 0x80
+#define     LMG_LMGSummerActiveSavePowerShift 7
 
+// Lichtmanager
+#define ParamLMG_LMGHCLEnable                        (knx.paramByte(LMG_LMGHCLEnable))
+// Verfügbare Kanäle
+#define ParamLMG_LMGHCLMasterCount                   (knx.paramByte(LMG_LMGHCLMasterCount))
+// Aktualisierungsintervall (legacy)
+#define ParamLMG_LMGHCLUpdateInterval                (knx.paramWord(LMG_LMGHCLUpdateInterval))
+// Überblendzeit (legacy)
+#define ParamLMG_LMGHCLFadeDuration                  (knx.paramByte(LMG_LMGHCLFadeDuration))
+// Rückfallzeit nach Sperre
+#define ParamLMG_LMGHCLLockFallback                  (knx.paramByte(LMG_LMGHCLLockFallback))
+// Rückfallstrategie nach Sperre
+#define ParamLMG_LMGHCLFallbackPolicy                (knx.paramByte(LMG_LMGHCLFallbackPolicy))
+// Freie Rückfalldauer
+#define ParamLMG_LMGHCLFallbackDurationSec           (knx.paramWord(LMG_LMGHCLFallbackDurationSec))
+// Rückfall-Uhrzeit
+#define ParamLMG_LMGHCLFallbackReleaseTime           (knx.paramWord(LMG_LMGHCLFallbackReleaseTime))
+// Falls Vorbelegung aus dem Speicher nicht möglich oder nicht gewünscht, dann vorbelegen mit
+#define ParamLMG_LMGSummerActiveInit                 (knx.paramByte(LMG_LMGSummerActiveInit))
+// Saisonalen Zustand speichern und beim nächsten Neustart als Vorbelegung nutzen?
+#define ParamLMG_LMGSummerActiveSavePower            ((bool)(knx.paramByte(LMG_LMGSummerActiveSavePower) & LMG_LMGSummerActiveSavePowerMask))
 
-// Header generation for Module 'BASE_KommentarModule'
+#define LMG_KoLMGHCLLock 1412
+#define LMG_KoLMGHCLLockStatus 1413
+#define LMG_KoLMGHCLReleaseTrigger 1414
 
-#define BASE_KommentarModuleCount 0
-#define BASE_KommentarModuleModuleParamSize 0
-#define BASE_KommentarModuleSubmodulesParamSize 0
-#define BASE_KommentarModuleParamSize 0
-#define BASE_KommentarModuleParamOffset 17504
-#define BASE_KommentarModuleCalcIndex(index, m1) (index + BASE_KommentarModuleParamOffset + _channelIndex * BASE_KommentarModuleCount * BASE_KommentarModuleParamSize + m1 * BASE_KommentarModuleParamSize)
+// LM: Sperre (global)
+#define KoLMG_LMGHCLLock                          (knx.getGroupObject(LMG_KoLMGHCLLock))
+// LM: Status Sperre (global)
+#define KoLMG_LMGHCLLockStatus                    (knx.getGroupObject(LMG_KoLMGHCLLockStatus))
+// LM: Entsperr-Trigger (global)
+#define KoLMG_LMGHCLReleaseTrigger                (knx.getGroupObject(LMG_KoLMGHCLReleaseTrigger))
 
+#define LMG_ChannelCount 3
 
+// Parameter per channel
+#define LMG_ParamBlockOffset 18551
+#define LMG_ParamBlockSize 1000
+#define LMG_ParamCalcIndex(index) (index + LMG_ParamBlockOffset + _channelIndex * LMG_ParamBlockSize)
+
+#define LMG_CHAdaptiveActiveMode                170      // 8 Bits, Bit 7-0
+#define LMG_CHAdaptiveCeilToHCL                 171      // 8 Bits, Bit 7-0
+#define LMG_CHAdaptiveDayNightPolarity          172      // 8 Bits, Bit 7-0
+#define LMG_CHAdaptiveDeadband                  173      // uint16_t
+#define LMG_CHAdaptiveEndTime                   175      // 16 Bits, Bit 15-0
+#define LMG_CHAdaptiveKp                        180      // 8 Bits, Bit 7-0
+#define LMG_CHAdaptiveMaxLux                    181      // uint16_t
+#define LMG_CHAdaptiveMinBrightness             183      // uint8_t
+#define LMG_CHAdaptiveMinChange                 184      // uint8_t
+#define LMG_CHAdaptiveMode                      169      // 8 Bits, Bit 7-0
+#define LMG_CHAdaptiveSensorTimeout             185      // uint8_t
+#define LMG_CHAdaptiveStartTime                 186      // 16 Bits, Bit 15-0
+#define LMG_CHAdaptiveStrength                  191      // uint8_t
+#define LMG_CHDSTOffsetDays                     51      // int8_t
+#define LMG_CHFallbackDurationSec               194      // uint16_t
+#define LMG_CHFallbackPolicy                    193      // 8 Bits, Bit 7-0
+#define LMG_CHFallbackReleaseTime               196      // 16 Bits, Bit 15-0
+#define LMG_CHLockFallback                      192      // 8 Bits, Bit 7-0
+#define LMG_CHName                               0      // char*, 25 Byte
+#define     LMG_CHNameLength 25
+#define LMG_CHActive                            25      // 1 Bit, Bit 7
+#define     LMG_CHActiveMask 0x80
+#define     LMG_CHActiveShift 7
+#define LMG_CHDisabled                          25      // 1 Bit, Bit 6
+#define     LMG_CHDisabledMask 0x40
+#define     LMG_CHDisabledShift 6
+#define LMG_CHIntegrationMode                   201      // 2 Bits, Bit 7-6
+#define     LMG_CHIntegrationModeMask 0xC0
+#define     LMG_CHIntegrationModeShift 6
+#define LMG_CHBusStatusEnable                   201      // 1 Bit, Bit 5
+#define     LMG_CHBusStatusEnableMask 0x20
+#define     LMG_CHBusStatusEnableShift 5
+#define LMG_CHStatusKoOutput                    201      // 3 Bits, Bit 4-2
+#define     LMG_CHStatusKoOutputMask 0x1C
+#define     LMG_CHStatusKoOutputShift 2
+#define LMG_CHUpdateInterval                    198      // uint16_t
+#define LMG_CHFadeDuration                      200      // uint8_t
+#define LMG_CHSunrise                           31      // 16 Bits, Bit 15-0
+#define LMG_CHSunset                            38      // 16 Bits, Bit 15-0
+#define LMG_CHHclAxes                           205      // 8 Bits, Bit 7-0
+#define LMG_CHHclTimeWindow                     206      // 8 Bits, Bit 7-0
+#define LMG_CHPreviewEnable                     207      // 1 Bit, Bit 7
+#define     LMG_CHPreviewEnableMask 0x80
+#define     LMG_CHPreviewEnableShift 7
+#define LMG_CHLookAheadMinutes                  208      // uint8_t
+#define LMG_CHProgressEnable                    209      // 1 Bit, Bit 7
+#define     LMG_CHProgressEnableMask 0x80
+#define     LMG_CHProgressEnableShift 7
+#define LMG_CHProfileCount                      210      // 8 Bits, Bit 7-0
+#define LMG_CHUseLock                           211      // 8 Bits, Bit 7-0
+#define LMG_CHUseAdaptive                       212      // 1 Bit, Bit 7
+#define     LMG_CHUseAdaptiveMask 0x80
+#define     LMG_CHUseAdaptiveShift 7
+#define LMG_CHDayNightSource                    213      // 8 Bits, Bit 7-0
+#define LMG_CHExtColorTempSource                214      // 8 Bits, Bit 7-0
+#define LMG_CHExtColorTempDpt                   215      // 8 Bits, Bit 7-0
+#define LMG_CHExtBrightnessSource               216      // 8 Bits, Bit 7-0
+#define LMG_CHExtBrightnessDpt                  217      // 8 Bits, Bit 7-0
+#define LMG_CHExtFallbackTimeoutSec             218      // uint16_t
+#define LMG_CHExtKelvinMin                      220      // uint16_t
+#define LMG_CHExtKelvinMax                      222      // uint16_t
+#define LMG_CHExtLuxMax                         224      // uint16_t
+#define LMG_CHSeasonSource                      226      // 8 Bits, Bit 7-0
+#define LMG_CHSeasonOffsetDays                  227      // int8_t
+#define LMG_CHSummerStartMonth                  229      // 8 Bits, Bit 7-0
+#define LMG_CHSummerStartDay                    228      // uint8_t
+#define LMG_CHSummerEndMonth                    231      // 8 Bits, Bit 7-0
+#define LMG_CHSummerEndDay                      230      // uint8_t
+#define LMG_CHUseDayNightSlew                   232      // 1 Bit, Bit 7
+#define     LMG_CHUseDayNightSlewMask 0x80
+#define     LMG_CHUseDayNightSlewShift 7
+#define LMG_CHSlewRateDay                       233      // uint16_t
+#define LMG_CHSlewRateNight                     235      // uint16_t
+#define LMG_CHAstroSource                       237      // 8 Bits, Bit 7-0
+#define LMG_CHSlewRateBrightness                238      // uint8_t
+#define LMG_CHP1_Active                         239      // 1 Bit, Bit 7
+#define     LMG_CHP1_ActiveMask 0x80
+#define     LMG_CHP1_ActiveShift 7
+#define LMG_CHP1_Name                           240      // char*, 16 Byte
+#define     LMG_CHP1_NameLength 16
+#define LMG_CHP1_DayMo                          256      // 1 Bit, Bit 7
+#define     LMG_CHP1_DayMoMask 0x80
+#define     LMG_CHP1_DayMoShift 7
+#define LMG_CHP1_DayDi                          256      // 1 Bit, Bit 6
+#define     LMG_CHP1_DayDiMask 0x40
+#define     LMG_CHP1_DayDiShift 6
+#define LMG_CHP1_DayMi                          256      // 1 Bit, Bit 5
+#define     LMG_CHP1_DayMiMask 0x20
+#define     LMG_CHP1_DayMiShift 5
+#define LMG_CHP1_DayDo                          256      // 1 Bit, Bit 4
+#define     LMG_CHP1_DayDoMask 0x10
+#define     LMG_CHP1_DayDoShift 4
+#define LMG_CHP1_DayFr                          256      // 1 Bit, Bit 3
+#define     LMG_CHP1_DayFrMask 0x08
+#define     LMG_CHP1_DayFrShift 3
+#define LMG_CHP1_DaySa                          256      // 1 Bit, Bit 2
+#define     LMG_CHP1_DaySaMask 0x04
+#define     LMG_CHP1_DaySaShift 2
+#define LMG_CHP1_DaySo                          256      // 1 Bit, Bit 1
+#define     LMG_CHP1_DaySoMask 0x02
+#define     LMG_CHP1_DaySoShift 1
+#define LMG_CHP1_DayUrl                         256      // 1 Bit, Bit 0
+#define     LMG_CHP1_DayUrlMask 0x01
+#define     LMG_CHP1_DayUrlShift 0
+#define LMG_CHP1_DayFei                         257      // 1 Bit, Bit 7
+#define     LMG_CHP1_DayFeiMask 0x80
+#define     LMG_CHP1_DayFeiShift 7
+#define LMG_CHP1_SPCount                        258      // 8 Bits, Bit 7-0
+#define LMG_CHP2_Active                         259      // 1 Bit, Bit 7
+#define     LMG_CHP2_ActiveMask 0x80
+#define     LMG_CHP2_ActiveShift 7
+#define LMG_CHP2_Name                           260      // char*, 16 Byte
+#define     LMG_CHP2_NameLength 16
+#define LMG_CHP2_DayMo                          276      // 1 Bit, Bit 7
+#define     LMG_CHP2_DayMoMask 0x80
+#define     LMG_CHP2_DayMoShift 7
+#define LMG_CHP2_DayDi                          276      // 1 Bit, Bit 6
+#define     LMG_CHP2_DayDiMask 0x40
+#define     LMG_CHP2_DayDiShift 6
+#define LMG_CHP2_DayMi                          276      // 1 Bit, Bit 5
+#define     LMG_CHP2_DayMiMask 0x20
+#define     LMG_CHP2_DayMiShift 5
+#define LMG_CHP2_DayDo                          276      // 1 Bit, Bit 4
+#define     LMG_CHP2_DayDoMask 0x10
+#define     LMG_CHP2_DayDoShift 4
+#define LMG_CHP2_DayFr                          276      // 1 Bit, Bit 3
+#define     LMG_CHP2_DayFrMask 0x08
+#define     LMG_CHP2_DayFrShift 3
+#define LMG_CHP2_DaySa                          276      // 1 Bit, Bit 2
+#define     LMG_CHP2_DaySaMask 0x04
+#define     LMG_CHP2_DaySaShift 2
+#define LMG_CHP2_DaySo                          276      // 1 Bit, Bit 1
+#define     LMG_CHP2_DaySoMask 0x02
+#define     LMG_CHP2_DaySoShift 1
+#define LMG_CHP2_DayUrl                         276      // 1 Bit, Bit 0
+#define     LMG_CHP2_DayUrlMask 0x01
+#define     LMG_CHP2_DayUrlShift 0
+#define LMG_CHP2_DayFei                         277      // 1 Bit, Bit 7
+#define     LMG_CHP2_DayFeiMask 0x80
+#define     LMG_CHP2_DayFeiShift 7
+#define LMG_CHP2_SPCount                        278      // 8 Bits, Bit 7-0
+#define LMG_CHP3_Active                         279      // 1 Bit, Bit 7
+#define     LMG_CHP3_ActiveMask 0x80
+#define     LMG_CHP3_ActiveShift 7
+#define LMG_CHP3_Name                           280      // char*, 16 Byte
+#define     LMG_CHP3_NameLength 16
+#define LMG_CHP3_DayMo                          296      // 1 Bit, Bit 7
+#define     LMG_CHP3_DayMoMask 0x80
+#define     LMG_CHP3_DayMoShift 7
+#define LMG_CHP3_DayDi                          296      // 1 Bit, Bit 6
+#define     LMG_CHP3_DayDiMask 0x40
+#define     LMG_CHP3_DayDiShift 6
+#define LMG_CHP3_DayMi                          296      // 1 Bit, Bit 5
+#define     LMG_CHP3_DayMiMask 0x20
+#define     LMG_CHP3_DayMiShift 5
+#define LMG_CHP3_DayDo                          296      // 1 Bit, Bit 4
+#define     LMG_CHP3_DayDoMask 0x10
+#define     LMG_CHP3_DayDoShift 4
+#define LMG_CHP3_DayFr                          296      // 1 Bit, Bit 3
+#define     LMG_CHP3_DayFrMask 0x08
+#define     LMG_CHP3_DayFrShift 3
+#define LMG_CHP3_DaySa                          296      // 1 Bit, Bit 2
+#define     LMG_CHP3_DaySaMask 0x04
+#define     LMG_CHP3_DaySaShift 2
+#define LMG_CHP3_DaySo                          296      // 1 Bit, Bit 1
+#define     LMG_CHP3_DaySoMask 0x02
+#define     LMG_CHP3_DaySoShift 1
+#define LMG_CHP3_DayUrl                         296      // 1 Bit, Bit 0
+#define     LMG_CHP3_DayUrlMask 0x01
+#define     LMG_CHP3_DayUrlShift 0
+#define LMG_CHP3_DayFei                         297      // 1 Bit, Bit 7
+#define     LMG_CHP3_DayFeiMask 0x80
+#define     LMG_CHP3_DayFeiShift 7
+#define LMG_CHP3_SPCount                        298      // 8 Bits, Bit 7-0
+#define LMG_CHP4_Active                         299      // 1 Bit, Bit 7
+#define     LMG_CHP4_ActiveMask 0x80
+#define     LMG_CHP4_ActiveShift 7
+#define LMG_CHP4_Name                           300      // char*, 16 Byte
+#define     LMG_CHP4_NameLength 16
+#define LMG_CHP4_DayMo                          316      // 1 Bit, Bit 7
+#define     LMG_CHP4_DayMoMask 0x80
+#define     LMG_CHP4_DayMoShift 7
+#define LMG_CHP4_DayDi                          316      // 1 Bit, Bit 6
+#define     LMG_CHP4_DayDiMask 0x40
+#define     LMG_CHP4_DayDiShift 6
+#define LMG_CHP4_DayMi                          316      // 1 Bit, Bit 5
+#define     LMG_CHP4_DayMiMask 0x20
+#define     LMG_CHP4_DayMiShift 5
+#define LMG_CHP4_DayDo                          316      // 1 Bit, Bit 4
+#define     LMG_CHP4_DayDoMask 0x10
+#define     LMG_CHP4_DayDoShift 4
+#define LMG_CHP4_DayFr                          316      // 1 Bit, Bit 3
+#define     LMG_CHP4_DayFrMask 0x08
+#define     LMG_CHP4_DayFrShift 3
+#define LMG_CHP4_DaySa                          316      // 1 Bit, Bit 2
+#define     LMG_CHP4_DaySaMask 0x04
+#define     LMG_CHP4_DaySaShift 2
+#define LMG_CHP4_DaySo                          316      // 1 Bit, Bit 1
+#define     LMG_CHP4_DaySoMask 0x02
+#define     LMG_CHP4_DaySoShift 1
+#define LMG_CHP4_DayUrl                         316      // 1 Bit, Bit 0
+#define     LMG_CHP4_DayUrlMask 0x01
+#define     LMG_CHP4_DayUrlShift 0
+#define LMG_CHP4_DayFei                         317      // 1 Bit, Bit 7
+#define     LMG_CHP4_DayFeiMask 0x80
+#define     LMG_CHP4_DayFeiShift 7
+#define LMG_CHP1_SeasonFilter                   257      // 2 Bits, Bit 6-5
+#define     LMG_CHP1_SeasonFilterMask 0x60
+#define     LMG_CHP1_SeasonFilterShift 5
+#define LMG_CHP2_SeasonFilter                   277      // 2 Bits, Bit 6-5
+#define     LMG_CHP2_SeasonFilterMask 0x60
+#define     LMG_CHP2_SeasonFilterShift 5
+#define LMG_CHP3_SeasonFilter                   297      // 2 Bits, Bit 6-5
+#define     LMG_CHP3_SeasonFilterMask 0x60
+#define     LMG_CHP3_SeasonFilterShift 5
+#define LMG_CHP4_SeasonFilter                   317      // 2 Bits, Bit 6-5
+#define     LMG_CHP4_SeasonFilterMask 0x60
+#define     LMG_CHP4_SeasonFilterShift 5
+#define LMG_CHP4_SPCount                        318      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_Active                     319      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP1_ActiveMask 0x80
+#define     LMG_CHP1_SP1_ActiveShift 7
+#define LMG_CHP1_SP1_AnchorType                 320      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_Hour                       321      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_Minute                     322      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_OffsetMinutes              323      // int16_t
+#define LMG_CHP1_SP1_ClampMode                  325      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_ClampHour                  326      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_ClampMinute                327      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_Kelvin                     328      // uint16_t
+#define LMG_CHP1_SP1_Brightness                 330      // float (4 Byte)
+#define LMG_CHP1_SP1_ExtColorTempMode           334      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP1_ExtMixPercent              335      // uint8_t
+#define LMG_CHP1_SP2_Active                     336      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP2_ActiveMask 0x80
+#define     LMG_CHP1_SP2_ActiveShift 7
+#define LMG_CHP1_SP2_AnchorType                 337      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP2_Hour                       338      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP2_Minute                     339      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP2_OffsetMinutes              340      // int16_t
+#define LMG_CHP1_SP2_ClampMode                  342      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP2_ClampHour                  343      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP2_ClampMinute                344      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP2_Kelvin                     345      // uint16_t
+#define LMG_CHP1_SP2_Brightness                 347      // float (4 Byte)
+#define LMG_CHP1_SP2_ExtColorTempMode           351      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP2_ExtMixPercent              352      // uint8_t
+#define LMG_CHP1_SP3_Active                     353      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP3_ActiveMask 0x80
+#define     LMG_CHP1_SP3_ActiveShift 7
+#define LMG_CHP1_SP3_AnchorType                 354      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP3_Hour                       355      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP3_Minute                     356      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP3_OffsetMinutes              357      // int16_t
+#define LMG_CHP1_SP3_ClampMode                  359      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP3_ClampHour                  360      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP3_ClampMinute                361      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP3_Kelvin                     362      // uint16_t
+#define LMG_CHP1_SP3_Brightness                 364      // float (4 Byte)
+#define LMG_CHP1_SP3_ExtColorTempMode           368      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP3_ExtMixPercent              369      // uint8_t
+#define LMG_CHP1_SP4_Active                     370      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP4_ActiveMask 0x80
+#define     LMG_CHP1_SP4_ActiveShift 7
+#define LMG_CHP1_SP4_AnchorType                 371      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP4_Hour                       372      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP4_Minute                     373      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP4_OffsetMinutes              374      // int16_t
+#define LMG_CHP1_SP4_ClampMode                  376      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP4_ClampHour                  377      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP4_ClampMinute                378      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP4_Kelvin                     379      // uint16_t
+#define LMG_CHP1_SP4_Brightness                 381      // float (4 Byte)
+#define LMG_CHP1_SP4_ExtColorTempMode           385      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP4_ExtMixPercent              386      // uint8_t
+#define LMG_CHP1_SP5_Active                     387      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP5_ActiveMask 0x80
+#define     LMG_CHP1_SP5_ActiveShift 7
+#define LMG_CHP1_SP5_AnchorType                 388      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP5_Hour                       389      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP5_Minute                     390      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP5_OffsetMinutes              391      // int16_t
+#define LMG_CHP1_SP5_ClampMode                  393      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP5_ClampHour                  394      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP5_ClampMinute                395      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP5_Kelvin                     396      // uint16_t
+#define LMG_CHP1_SP5_Brightness                 398      // float (4 Byte)
+#define LMG_CHP1_SP5_ExtColorTempMode           402      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP5_ExtMixPercent              403      // uint8_t
+#define LMG_CHP1_SP6_Active                     404      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP6_ActiveMask 0x80
+#define     LMG_CHP1_SP6_ActiveShift 7
+#define LMG_CHP1_SP6_AnchorType                 405      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP6_Hour                       406      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP6_Minute                     407      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP6_OffsetMinutes              408      // int16_t
+#define LMG_CHP1_SP6_ClampMode                  410      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP6_ClampHour                  411      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP6_ClampMinute                412      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP6_Kelvin                     413      // uint16_t
+#define LMG_CHP1_SP6_Brightness                 415      // float (4 Byte)
+#define LMG_CHP1_SP6_ExtColorTempMode           419      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP6_ExtMixPercent              420      // uint8_t
+#define LMG_CHP1_SP7_Active                     421      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP7_ActiveMask 0x80
+#define     LMG_CHP1_SP7_ActiveShift 7
+#define LMG_CHP1_SP7_AnchorType                 422      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP7_Hour                       423      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP7_Minute                     424      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP7_OffsetMinutes              425      // int16_t
+#define LMG_CHP1_SP7_ClampMode                  427      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP7_ClampHour                  428      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP7_ClampMinute                429      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP7_Kelvin                     430      // uint16_t
+#define LMG_CHP1_SP7_Brightness                 432      // float (4 Byte)
+#define LMG_CHP1_SP7_ExtColorTempMode           436      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP7_ExtMixPercent              437      // uint8_t
+#define LMG_CHP1_SP8_Active                     438      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP8_ActiveMask 0x80
+#define     LMG_CHP1_SP8_ActiveShift 7
+#define LMG_CHP1_SP8_AnchorType                 439      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP8_Hour                       440      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP8_Minute                     441      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP8_OffsetMinutes              442      // int16_t
+#define LMG_CHP1_SP8_ClampMode                  444      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP8_ClampHour                  445      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP8_ClampMinute                446      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP8_Kelvin                     447      // uint16_t
+#define LMG_CHP1_SP8_Brightness                 449      // float (4 Byte)
+#define LMG_CHP1_SP8_ExtColorTempMode           453      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP8_ExtMixPercent              454      // uint8_t
+#define LMG_CHP1_SP9_Active                     455      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP9_ActiveMask 0x80
+#define     LMG_CHP1_SP9_ActiveShift 7
+#define LMG_CHP1_SP9_AnchorType                 456      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP9_Hour                       457      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP9_Minute                     458      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP9_OffsetMinutes              459      // int16_t
+#define LMG_CHP1_SP9_ClampMode                  461      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP9_ClampHour                  462      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP9_ClampMinute                463      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP9_Kelvin                     464      // uint16_t
+#define LMG_CHP1_SP9_Brightness                 466      // float (4 Byte)
+#define LMG_CHP1_SP9_ExtColorTempMode           470      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP9_ExtMixPercent              471      // uint8_t
+#define LMG_CHP1_SP10_Active                    472      // 1 Bit, Bit 7
+#define     LMG_CHP1_SP10_ActiveMask 0x80
+#define     LMG_CHP1_SP10_ActiveShift 7
+#define LMG_CHP1_SP10_AnchorType                473      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP10_Hour                      474      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP10_Minute                    475      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP10_OffsetMinutes             476      // int16_t
+#define LMG_CHP1_SP10_ClampMode                 478      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP10_ClampHour                 479      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP10_ClampMinute               480      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP10_Kelvin                    481      // uint16_t
+#define LMG_CHP1_SP10_Brightness                483      // float (4 Byte)
+#define LMG_CHP1_SP10_ExtColorTempMode          487      // 8 Bits, Bit 7-0
+#define LMG_CHP1_SP10_ExtMixPercent             488      // uint8_t
+#define LMG_CHP2_SP1_Active                     489      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP1_ActiveMask 0x80
+#define     LMG_CHP2_SP1_ActiveShift 7
+#define LMG_CHP2_SP1_AnchorType                 490      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP1_Hour                       491      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP1_Minute                     492      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP1_OffsetMinutes              493      // int16_t
+#define LMG_CHP2_SP1_ClampMode                  495      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP1_ClampHour                  496      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP1_ClampMinute                497      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP1_Kelvin                     498      // uint16_t
+#define LMG_CHP2_SP1_Brightness                 500      // float (4 Byte)
+#define LMG_CHP2_SP1_ExtColorTempMode           504      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP1_ExtMixPercent              505      // uint8_t
+#define LMG_CHP2_SP2_Active                     506      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP2_ActiveMask 0x80
+#define     LMG_CHP2_SP2_ActiveShift 7
+#define LMG_CHP2_SP2_AnchorType                 507      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP2_Hour                       508      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP2_Minute                     509      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP2_OffsetMinutes              510      // int16_t
+#define LMG_CHP2_SP2_ClampMode                  512      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP2_ClampHour                  513      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP2_ClampMinute                514      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP2_Kelvin                     515      // uint16_t
+#define LMG_CHP2_SP2_Brightness                 517      // float (4 Byte)
+#define LMG_CHP2_SP2_ExtColorTempMode           521      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP2_ExtMixPercent              522      // uint8_t
+#define LMG_CHP2_SP3_Active                     523      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP3_ActiveMask 0x80
+#define     LMG_CHP2_SP3_ActiveShift 7
+#define LMG_CHP2_SP3_AnchorType                 524      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP3_Hour                       525      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP3_Minute                     526      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP3_OffsetMinutes              527      // int16_t
+#define LMG_CHP2_SP3_ClampMode                  529      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP3_ClampHour                  530      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP3_ClampMinute                531      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP3_Kelvin                     532      // uint16_t
+#define LMG_CHP2_SP3_Brightness                 534      // float (4 Byte)
+#define LMG_CHP2_SP3_ExtColorTempMode           538      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP3_ExtMixPercent              539      // uint8_t
+#define LMG_CHP2_SP4_Active                     540      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP4_ActiveMask 0x80
+#define     LMG_CHP2_SP4_ActiveShift 7
+#define LMG_CHP2_SP4_AnchorType                 541      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP4_Hour                       542      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP4_Minute                     543      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP4_OffsetMinutes              544      // int16_t
+#define LMG_CHP2_SP4_ClampMode                  546      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP4_ClampHour                  547      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP4_ClampMinute                548      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP4_Kelvin                     549      // uint16_t
+#define LMG_CHP2_SP4_Brightness                 551      // float (4 Byte)
+#define LMG_CHP2_SP4_ExtColorTempMode           555      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP4_ExtMixPercent              556      // uint8_t
+#define LMG_CHP2_SP5_Active                     557      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP5_ActiveMask 0x80
+#define     LMG_CHP2_SP5_ActiveShift 7
+#define LMG_CHP2_SP5_AnchorType                 558      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP5_Hour                       559      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP5_Minute                     560      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP5_OffsetMinutes              561      // int16_t
+#define LMG_CHP2_SP5_ClampMode                  563      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP5_ClampHour                  564      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP5_ClampMinute                565      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP5_Kelvin                     566      // uint16_t
+#define LMG_CHP2_SP5_Brightness                 568      // float (4 Byte)
+#define LMG_CHP2_SP5_ExtColorTempMode           572      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP5_ExtMixPercent              573      // uint8_t
+#define LMG_CHP2_SP6_Active                     574      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP6_ActiveMask 0x80
+#define     LMG_CHP2_SP6_ActiveShift 7
+#define LMG_CHP2_SP6_AnchorType                 575      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP6_Hour                       576      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP6_Minute                     577      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP6_OffsetMinutes              578      // int16_t
+#define LMG_CHP2_SP6_ClampMode                  580      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP6_ClampHour                  581      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP6_ClampMinute                582      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP6_Kelvin                     583      // uint16_t
+#define LMG_CHP2_SP6_Brightness                 585      // float (4 Byte)
+#define LMG_CHP2_SP6_ExtColorTempMode           589      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP6_ExtMixPercent              590      // uint8_t
+#define LMG_CHP2_SP7_Active                     591      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP7_ActiveMask 0x80
+#define     LMG_CHP2_SP7_ActiveShift 7
+#define LMG_CHP2_SP7_AnchorType                 592      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP7_Hour                       593      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP7_Minute                     594      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP7_OffsetMinutes              595      // int16_t
+#define LMG_CHP2_SP7_ClampMode                  597      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP7_ClampHour                  598      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP7_ClampMinute                599      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP7_Kelvin                     600      // uint16_t
+#define LMG_CHP2_SP7_Brightness                 602      // float (4 Byte)
+#define LMG_CHP2_SP7_ExtColorTempMode           606      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP7_ExtMixPercent              607      // uint8_t
+#define LMG_CHP2_SP8_Active                     608      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP8_ActiveMask 0x80
+#define     LMG_CHP2_SP8_ActiveShift 7
+#define LMG_CHP2_SP8_AnchorType                 609      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP8_Hour                       610      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP8_Minute                     611      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP8_OffsetMinutes              612      // int16_t
+#define LMG_CHP2_SP8_ClampMode                  614      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP8_ClampHour                  615      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP8_ClampMinute                616      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP8_Kelvin                     617      // uint16_t
+#define LMG_CHP2_SP8_Brightness                 619      // float (4 Byte)
+#define LMG_CHP2_SP8_ExtColorTempMode           623      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP8_ExtMixPercent              624      // uint8_t
+#define LMG_CHP2_SP9_Active                     625      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP9_ActiveMask 0x80
+#define     LMG_CHP2_SP9_ActiveShift 7
+#define LMG_CHP2_SP9_AnchorType                 626      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP9_Hour                       627      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP9_Minute                     628      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP9_OffsetMinutes              629      // int16_t
+#define LMG_CHP2_SP9_ClampMode                  631      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP9_ClampHour                  632      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP9_ClampMinute                633      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP9_Kelvin                     634      // uint16_t
+#define LMG_CHP2_SP9_Brightness                 636      // float (4 Byte)
+#define LMG_CHP2_SP9_ExtColorTempMode           640      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP9_ExtMixPercent              641      // uint8_t
+#define LMG_CHP2_SP10_Active                    642      // 1 Bit, Bit 7
+#define     LMG_CHP2_SP10_ActiveMask 0x80
+#define     LMG_CHP2_SP10_ActiveShift 7
+#define LMG_CHP2_SP10_AnchorType                643      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP10_Hour                      644      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP10_Minute                    645      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP10_OffsetMinutes             646      // int16_t
+#define LMG_CHP2_SP10_ClampMode                 648      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP10_ClampHour                 649      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP10_ClampMinute               650      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP10_Kelvin                    651      // uint16_t
+#define LMG_CHP2_SP10_Brightness                653      // float (4 Byte)
+#define LMG_CHP2_SP10_ExtColorTempMode          657      // 8 Bits, Bit 7-0
+#define LMG_CHP2_SP10_ExtMixPercent             658      // uint8_t
+#define LMG_CHP3_SP1_Active                     659      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP1_ActiveMask 0x80
+#define     LMG_CHP3_SP1_ActiveShift 7
+#define LMG_CHP3_SP1_AnchorType                 660      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP1_Hour                       661      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP1_Minute                     662      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP1_OffsetMinutes              663      // int16_t
+#define LMG_CHP3_SP1_ClampMode                  665      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP1_ClampHour                  666      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP1_ClampMinute                667      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP1_Kelvin                     668      // uint16_t
+#define LMG_CHP3_SP1_Brightness                 670      // float (4 Byte)
+#define LMG_CHP3_SP1_ExtColorTempMode           674      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP1_ExtMixPercent              675      // uint8_t
+#define LMG_CHP3_SP2_Active                     676      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP2_ActiveMask 0x80
+#define     LMG_CHP3_SP2_ActiveShift 7
+#define LMG_CHP3_SP2_AnchorType                 677      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP2_Hour                       678      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP2_Minute                     679      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP2_OffsetMinutes              680      // int16_t
+#define LMG_CHP3_SP2_ClampMode                  682      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP2_ClampHour                  683      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP2_ClampMinute                684      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP2_Kelvin                     685      // uint16_t
+#define LMG_CHP3_SP2_Brightness                 687      // float (4 Byte)
+#define LMG_CHP3_SP2_ExtColorTempMode           691      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP2_ExtMixPercent              692      // uint8_t
+#define LMG_CHP3_SP3_Active                     693      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP3_ActiveMask 0x80
+#define     LMG_CHP3_SP3_ActiveShift 7
+#define LMG_CHP3_SP3_AnchorType                 694      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP3_Hour                       695      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP3_Minute                     696      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP3_OffsetMinutes              697      // int16_t
+#define LMG_CHP3_SP3_ClampMode                  699      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP3_ClampHour                  700      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP3_ClampMinute                701      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP3_Kelvin                     702      // uint16_t
+#define LMG_CHP3_SP3_Brightness                 704      // float (4 Byte)
+#define LMG_CHP3_SP3_ExtColorTempMode           708      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP3_ExtMixPercent              709      // uint8_t
+#define LMG_CHP3_SP4_Active                     710      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP4_ActiveMask 0x80
+#define     LMG_CHP3_SP4_ActiveShift 7
+#define LMG_CHP3_SP4_AnchorType                 711      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP4_Hour                       712      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP4_Minute                     713      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP4_OffsetMinutes              714      // int16_t
+#define LMG_CHP3_SP4_ClampMode                  716      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP4_ClampHour                  717      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP4_ClampMinute                718      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP4_Kelvin                     719      // uint16_t
+#define LMG_CHP3_SP4_Brightness                 721      // float (4 Byte)
+#define LMG_CHP3_SP4_ExtColorTempMode           725      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP4_ExtMixPercent              726      // uint8_t
+#define LMG_CHP3_SP5_Active                     727      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP5_ActiveMask 0x80
+#define     LMG_CHP3_SP5_ActiveShift 7
+#define LMG_CHP3_SP5_AnchorType                 728      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP5_Hour                       729      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP5_Minute                     730      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP5_OffsetMinutes              731      // int16_t
+#define LMG_CHP3_SP5_ClampMode                  733      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP5_ClampHour                  734      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP5_ClampMinute                735      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP5_Kelvin                     736      // uint16_t
+#define LMG_CHP3_SP5_Brightness                 738      // float (4 Byte)
+#define LMG_CHP3_SP5_ExtColorTempMode           742      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP5_ExtMixPercent              743      // uint8_t
+#define LMG_CHP3_SP6_Active                     744      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP6_ActiveMask 0x80
+#define     LMG_CHP3_SP6_ActiveShift 7
+#define LMG_CHP3_SP6_AnchorType                 745      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP6_Hour                       746      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP6_Minute                     747      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP6_OffsetMinutes              748      // int16_t
+#define LMG_CHP3_SP6_ClampMode                  750      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP6_ClampHour                  751      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP6_ClampMinute                752      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP6_Kelvin                     753      // uint16_t
+#define LMG_CHP3_SP6_Brightness                 755      // float (4 Byte)
+#define LMG_CHP3_SP6_ExtColorTempMode           759      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP6_ExtMixPercent              760      // uint8_t
+#define LMG_CHP3_SP7_Active                     761      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP7_ActiveMask 0x80
+#define     LMG_CHP3_SP7_ActiveShift 7
+#define LMG_CHP3_SP7_AnchorType                 762      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP7_Hour                       763      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP7_Minute                     764      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP7_OffsetMinutes              765      // int16_t
+#define LMG_CHP3_SP7_ClampMode                  767      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP7_ClampHour                  768      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP7_ClampMinute                769      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP7_Kelvin                     770      // uint16_t
+#define LMG_CHP3_SP7_Brightness                 772      // float (4 Byte)
+#define LMG_CHP3_SP7_ExtColorTempMode           776      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP7_ExtMixPercent              777      // uint8_t
+#define LMG_CHP3_SP8_Active                     778      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP8_ActiveMask 0x80
+#define     LMG_CHP3_SP8_ActiveShift 7
+#define LMG_CHP3_SP8_AnchorType                 779      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP8_Hour                       780      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP8_Minute                     781      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP8_OffsetMinutes              782      // int16_t
+#define LMG_CHP3_SP8_ClampMode                  784      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP8_ClampHour                  785      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP8_ClampMinute                786      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP8_Kelvin                     787      // uint16_t
+#define LMG_CHP3_SP8_Brightness                 789      // float (4 Byte)
+#define LMG_CHP3_SP8_ExtColorTempMode           793      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP8_ExtMixPercent              794      // uint8_t
+#define LMG_CHP3_SP9_Active                     795      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP9_ActiveMask 0x80
+#define     LMG_CHP3_SP9_ActiveShift 7
+#define LMG_CHP3_SP9_AnchorType                 796      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP9_Hour                       797      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP9_Minute                     798      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP9_OffsetMinutes              799      // int16_t
+#define LMG_CHP3_SP9_ClampMode                  801      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP9_ClampHour                  802      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP9_ClampMinute                803      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP9_Kelvin                     804      // uint16_t
+#define LMG_CHP3_SP9_Brightness                 806      // float (4 Byte)
+#define LMG_CHP3_SP9_ExtColorTempMode           810      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP9_ExtMixPercent              811      // uint8_t
+#define LMG_CHP3_SP10_Active                    812      // 1 Bit, Bit 7
+#define     LMG_CHP3_SP10_ActiveMask 0x80
+#define     LMG_CHP3_SP10_ActiveShift 7
+#define LMG_CHP3_SP10_AnchorType                813      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP10_Hour                      814      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP10_Minute                    815      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP10_OffsetMinutes             816      // int16_t
+#define LMG_CHP3_SP10_ClampMode                 818      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP10_ClampHour                 819      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP10_ClampMinute               820      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP10_Kelvin                    821      // uint16_t
+#define LMG_CHP3_SP10_Brightness                823      // float (4 Byte)
+#define LMG_CHP3_SP10_ExtColorTempMode          827      // 8 Bits, Bit 7-0
+#define LMG_CHP3_SP10_ExtMixPercent             828      // uint8_t
+#define LMG_CHP4_SP1_Active                     829      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP1_ActiveMask 0x80
+#define     LMG_CHP4_SP1_ActiveShift 7
+#define LMG_CHP4_SP1_AnchorType                 830      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP1_Hour                       831      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP1_Minute                     832      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP1_OffsetMinutes              833      // int16_t
+#define LMG_CHP4_SP1_ClampMode                  835      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP1_ClampHour                  836      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP1_ClampMinute                837      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP1_Kelvin                     838      // uint16_t
+#define LMG_CHP4_SP1_Brightness                 840      // float (4 Byte)
+#define LMG_CHP4_SP1_ExtColorTempMode           844      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP1_ExtMixPercent              845      // uint8_t
+#define LMG_CHP4_SP2_Active                     846      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP2_ActiveMask 0x80
+#define     LMG_CHP4_SP2_ActiveShift 7
+#define LMG_CHP4_SP2_AnchorType                 847      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP2_Hour                       848      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP2_Minute                     849      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP2_OffsetMinutes              850      // int16_t
+#define LMG_CHP4_SP2_ClampMode                  852      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP2_ClampHour                  853      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP2_ClampMinute                854      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP2_Kelvin                     855      // uint16_t
+#define LMG_CHP4_SP2_Brightness                 857      // float (4 Byte)
+#define LMG_CHP4_SP2_ExtColorTempMode           861      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP2_ExtMixPercent              862      // uint8_t
+#define LMG_CHP4_SP3_Active                     863      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP3_ActiveMask 0x80
+#define     LMG_CHP4_SP3_ActiveShift 7
+#define LMG_CHP4_SP3_AnchorType                 864      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP3_Hour                       865      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP3_Minute                     866      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP3_OffsetMinutes              867      // int16_t
+#define LMG_CHP4_SP3_ClampMode                  869      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP3_ClampHour                  870      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP3_ClampMinute                871      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP3_Kelvin                     872      // uint16_t
+#define LMG_CHP4_SP3_Brightness                 874      // float (4 Byte)
+#define LMG_CHP4_SP3_ExtColorTempMode           878      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP3_ExtMixPercent              879      // uint8_t
+#define LMG_CHP4_SP4_Active                     880      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP4_ActiveMask 0x80
+#define     LMG_CHP4_SP4_ActiveShift 7
+#define LMG_CHP4_SP4_AnchorType                 881      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP4_Hour                       882      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP4_Minute                     883      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP4_OffsetMinutes              884      // int16_t
+#define LMG_CHP4_SP4_ClampMode                  886      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP4_ClampHour                  887      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP4_ClampMinute                888      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP4_Kelvin                     889      // uint16_t
+#define LMG_CHP4_SP4_Brightness                 891      // float (4 Byte)
+#define LMG_CHP4_SP4_ExtColorTempMode           895      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP4_ExtMixPercent              896      // uint8_t
+#define LMG_CHP4_SP5_Active                     897      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP5_ActiveMask 0x80
+#define     LMG_CHP4_SP5_ActiveShift 7
+#define LMG_CHP4_SP5_AnchorType                 898      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP5_Hour                       899      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP5_Minute                     900      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP5_OffsetMinutes              901      // int16_t
+#define LMG_CHP4_SP5_ClampMode                  903      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP5_ClampHour                  904      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP5_ClampMinute                905      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP5_Kelvin                     906      // uint16_t
+#define LMG_CHP4_SP5_Brightness                 908      // float (4 Byte)
+#define LMG_CHP4_SP5_ExtColorTempMode           912      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP5_ExtMixPercent              913      // uint8_t
+#define LMG_CHP4_SP6_Active                     914      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP6_ActiveMask 0x80
+#define     LMG_CHP4_SP6_ActiveShift 7
+#define LMG_CHP4_SP6_AnchorType                 915      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP6_Hour                       916      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP6_Minute                     917      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP6_OffsetMinutes              918      // int16_t
+#define LMG_CHP4_SP6_ClampMode                  920      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP6_ClampHour                  921      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP6_ClampMinute                922      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP6_Kelvin                     923      // uint16_t
+#define LMG_CHP4_SP6_Brightness                 925      // float (4 Byte)
+#define LMG_CHP4_SP6_ExtColorTempMode           929      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP6_ExtMixPercent              930      // uint8_t
+#define LMG_CHP4_SP7_Active                     931      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP7_ActiveMask 0x80
+#define     LMG_CHP4_SP7_ActiveShift 7
+#define LMG_CHP4_SP7_AnchorType                 932      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP7_Hour                       933      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP7_Minute                     934      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP7_OffsetMinutes              935      // int16_t
+#define LMG_CHP4_SP7_ClampMode                  937      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP7_ClampHour                  938      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP7_ClampMinute                939      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP7_Kelvin                     940      // uint16_t
+#define LMG_CHP4_SP7_Brightness                 942      // float (4 Byte)
+#define LMG_CHP4_SP7_ExtColorTempMode           946      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP7_ExtMixPercent              947      // uint8_t
+#define LMG_CHP4_SP8_Active                     948      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP8_ActiveMask 0x80
+#define     LMG_CHP4_SP8_ActiveShift 7
+#define LMG_CHP4_SP8_AnchorType                 949      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP8_Hour                       950      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP8_Minute                     951      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP8_OffsetMinutes              952      // int16_t
+#define LMG_CHP4_SP8_ClampMode                  954      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP8_ClampHour                  955      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP8_ClampMinute                956      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP8_Kelvin                     957      // uint16_t
+#define LMG_CHP4_SP8_Brightness                 959      // float (4 Byte)
+#define LMG_CHP4_SP8_ExtColorTempMode           963      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP8_ExtMixPercent              964      // uint8_t
+#define LMG_CHP4_SP9_Active                     965      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP9_ActiveMask 0x80
+#define     LMG_CHP4_SP9_ActiveShift 7
+#define LMG_CHP4_SP9_AnchorType                 966      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP9_Hour                       967      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP9_Minute                     968      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP9_OffsetMinutes              969      // int16_t
+#define LMG_CHP4_SP9_ClampMode                  971      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP9_ClampHour                  972      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP9_ClampMinute                973      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP9_Kelvin                     974      // uint16_t
+#define LMG_CHP4_SP9_Brightness                 976      // float (4 Byte)
+#define LMG_CHP4_SP9_ExtColorTempMode           980      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP9_ExtMixPercent              981      // uint8_t
+#define LMG_CHP4_SP10_Active                    982      // 1 Bit, Bit 7
+#define     LMG_CHP4_SP10_ActiveMask 0x80
+#define     LMG_CHP4_SP10_ActiveShift 7
+#define LMG_CHP4_SP10_AnchorType                983      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP10_Hour                      984      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP10_Minute                    985      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP10_OffsetMinutes             986      // int16_t
+#define LMG_CHP4_SP10_ClampMode                 988      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP10_ClampHour                 989      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP10_ClampMinute               990      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP10_Kelvin                    991      // uint16_t
+#define LMG_CHP4_SP10_Brightness                993      // float (4 Byte)
+#define LMG_CHP4_SP10_ExtColorTempMode          997      // 8 Bits, Bit 7-0
+#define LMG_CHP4_SP10_ExtMixPercent             998      // uint8_t
+#define LMG_CHStatusBrightnessFineEnable        999      // 1 Bit, Bit 7
+#define     LMG_CHStatusBrightnessFineEnableMask 0x80
+#define     LMG_CHStatusBrightnessFineEnableShift 7
+#define LMG_CHTransitionCurve                   999      // 1 Bit, Bit 6
+#define     LMG_CHTransitionCurveMask 0x40
+#define     LMG_CHTransitionCurveShift 6
+
+// Aktivierung
+#define ParamLMG_CHAdaptiveActiveMode                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveActiveMode)))
+// Auf HCL-Wert begrenzen
+#define ParamLMG_CHAdaptiveCeilToHCL                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveCeilToHCL)))
+// Tag/Nacht-Polarität
+#define ParamLMG_CHAdaptiveDayNightPolarity          (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveDayNightPolarity)))
+// Totband
+#define ParamLMG_CHAdaptiveDeadband                  (knx.paramWord(LMG_ParamCalcIndex(LMG_CHAdaptiveDeadband)))
+// Endzeit
+#define ParamLMG_CHAdaptiveEndTime                   (knx.paramWord(LMG_ParamCalcIndex(LMG_CHAdaptiveEndTime)))
+// P-Faktor
+#define ParamLMG_CHAdaptiveKp                        (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveKp)))
+// Skalierungsmaximum
+#define ParamLMG_CHAdaptiveMaxLux                    (knx.paramWord(LMG_ParamCalcIndex(LMG_CHAdaptiveMaxLux)))
+// Mindesthelligkeit
+#define ParamLMG_CHAdaptiveMinBrightness             (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveMinBrightness)))
+// Mindestschrittgröße
+#define ParamLMG_CHAdaptiveMinChange                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveMinChange)))
+// Adaptive Helligkeit (Modus)
+#define ParamLMG_CHAdaptiveMode                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveMode)))
+// Sensor-Timeout (0=aus)
+#define ParamLMG_CHAdaptiveSensorTimeout             (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveSensorTimeout)))
+// Startzeit
+#define ParamLMG_CHAdaptiveStartTime                 (knx.paramWord(LMG_ParamCalcIndex(LMG_CHAdaptiveStartTime)))
+// Kompensationsstärke
+#define ParamLMG_CHAdaptiveStrength                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAdaptiveStrength)))
+// DST-Offset (Tage)
+#define ParamLMG_CHDSTOffsetDays                     ((int8_t)knx.paramByte(LMG_ParamCalcIndex(LMG_CHDSTOffsetDays)))
+// Freie Rückfalldauer
+#define ParamLMG_CHFallbackDurationSec               (knx.paramWord(LMG_ParamCalcIndex(LMG_CHFallbackDurationSec)))
+// Rückfallstrategie nach Sperre
+#define ParamLMG_CHFallbackPolicy                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHFallbackPolicy)))
+// Rückfall-Uhrzeit
+#define ParamLMG_CHFallbackReleaseTime               (knx.paramWord(LMG_ParamCalcIndex(LMG_CHFallbackReleaseTime)))
+// Rückfallzeit nach Sperre
+#define ParamLMG_CHLockFallback                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHLockFallback)))
+// Beschreibung
+#define ParamLMG_CHName                              (knx.paramData(LMG_ParamCalcIndex(LMG_CHName)))
+#define ParamLMG_CHNameStr                           (knx.paramString(LMG_ParamCalcIndex(LMG_CHName), LMG_CHNameLength))
+// Kanalaktivität
+#define ParamLMG_CHActive                            ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHActive)) & LMG_CHActiveMask))
+// Suspendiert
+#define ParamLMG_CHDisabled                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHDisabled)) & LMG_CHDisabledMask))
+// Bereitstellung der Lichtmanager-Sollwerte
+#define ParamLMG_CHIntegrationMode                   ((knx.paramByte(LMG_ParamCalcIndex(LMG_CHIntegrationMode)) & LMG_CHIntegrationModeMask) >> LMG_CHIntegrationModeShift)
+// Status auf KNX-Bus senden
+#define ParamLMG_CHBusStatusEnable                   ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHBusStatusEnable)) & LMG_CHBusStatusEnableMask))
+// Status-KO-Ausgabe
+#define ParamLMG_CHStatusKoOutput                    ((knx.paramByte(LMG_ParamCalcIndex(LMG_CHStatusKoOutput)) & LMG_CHStatusKoOutputMask) >> LMG_CHStatusKoOutputShift)
+// Aktualisierungsintervall
+#define ParamLMG_CHUpdateInterval                    (knx.paramWord(LMG_ParamCalcIndex(LMG_CHUpdateInterval)))
+// Überblendzeit
+#define ParamLMG_CHFadeDuration                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHFadeDuration)))
+// Sonnenaufgang
+#define ParamLMG_CHSunrise                           (knx.paramWord(LMG_ParamCalcIndex(LMG_CHSunrise)))
+// Sonnenuntergang
+#define ParamLMG_CHSunset                            (knx.paramWord(LMG_ParamCalcIndex(LMG_CHSunset)))
+// HCL-Achsen
+#define ParamLMG_CHHclAxes                           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHHclAxes)))
+// HCL-Zeitfenster
+#define ParamLMG_CHHclTimeWindow                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHHclTimeWindow)))
+// Vorausschau-KOs senden
+#define ParamLMG_CHPreviewEnable                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHPreviewEnable)) & LMG_CHPreviewEnableMask))
+// Vorausschau-Horizont
+#define ParamLMG_CHLookAheadMinutes                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHLookAheadMinutes)))
+// Tages-Fortschritt senden
+#define ParamLMG_CHProgressEnable                    ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHProgressEnable)) & LMG_CHProgressEnableMask))
+// Anzahl Profile
+#define ParamLMG_CHProfileCount                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHProfileCount)))
+// Sperr-Verhalten
+#define ParamLMG_CHUseLock                           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHUseLock)))
+// Adaptive Helligkeit verwenden
+#define ParamLMG_CHUseAdaptive                       ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHUseAdaptive)) & LMG_CHUseAdaptiveMask))
+// Tag/Nacht-Quelle
+#define ParamLMG_CHDayNightSource                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHDayNightSource)))
+// Externe Farbtemperatur-Quelle
+#define ParamLMG_CHExtColorTempSource                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHExtColorTempSource)))
+// Externe Farbtemperatur-DPT
+#define ParamLMG_CHExtColorTempDpt                   (knx.paramByte(LMG_ParamCalcIndex(LMG_CHExtColorTempDpt)))
+// Externe Helligkeits-Quelle
+#define ParamLMG_CHExtBrightnessSource               (knx.paramByte(LMG_ParamCalcIndex(LMG_CHExtBrightnessSource)))
+// Externe Helligkeits-DPT
+#define ParamLMG_CHExtBrightnessDpt                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHExtBrightnessDpt)))
+// Externe Quellen Fallback-Timeout
+#define ParamLMG_CHExtFallbackTimeoutSec             (knx.paramWord(LMG_ParamCalcIndex(LMG_CHExtFallbackTimeoutSec)))
+// Skalar 0 = Kelvin (warm)
+#define ParamLMG_CHExtKelvinMin                      (knx.paramWord(LMG_ParamCalcIndex(LMG_CHExtKelvinMin)))
+// Skalar 255 = Kelvin (kalt)
+#define ParamLMG_CHExtKelvinMax                      (knx.paramWord(LMG_ParamCalcIndex(LMG_CHExtKelvinMax)))
+// Lux bei 100 % Helligkeit
+#define ParamLMG_CHExtLuxMax                         (knx.paramWord(LMG_ParamCalcIndex(LMG_CHExtLuxMax)))
+// Saisonale Umschaltung
+#define ParamLMG_CHSeasonSource                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHSeasonSource)))
+// Saison-Offset
+#define ParamLMG_CHSeasonOffsetDays                  ((int8_t)knx.paramByte(LMG_ParamCalcIndex(LMG_CHSeasonOffsetDays)))
+// Sommer-Beginn Monat
+#define ParamLMG_CHSummerStartMonth                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHSummerStartMonth)))
+// Sommer-Beginn Tag
+#define ParamLMG_CHSummerStartDay                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHSummerStartDay)))
+// Sommer-Ende Monat
+#define ParamLMG_CHSummerEndMonth                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHSummerEndMonth)))
+// Sommer-Ende Tag
+#define ParamLMG_CHSummerEndDay                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHSummerEndDay)))
+// Tag/Nacht-Slew verwenden
+#define ParamLMG_CHUseDayNightSlew                   ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHUseDayNightSlew)) & LMG_CHUseDayNightSlewMask))
+// Slew Rate Tag
+#define ParamLMG_CHSlewRateDay                       (knx.paramWord(LMG_ParamCalcIndex(LMG_CHSlewRateDay)))
+// Slew Rate Nacht
+#define ParamLMG_CHSlewRateNight                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHSlewRateNight)))
+// Astro-Quelle
+#define ParamLMG_CHAstroSource                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHAstroSource)))
+// Slew-Rate Helligkeit
+#define ParamLMG_CHSlewRateBrightness                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHSlewRateBrightness)))
+// Profil 1 aktiv
+#define ParamLMG_CHP1_Active                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_Active)) & LMG_CHP1_ActiveMask))
+// Profil 1 Name
+#define ParamLMG_CHP1_Name                           (knx.paramData(LMG_ParamCalcIndex(LMG_CHP1_Name)))
+#define ParamLMG_CHP1_NameStr                        (knx.paramString(LMG_ParamCalcIndex(LMG_CHP1_Name), LMG_CHP1_NameLength))
+// Mo
+#define ParamLMG_CHP1_DayMo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DayMo)) & LMG_CHP1_DayMoMask))
+// Di
+#define ParamLMG_CHP1_DayDi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DayDi)) & LMG_CHP1_DayDiMask))
+// Mi
+#define ParamLMG_CHP1_DayMi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DayMi)) & LMG_CHP1_DayMiMask))
+// Do
+#define ParamLMG_CHP1_DayDo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DayDo)) & LMG_CHP1_DayDoMask))
+// Fr
+#define ParamLMG_CHP1_DayFr                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DayFr)) & LMG_CHP1_DayFrMask))
+// Sa
+#define ParamLMG_CHP1_DaySa                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DaySa)) & LMG_CHP1_DaySaMask))
+// So
+#define ParamLMG_CHP1_DaySo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DaySo)) & LMG_CHP1_DaySoMask))
+// Urlaub
+#define ParamLMG_CHP1_DayUrl                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DayUrl)) & LMG_CHP1_DayUrlMask))
+// Feiertag
+#define ParamLMG_CHP1_DayFei                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_DayFei)) & LMG_CHP1_DayFeiMask))
+// Profil 1 Stützpunkte
+#define ParamLMG_CHP1_SPCount                        (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SPCount)))
+// Profil 2 aktiv
+#define ParamLMG_CHP2_Active                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_Active)) & LMG_CHP2_ActiveMask))
+// Profil 2 Name
+#define ParamLMG_CHP2_Name                           (knx.paramData(LMG_ParamCalcIndex(LMG_CHP2_Name)))
+#define ParamLMG_CHP2_NameStr                        (knx.paramString(LMG_ParamCalcIndex(LMG_CHP2_Name), LMG_CHP2_NameLength))
+// Mo
+#define ParamLMG_CHP2_DayMo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DayMo)) & LMG_CHP2_DayMoMask))
+// Di
+#define ParamLMG_CHP2_DayDi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DayDi)) & LMG_CHP2_DayDiMask))
+// Mi
+#define ParamLMG_CHP2_DayMi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DayMi)) & LMG_CHP2_DayMiMask))
+// Do
+#define ParamLMG_CHP2_DayDo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DayDo)) & LMG_CHP2_DayDoMask))
+// Fr
+#define ParamLMG_CHP2_DayFr                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DayFr)) & LMG_CHP2_DayFrMask))
+// Sa
+#define ParamLMG_CHP2_DaySa                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DaySa)) & LMG_CHP2_DaySaMask))
+// So
+#define ParamLMG_CHP2_DaySo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DaySo)) & LMG_CHP2_DaySoMask))
+// Urlaub
+#define ParamLMG_CHP2_DayUrl                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DayUrl)) & LMG_CHP2_DayUrlMask))
+// Feiertag
+#define ParamLMG_CHP2_DayFei                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_DayFei)) & LMG_CHP2_DayFeiMask))
+// Profil 2 Stützpunkte
+#define ParamLMG_CHP2_SPCount                        (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SPCount)))
+// Profil 3 aktiv
+#define ParamLMG_CHP3_Active                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_Active)) & LMG_CHP3_ActiveMask))
+// Profil 3 Name
+#define ParamLMG_CHP3_Name                           (knx.paramData(LMG_ParamCalcIndex(LMG_CHP3_Name)))
+#define ParamLMG_CHP3_NameStr                        (knx.paramString(LMG_ParamCalcIndex(LMG_CHP3_Name), LMG_CHP3_NameLength))
+// Mo
+#define ParamLMG_CHP3_DayMo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DayMo)) & LMG_CHP3_DayMoMask))
+// Di
+#define ParamLMG_CHP3_DayDi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DayDi)) & LMG_CHP3_DayDiMask))
+// Mi
+#define ParamLMG_CHP3_DayMi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DayMi)) & LMG_CHP3_DayMiMask))
+// Do
+#define ParamLMG_CHP3_DayDo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DayDo)) & LMG_CHP3_DayDoMask))
+// Fr
+#define ParamLMG_CHP3_DayFr                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DayFr)) & LMG_CHP3_DayFrMask))
+// Sa
+#define ParamLMG_CHP3_DaySa                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DaySa)) & LMG_CHP3_DaySaMask))
+// So
+#define ParamLMG_CHP3_DaySo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DaySo)) & LMG_CHP3_DaySoMask))
+// Urlaub
+#define ParamLMG_CHP3_DayUrl                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DayUrl)) & LMG_CHP3_DayUrlMask))
+// Feiertag
+#define ParamLMG_CHP3_DayFei                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_DayFei)) & LMG_CHP3_DayFeiMask))
+// Profil 3 Stützpunkte
+#define ParamLMG_CHP3_SPCount                        (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SPCount)))
+// Profil 4 aktiv
+#define ParamLMG_CHP4_Active                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_Active)) & LMG_CHP4_ActiveMask))
+// Profil 4 Name
+#define ParamLMG_CHP4_Name                           (knx.paramData(LMG_ParamCalcIndex(LMG_CHP4_Name)))
+#define ParamLMG_CHP4_NameStr                        (knx.paramString(LMG_ParamCalcIndex(LMG_CHP4_Name), LMG_CHP4_NameLength))
+// Mo
+#define ParamLMG_CHP4_DayMo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DayMo)) & LMG_CHP4_DayMoMask))
+// Di
+#define ParamLMG_CHP4_DayDi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DayDi)) & LMG_CHP4_DayDiMask))
+// Mi
+#define ParamLMG_CHP4_DayMi                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DayMi)) & LMG_CHP4_DayMiMask))
+// Do
+#define ParamLMG_CHP4_DayDo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DayDo)) & LMG_CHP4_DayDoMask))
+// Fr
+#define ParamLMG_CHP4_DayFr                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DayFr)) & LMG_CHP4_DayFrMask))
+// Sa
+#define ParamLMG_CHP4_DaySa                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DaySa)) & LMG_CHP4_DaySaMask))
+// So
+#define ParamLMG_CHP4_DaySo                          ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DaySo)) & LMG_CHP4_DaySoMask))
+// Urlaub
+#define ParamLMG_CHP4_DayUrl                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DayUrl)) & LMG_CHP4_DayUrlMask))
+// Feiertag
+#define ParamLMG_CHP4_DayFei                         ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_DayFei)) & LMG_CHP4_DayFeiMask))
+// Saison
+#define ParamLMG_CHP1_SeasonFilter                   ((knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SeasonFilter)) & LMG_CHP1_SeasonFilterMask) >> LMG_CHP1_SeasonFilterShift)
+// Saison
+#define ParamLMG_CHP2_SeasonFilter                   ((knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SeasonFilter)) & LMG_CHP2_SeasonFilterMask) >> LMG_CHP2_SeasonFilterShift)
+// Saison
+#define ParamLMG_CHP3_SeasonFilter                   ((knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SeasonFilter)) & LMG_CHP3_SeasonFilterMask) >> LMG_CHP3_SeasonFilterShift)
+// Saison
+#define ParamLMG_CHP4_SeasonFilter                   ((knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SeasonFilter)) & LMG_CHP4_SeasonFilterMask) >> LMG_CHP4_SeasonFilterShift)
+// Profil 4 Stützpunkte
+#define ParamLMG_CHP4_SPCount                        (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SPCount)))
+// Profil 1 SP1 Active
+#define ParamLMG_CHP1_SP1_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_Active)) & LMG_CHP1_SP1_ActiveMask))
+// Profil 1 SP1 AnchorType
+#define ParamLMG_CHP1_SP1_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_AnchorType)))
+// Profil 1 SP1 Hour
+#define ParamLMG_CHP1_SP1_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_Hour)))
+// Profil 1 SP1 Minute
+#define ParamLMG_CHP1_SP1_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_Minute)))
+// Profil 1 SP1 OffsetMinutes
+#define ParamLMG_CHP1_SP1_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP1_OffsetMinutes)))
+// Profil 1 SP1 ClampMode
+#define ParamLMG_CHP1_SP1_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_ClampMode)))
+// Profil 1 SP1 ClampHour
+#define ParamLMG_CHP1_SP1_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_ClampHour)))
+// Profil 1 SP1 ClampMinute
+#define ParamLMG_CHP1_SP1_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_ClampMinute)))
+// Profil 1 SP1 Kelvin
+#define ParamLMG_CHP1_SP1_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP1_Kelvin)))
+// Profil 1 SP1 Brightness
+#define ParamLMG_CHP1_SP1_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP1_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP1 ExtColorTempMode
+#define ParamLMG_CHP1_SP1_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_ExtColorTempMode)))
+// Profil 1 SP1 ExtMixPercent
+#define ParamLMG_CHP1_SP1_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP1_ExtMixPercent)))
+// Profil 1 SP2 Active
+#define ParamLMG_CHP1_SP2_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_Active)) & LMG_CHP1_SP2_ActiveMask))
+// Profil 1 SP2 AnchorType
+#define ParamLMG_CHP1_SP2_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_AnchorType)))
+// Profil 1 SP2 Hour
+#define ParamLMG_CHP1_SP2_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_Hour)))
+// Profil 1 SP2 Minute
+#define ParamLMG_CHP1_SP2_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_Minute)))
+// Profil 1 SP2 OffsetMinutes
+#define ParamLMG_CHP1_SP2_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP2_OffsetMinutes)))
+// Profil 1 SP2 ClampMode
+#define ParamLMG_CHP1_SP2_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_ClampMode)))
+// Profil 1 SP2 ClampHour
+#define ParamLMG_CHP1_SP2_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_ClampHour)))
+// Profil 1 SP2 ClampMinute
+#define ParamLMG_CHP1_SP2_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_ClampMinute)))
+// Profil 1 SP2 Kelvin
+#define ParamLMG_CHP1_SP2_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP2_Kelvin)))
+// Profil 1 SP2 Brightness
+#define ParamLMG_CHP1_SP2_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP2_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP2 ExtColorTempMode
+#define ParamLMG_CHP1_SP2_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_ExtColorTempMode)))
+// Profil 1 SP2 ExtMixPercent
+#define ParamLMG_CHP1_SP2_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP2_ExtMixPercent)))
+// Profil 1 SP3 Active
+#define ParamLMG_CHP1_SP3_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_Active)) & LMG_CHP1_SP3_ActiveMask))
+// Profil 1 SP3 AnchorType
+#define ParamLMG_CHP1_SP3_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_AnchorType)))
+// Profil 1 SP3 Hour
+#define ParamLMG_CHP1_SP3_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_Hour)))
+// Profil 1 SP3 Minute
+#define ParamLMG_CHP1_SP3_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_Minute)))
+// Profil 1 SP3 OffsetMinutes
+#define ParamLMG_CHP1_SP3_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP3_OffsetMinutes)))
+// Profil 1 SP3 ClampMode
+#define ParamLMG_CHP1_SP3_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_ClampMode)))
+// Profil 1 SP3 ClampHour
+#define ParamLMG_CHP1_SP3_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_ClampHour)))
+// Profil 1 SP3 ClampMinute
+#define ParamLMG_CHP1_SP3_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_ClampMinute)))
+// Profil 1 SP3 Kelvin
+#define ParamLMG_CHP1_SP3_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP3_Kelvin)))
+// Profil 1 SP3 Brightness
+#define ParamLMG_CHP1_SP3_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP3_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP3 ExtColorTempMode
+#define ParamLMG_CHP1_SP3_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_ExtColorTempMode)))
+// Profil 1 SP3 ExtMixPercent
+#define ParamLMG_CHP1_SP3_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP3_ExtMixPercent)))
+// Profil 1 SP4 Active
+#define ParamLMG_CHP1_SP4_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_Active)) & LMG_CHP1_SP4_ActiveMask))
+// Profil 1 SP4 AnchorType
+#define ParamLMG_CHP1_SP4_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_AnchorType)))
+// Profil 1 SP4 Hour
+#define ParamLMG_CHP1_SP4_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_Hour)))
+// Profil 1 SP4 Minute
+#define ParamLMG_CHP1_SP4_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_Minute)))
+// Profil 1 SP4 OffsetMinutes
+#define ParamLMG_CHP1_SP4_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP4_OffsetMinutes)))
+// Profil 1 SP4 ClampMode
+#define ParamLMG_CHP1_SP4_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_ClampMode)))
+// Profil 1 SP4 ClampHour
+#define ParamLMG_CHP1_SP4_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_ClampHour)))
+// Profil 1 SP4 ClampMinute
+#define ParamLMG_CHP1_SP4_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_ClampMinute)))
+// Profil 1 SP4 Kelvin
+#define ParamLMG_CHP1_SP4_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP4_Kelvin)))
+// Profil 1 SP4 Brightness
+#define ParamLMG_CHP1_SP4_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP4_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP4 ExtColorTempMode
+#define ParamLMG_CHP1_SP4_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_ExtColorTempMode)))
+// Profil 1 SP4 ExtMixPercent
+#define ParamLMG_CHP1_SP4_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP4_ExtMixPercent)))
+// Profil 1 SP5 Active
+#define ParamLMG_CHP1_SP5_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_Active)) & LMG_CHP1_SP5_ActiveMask))
+// Profil 1 SP5 AnchorType
+#define ParamLMG_CHP1_SP5_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_AnchorType)))
+// Profil 1 SP5 Hour
+#define ParamLMG_CHP1_SP5_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_Hour)))
+// Profil 1 SP5 Minute
+#define ParamLMG_CHP1_SP5_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_Minute)))
+// Profil 1 SP5 OffsetMinutes
+#define ParamLMG_CHP1_SP5_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP5_OffsetMinutes)))
+// Profil 1 SP5 ClampMode
+#define ParamLMG_CHP1_SP5_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_ClampMode)))
+// Profil 1 SP5 ClampHour
+#define ParamLMG_CHP1_SP5_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_ClampHour)))
+// Profil 1 SP5 ClampMinute
+#define ParamLMG_CHP1_SP5_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_ClampMinute)))
+// Profil 1 SP5 Kelvin
+#define ParamLMG_CHP1_SP5_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP5_Kelvin)))
+// Profil 1 SP5 Brightness
+#define ParamLMG_CHP1_SP5_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP5_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP5 ExtColorTempMode
+#define ParamLMG_CHP1_SP5_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_ExtColorTempMode)))
+// Profil 1 SP5 ExtMixPercent
+#define ParamLMG_CHP1_SP5_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP5_ExtMixPercent)))
+// Profil 1 SP6 Active
+#define ParamLMG_CHP1_SP6_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_Active)) & LMG_CHP1_SP6_ActiveMask))
+// Profil 1 SP6 AnchorType
+#define ParamLMG_CHP1_SP6_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_AnchorType)))
+// Profil 1 SP6 Hour
+#define ParamLMG_CHP1_SP6_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_Hour)))
+// Profil 1 SP6 Minute
+#define ParamLMG_CHP1_SP6_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_Minute)))
+// Profil 1 SP6 OffsetMinutes
+#define ParamLMG_CHP1_SP6_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP6_OffsetMinutes)))
+// Profil 1 SP6 ClampMode
+#define ParamLMG_CHP1_SP6_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_ClampMode)))
+// Profil 1 SP6 ClampHour
+#define ParamLMG_CHP1_SP6_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_ClampHour)))
+// Profil 1 SP6 ClampMinute
+#define ParamLMG_CHP1_SP6_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_ClampMinute)))
+// Profil 1 SP6 Kelvin
+#define ParamLMG_CHP1_SP6_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP6_Kelvin)))
+// Profil 1 SP6 Brightness
+#define ParamLMG_CHP1_SP6_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP6_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP6 ExtColorTempMode
+#define ParamLMG_CHP1_SP6_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_ExtColorTempMode)))
+// Profil 1 SP6 ExtMixPercent
+#define ParamLMG_CHP1_SP6_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP6_ExtMixPercent)))
+// Profil 1 SP7 Active
+#define ParamLMG_CHP1_SP7_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_Active)) & LMG_CHP1_SP7_ActiveMask))
+// Profil 1 SP7 AnchorType
+#define ParamLMG_CHP1_SP7_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_AnchorType)))
+// Profil 1 SP7 Hour
+#define ParamLMG_CHP1_SP7_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_Hour)))
+// Profil 1 SP7 Minute
+#define ParamLMG_CHP1_SP7_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_Minute)))
+// Profil 1 SP7 OffsetMinutes
+#define ParamLMG_CHP1_SP7_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP7_OffsetMinutes)))
+// Profil 1 SP7 ClampMode
+#define ParamLMG_CHP1_SP7_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_ClampMode)))
+// Profil 1 SP7 ClampHour
+#define ParamLMG_CHP1_SP7_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_ClampHour)))
+// Profil 1 SP7 ClampMinute
+#define ParamLMG_CHP1_SP7_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_ClampMinute)))
+// Profil 1 SP7 Kelvin
+#define ParamLMG_CHP1_SP7_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP7_Kelvin)))
+// Profil 1 SP7 Brightness
+#define ParamLMG_CHP1_SP7_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP7_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP7 ExtColorTempMode
+#define ParamLMG_CHP1_SP7_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_ExtColorTempMode)))
+// Profil 1 SP7 ExtMixPercent
+#define ParamLMG_CHP1_SP7_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP7_ExtMixPercent)))
+// Profil 1 SP8 Active
+#define ParamLMG_CHP1_SP8_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_Active)) & LMG_CHP1_SP8_ActiveMask))
+// Profil 1 SP8 AnchorType
+#define ParamLMG_CHP1_SP8_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_AnchorType)))
+// Profil 1 SP8 Hour
+#define ParamLMG_CHP1_SP8_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_Hour)))
+// Profil 1 SP8 Minute
+#define ParamLMG_CHP1_SP8_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_Minute)))
+// Profil 1 SP8 OffsetMinutes
+#define ParamLMG_CHP1_SP8_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP8_OffsetMinutes)))
+// Profil 1 SP8 ClampMode
+#define ParamLMG_CHP1_SP8_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_ClampMode)))
+// Profil 1 SP8 ClampHour
+#define ParamLMG_CHP1_SP8_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_ClampHour)))
+// Profil 1 SP8 ClampMinute
+#define ParamLMG_CHP1_SP8_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_ClampMinute)))
+// Profil 1 SP8 Kelvin
+#define ParamLMG_CHP1_SP8_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP8_Kelvin)))
+// Profil 1 SP8 Brightness
+#define ParamLMG_CHP1_SP8_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP8_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP8 ExtColorTempMode
+#define ParamLMG_CHP1_SP8_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_ExtColorTempMode)))
+// Profil 1 SP8 ExtMixPercent
+#define ParamLMG_CHP1_SP8_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP8_ExtMixPercent)))
+// Profil 1 SP9 Active
+#define ParamLMG_CHP1_SP9_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_Active)) & LMG_CHP1_SP9_ActiveMask))
+// Profil 1 SP9 AnchorType
+#define ParamLMG_CHP1_SP9_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_AnchorType)))
+// Profil 1 SP9 Hour
+#define ParamLMG_CHP1_SP9_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_Hour)))
+// Profil 1 SP9 Minute
+#define ParamLMG_CHP1_SP9_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_Minute)))
+// Profil 1 SP9 OffsetMinutes
+#define ParamLMG_CHP1_SP9_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP9_OffsetMinutes)))
+// Profil 1 SP9 ClampMode
+#define ParamLMG_CHP1_SP9_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_ClampMode)))
+// Profil 1 SP9 ClampHour
+#define ParamLMG_CHP1_SP9_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_ClampHour)))
+// Profil 1 SP9 ClampMinute
+#define ParamLMG_CHP1_SP9_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_ClampMinute)))
+// Profil 1 SP9 Kelvin
+#define ParamLMG_CHP1_SP9_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP9_Kelvin)))
+// Profil 1 SP9 Brightness
+#define ParamLMG_CHP1_SP9_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP9_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP9 ExtColorTempMode
+#define ParamLMG_CHP1_SP9_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_ExtColorTempMode)))
+// Profil 1 SP9 ExtMixPercent
+#define ParamLMG_CHP1_SP9_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP9_ExtMixPercent)))
+// Profil 1 SP10 Active
+#define ParamLMG_CHP1_SP10_Active                    ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_Active)) & LMG_CHP1_SP10_ActiveMask))
+// Profil 1 SP10 AnchorType
+#define ParamLMG_CHP1_SP10_AnchorType                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_AnchorType)))
+// Profil 1 SP10 Hour
+#define ParamLMG_CHP1_SP10_Hour                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_Hour)))
+// Profil 1 SP10 Minute
+#define ParamLMG_CHP1_SP10_Minute                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_Minute)))
+// Profil 1 SP10 OffsetMinutes
+#define ParamLMG_CHP1_SP10_OffsetMinutes             ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP10_OffsetMinutes)))
+// Profil 1 SP10 ClampMode
+#define ParamLMG_CHP1_SP10_ClampMode                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_ClampMode)))
+// Profil 1 SP10 ClampHour
+#define ParamLMG_CHP1_SP10_ClampHour                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_ClampHour)))
+// Profil 1 SP10 ClampMinute
+#define ParamLMG_CHP1_SP10_ClampMinute               (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_ClampMinute)))
+// Profil 1 SP10 Kelvin
+#define ParamLMG_CHP1_SP10_Kelvin                    (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP1_SP10_Kelvin)))
+// Profil 1 SP10 Brightness
+#define ParamLMG_CHP1_SP10_Brightness                (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP1_SP10_Brightness), Float_Enc_IEEE754Single))
+// Profil 1 SP10 ExtColorTempMode
+#define ParamLMG_CHP1_SP10_ExtColorTempMode          (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_ExtColorTempMode)))
+// Profil 1 SP10 ExtMixPercent
+#define ParamLMG_CHP1_SP10_ExtMixPercent             (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP1_SP10_ExtMixPercent)))
+// Profil 2 SP1 Active
+#define ParamLMG_CHP2_SP1_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_Active)) & LMG_CHP2_SP1_ActiveMask))
+// Profil 2 SP1 AnchorType
+#define ParamLMG_CHP2_SP1_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_AnchorType)))
+// Profil 2 SP1 Hour
+#define ParamLMG_CHP2_SP1_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_Hour)))
+// Profil 2 SP1 Minute
+#define ParamLMG_CHP2_SP1_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_Minute)))
+// Profil 2 SP1 OffsetMinutes
+#define ParamLMG_CHP2_SP1_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP1_OffsetMinutes)))
+// Profil 2 SP1 ClampMode
+#define ParamLMG_CHP2_SP1_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_ClampMode)))
+// Profil 2 SP1 ClampHour
+#define ParamLMG_CHP2_SP1_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_ClampHour)))
+// Profil 2 SP1 ClampMinute
+#define ParamLMG_CHP2_SP1_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_ClampMinute)))
+// Profil 2 SP1 Kelvin
+#define ParamLMG_CHP2_SP1_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP1_Kelvin)))
+// Profil 2 SP1 Brightness
+#define ParamLMG_CHP2_SP1_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP1_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP1 ExtColorTempMode
+#define ParamLMG_CHP2_SP1_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_ExtColorTempMode)))
+// Profil 2 SP1 ExtMixPercent
+#define ParamLMG_CHP2_SP1_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP1_ExtMixPercent)))
+// Profil 2 SP2 Active
+#define ParamLMG_CHP2_SP2_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_Active)) & LMG_CHP2_SP2_ActiveMask))
+// Profil 2 SP2 AnchorType
+#define ParamLMG_CHP2_SP2_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_AnchorType)))
+// Profil 2 SP2 Hour
+#define ParamLMG_CHP2_SP2_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_Hour)))
+// Profil 2 SP2 Minute
+#define ParamLMG_CHP2_SP2_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_Minute)))
+// Profil 2 SP2 OffsetMinutes
+#define ParamLMG_CHP2_SP2_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP2_OffsetMinutes)))
+// Profil 2 SP2 ClampMode
+#define ParamLMG_CHP2_SP2_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_ClampMode)))
+// Profil 2 SP2 ClampHour
+#define ParamLMG_CHP2_SP2_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_ClampHour)))
+// Profil 2 SP2 ClampMinute
+#define ParamLMG_CHP2_SP2_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_ClampMinute)))
+// Profil 2 SP2 Kelvin
+#define ParamLMG_CHP2_SP2_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP2_Kelvin)))
+// Profil 2 SP2 Brightness
+#define ParamLMG_CHP2_SP2_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP2_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP2 ExtColorTempMode
+#define ParamLMG_CHP2_SP2_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_ExtColorTempMode)))
+// Profil 2 SP2 ExtMixPercent
+#define ParamLMG_CHP2_SP2_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP2_ExtMixPercent)))
+// Profil 2 SP3 Active
+#define ParamLMG_CHP2_SP3_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_Active)) & LMG_CHP2_SP3_ActiveMask))
+// Profil 2 SP3 AnchorType
+#define ParamLMG_CHP2_SP3_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_AnchorType)))
+// Profil 2 SP3 Hour
+#define ParamLMG_CHP2_SP3_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_Hour)))
+// Profil 2 SP3 Minute
+#define ParamLMG_CHP2_SP3_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_Minute)))
+// Profil 2 SP3 OffsetMinutes
+#define ParamLMG_CHP2_SP3_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP3_OffsetMinutes)))
+// Profil 2 SP3 ClampMode
+#define ParamLMG_CHP2_SP3_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_ClampMode)))
+// Profil 2 SP3 ClampHour
+#define ParamLMG_CHP2_SP3_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_ClampHour)))
+// Profil 2 SP3 ClampMinute
+#define ParamLMG_CHP2_SP3_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_ClampMinute)))
+// Profil 2 SP3 Kelvin
+#define ParamLMG_CHP2_SP3_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP3_Kelvin)))
+// Profil 2 SP3 Brightness
+#define ParamLMG_CHP2_SP3_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP3_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP3 ExtColorTempMode
+#define ParamLMG_CHP2_SP3_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_ExtColorTempMode)))
+// Profil 2 SP3 ExtMixPercent
+#define ParamLMG_CHP2_SP3_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP3_ExtMixPercent)))
+// Profil 2 SP4 Active
+#define ParamLMG_CHP2_SP4_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_Active)) & LMG_CHP2_SP4_ActiveMask))
+// Profil 2 SP4 AnchorType
+#define ParamLMG_CHP2_SP4_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_AnchorType)))
+// Profil 2 SP4 Hour
+#define ParamLMG_CHP2_SP4_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_Hour)))
+// Profil 2 SP4 Minute
+#define ParamLMG_CHP2_SP4_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_Minute)))
+// Profil 2 SP4 OffsetMinutes
+#define ParamLMG_CHP2_SP4_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP4_OffsetMinutes)))
+// Profil 2 SP4 ClampMode
+#define ParamLMG_CHP2_SP4_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_ClampMode)))
+// Profil 2 SP4 ClampHour
+#define ParamLMG_CHP2_SP4_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_ClampHour)))
+// Profil 2 SP4 ClampMinute
+#define ParamLMG_CHP2_SP4_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_ClampMinute)))
+// Profil 2 SP4 Kelvin
+#define ParamLMG_CHP2_SP4_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP4_Kelvin)))
+// Profil 2 SP4 Brightness
+#define ParamLMG_CHP2_SP4_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP4_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP4 ExtColorTempMode
+#define ParamLMG_CHP2_SP4_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_ExtColorTempMode)))
+// Profil 2 SP4 ExtMixPercent
+#define ParamLMG_CHP2_SP4_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP4_ExtMixPercent)))
+// Profil 2 SP5 Active
+#define ParamLMG_CHP2_SP5_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_Active)) & LMG_CHP2_SP5_ActiveMask))
+// Profil 2 SP5 AnchorType
+#define ParamLMG_CHP2_SP5_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_AnchorType)))
+// Profil 2 SP5 Hour
+#define ParamLMG_CHP2_SP5_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_Hour)))
+// Profil 2 SP5 Minute
+#define ParamLMG_CHP2_SP5_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_Minute)))
+// Profil 2 SP5 OffsetMinutes
+#define ParamLMG_CHP2_SP5_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP5_OffsetMinutes)))
+// Profil 2 SP5 ClampMode
+#define ParamLMG_CHP2_SP5_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_ClampMode)))
+// Profil 2 SP5 ClampHour
+#define ParamLMG_CHP2_SP5_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_ClampHour)))
+// Profil 2 SP5 ClampMinute
+#define ParamLMG_CHP2_SP5_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_ClampMinute)))
+// Profil 2 SP5 Kelvin
+#define ParamLMG_CHP2_SP5_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP5_Kelvin)))
+// Profil 2 SP5 Brightness
+#define ParamLMG_CHP2_SP5_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP5_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP5 ExtColorTempMode
+#define ParamLMG_CHP2_SP5_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_ExtColorTempMode)))
+// Profil 2 SP5 ExtMixPercent
+#define ParamLMG_CHP2_SP5_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP5_ExtMixPercent)))
+// Profil 2 SP6 Active
+#define ParamLMG_CHP2_SP6_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_Active)) & LMG_CHP2_SP6_ActiveMask))
+// Profil 2 SP6 AnchorType
+#define ParamLMG_CHP2_SP6_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_AnchorType)))
+// Profil 2 SP6 Hour
+#define ParamLMG_CHP2_SP6_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_Hour)))
+// Profil 2 SP6 Minute
+#define ParamLMG_CHP2_SP6_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_Minute)))
+// Profil 2 SP6 OffsetMinutes
+#define ParamLMG_CHP2_SP6_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP6_OffsetMinutes)))
+// Profil 2 SP6 ClampMode
+#define ParamLMG_CHP2_SP6_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_ClampMode)))
+// Profil 2 SP6 ClampHour
+#define ParamLMG_CHP2_SP6_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_ClampHour)))
+// Profil 2 SP6 ClampMinute
+#define ParamLMG_CHP2_SP6_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_ClampMinute)))
+// Profil 2 SP6 Kelvin
+#define ParamLMG_CHP2_SP6_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP6_Kelvin)))
+// Profil 2 SP6 Brightness
+#define ParamLMG_CHP2_SP6_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP6_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP6 ExtColorTempMode
+#define ParamLMG_CHP2_SP6_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_ExtColorTempMode)))
+// Profil 2 SP6 ExtMixPercent
+#define ParamLMG_CHP2_SP6_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP6_ExtMixPercent)))
+// Profil 2 SP7 Active
+#define ParamLMG_CHP2_SP7_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_Active)) & LMG_CHP2_SP7_ActiveMask))
+// Profil 2 SP7 AnchorType
+#define ParamLMG_CHP2_SP7_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_AnchorType)))
+// Profil 2 SP7 Hour
+#define ParamLMG_CHP2_SP7_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_Hour)))
+// Profil 2 SP7 Minute
+#define ParamLMG_CHP2_SP7_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_Minute)))
+// Profil 2 SP7 OffsetMinutes
+#define ParamLMG_CHP2_SP7_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP7_OffsetMinutes)))
+// Profil 2 SP7 ClampMode
+#define ParamLMG_CHP2_SP7_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_ClampMode)))
+// Profil 2 SP7 ClampHour
+#define ParamLMG_CHP2_SP7_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_ClampHour)))
+// Profil 2 SP7 ClampMinute
+#define ParamLMG_CHP2_SP7_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_ClampMinute)))
+// Profil 2 SP7 Kelvin
+#define ParamLMG_CHP2_SP7_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP7_Kelvin)))
+// Profil 2 SP7 Brightness
+#define ParamLMG_CHP2_SP7_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP7_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP7 ExtColorTempMode
+#define ParamLMG_CHP2_SP7_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_ExtColorTempMode)))
+// Profil 2 SP7 ExtMixPercent
+#define ParamLMG_CHP2_SP7_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP7_ExtMixPercent)))
+// Profil 2 SP8 Active
+#define ParamLMG_CHP2_SP8_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_Active)) & LMG_CHP2_SP8_ActiveMask))
+// Profil 2 SP8 AnchorType
+#define ParamLMG_CHP2_SP8_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_AnchorType)))
+// Profil 2 SP8 Hour
+#define ParamLMG_CHP2_SP8_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_Hour)))
+// Profil 2 SP8 Minute
+#define ParamLMG_CHP2_SP8_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_Minute)))
+// Profil 2 SP8 OffsetMinutes
+#define ParamLMG_CHP2_SP8_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP8_OffsetMinutes)))
+// Profil 2 SP8 ClampMode
+#define ParamLMG_CHP2_SP8_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_ClampMode)))
+// Profil 2 SP8 ClampHour
+#define ParamLMG_CHP2_SP8_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_ClampHour)))
+// Profil 2 SP8 ClampMinute
+#define ParamLMG_CHP2_SP8_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_ClampMinute)))
+// Profil 2 SP8 Kelvin
+#define ParamLMG_CHP2_SP8_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP8_Kelvin)))
+// Profil 2 SP8 Brightness
+#define ParamLMG_CHP2_SP8_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP8_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP8 ExtColorTempMode
+#define ParamLMG_CHP2_SP8_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_ExtColorTempMode)))
+// Profil 2 SP8 ExtMixPercent
+#define ParamLMG_CHP2_SP8_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP8_ExtMixPercent)))
+// Profil 2 SP9 Active
+#define ParamLMG_CHP2_SP9_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_Active)) & LMG_CHP2_SP9_ActiveMask))
+// Profil 2 SP9 AnchorType
+#define ParamLMG_CHP2_SP9_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_AnchorType)))
+// Profil 2 SP9 Hour
+#define ParamLMG_CHP2_SP9_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_Hour)))
+// Profil 2 SP9 Minute
+#define ParamLMG_CHP2_SP9_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_Minute)))
+// Profil 2 SP9 OffsetMinutes
+#define ParamLMG_CHP2_SP9_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP9_OffsetMinutes)))
+// Profil 2 SP9 ClampMode
+#define ParamLMG_CHP2_SP9_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_ClampMode)))
+// Profil 2 SP9 ClampHour
+#define ParamLMG_CHP2_SP9_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_ClampHour)))
+// Profil 2 SP9 ClampMinute
+#define ParamLMG_CHP2_SP9_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_ClampMinute)))
+// Profil 2 SP9 Kelvin
+#define ParamLMG_CHP2_SP9_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP9_Kelvin)))
+// Profil 2 SP9 Brightness
+#define ParamLMG_CHP2_SP9_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP9_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP9 ExtColorTempMode
+#define ParamLMG_CHP2_SP9_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_ExtColorTempMode)))
+// Profil 2 SP9 ExtMixPercent
+#define ParamLMG_CHP2_SP9_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP9_ExtMixPercent)))
+// Profil 2 SP10 Active
+#define ParamLMG_CHP2_SP10_Active                    ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_Active)) & LMG_CHP2_SP10_ActiveMask))
+// Profil 2 SP10 AnchorType
+#define ParamLMG_CHP2_SP10_AnchorType                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_AnchorType)))
+// Profil 2 SP10 Hour
+#define ParamLMG_CHP2_SP10_Hour                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_Hour)))
+// Profil 2 SP10 Minute
+#define ParamLMG_CHP2_SP10_Minute                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_Minute)))
+// Profil 2 SP10 OffsetMinutes
+#define ParamLMG_CHP2_SP10_OffsetMinutes             ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP10_OffsetMinutes)))
+// Profil 2 SP10 ClampMode
+#define ParamLMG_CHP2_SP10_ClampMode                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_ClampMode)))
+// Profil 2 SP10 ClampHour
+#define ParamLMG_CHP2_SP10_ClampHour                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_ClampHour)))
+// Profil 2 SP10 ClampMinute
+#define ParamLMG_CHP2_SP10_ClampMinute               (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_ClampMinute)))
+// Profil 2 SP10 Kelvin
+#define ParamLMG_CHP2_SP10_Kelvin                    (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP2_SP10_Kelvin)))
+// Profil 2 SP10 Brightness
+#define ParamLMG_CHP2_SP10_Brightness                (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP2_SP10_Brightness), Float_Enc_IEEE754Single))
+// Profil 2 SP10 ExtColorTempMode
+#define ParamLMG_CHP2_SP10_ExtColorTempMode          (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_ExtColorTempMode)))
+// Profil 2 SP10 ExtMixPercent
+#define ParamLMG_CHP2_SP10_ExtMixPercent             (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP2_SP10_ExtMixPercent)))
+// Profil 3 SP1 Active
+#define ParamLMG_CHP3_SP1_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_Active)) & LMG_CHP3_SP1_ActiveMask))
+// Profil 3 SP1 AnchorType
+#define ParamLMG_CHP3_SP1_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_AnchorType)))
+// Profil 3 SP1 Hour
+#define ParamLMG_CHP3_SP1_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_Hour)))
+// Profil 3 SP1 Minute
+#define ParamLMG_CHP3_SP1_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_Minute)))
+// Profil 3 SP1 OffsetMinutes
+#define ParamLMG_CHP3_SP1_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP1_OffsetMinutes)))
+// Profil 3 SP1 ClampMode
+#define ParamLMG_CHP3_SP1_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_ClampMode)))
+// Profil 3 SP1 ClampHour
+#define ParamLMG_CHP3_SP1_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_ClampHour)))
+// Profil 3 SP1 ClampMinute
+#define ParamLMG_CHP3_SP1_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_ClampMinute)))
+// Profil 3 SP1 Kelvin
+#define ParamLMG_CHP3_SP1_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP1_Kelvin)))
+// Profil 3 SP1 Brightness
+#define ParamLMG_CHP3_SP1_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP1_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP1 ExtColorTempMode
+#define ParamLMG_CHP3_SP1_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_ExtColorTempMode)))
+// Profil 3 SP1 ExtMixPercent
+#define ParamLMG_CHP3_SP1_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP1_ExtMixPercent)))
+// Profil 3 SP2 Active
+#define ParamLMG_CHP3_SP2_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_Active)) & LMG_CHP3_SP2_ActiveMask))
+// Profil 3 SP2 AnchorType
+#define ParamLMG_CHP3_SP2_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_AnchorType)))
+// Profil 3 SP2 Hour
+#define ParamLMG_CHP3_SP2_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_Hour)))
+// Profil 3 SP2 Minute
+#define ParamLMG_CHP3_SP2_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_Minute)))
+// Profil 3 SP2 OffsetMinutes
+#define ParamLMG_CHP3_SP2_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP2_OffsetMinutes)))
+// Profil 3 SP2 ClampMode
+#define ParamLMG_CHP3_SP2_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_ClampMode)))
+// Profil 3 SP2 ClampHour
+#define ParamLMG_CHP3_SP2_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_ClampHour)))
+// Profil 3 SP2 ClampMinute
+#define ParamLMG_CHP3_SP2_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_ClampMinute)))
+// Profil 3 SP2 Kelvin
+#define ParamLMG_CHP3_SP2_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP2_Kelvin)))
+// Profil 3 SP2 Brightness
+#define ParamLMG_CHP3_SP2_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP2_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP2 ExtColorTempMode
+#define ParamLMG_CHP3_SP2_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_ExtColorTempMode)))
+// Profil 3 SP2 ExtMixPercent
+#define ParamLMG_CHP3_SP2_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP2_ExtMixPercent)))
+// Profil 3 SP3 Active
+#define ParamLMG_CHP3_SP3_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_Active)) & LMG_CHP3_SP3_ActiveMask))
+// Profil 3 SP3 AnchorType
+#define ParamLMG_CHP3_SP3_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_AnchorType)))
+// Profil 3 SP3 Hour
+#define ParamLMG_CHP3_SP3_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_Hour)))
+// Profil 3 SP3 Minute
+#define ParamLMG_CHP3_SP3_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_Minute)))
+// Profil 3 SP3 OffsetMinutes
+#define ParamLMG_CHP3_SP3_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP3_OffsetMinutes)))
+// Profil 3 SP3 ClampMode
+#define ParamLMG_CHP3_SP3_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_ClampMode)))
+// Profil 3 SP3 ClampHour
+#define ParamLMG_CHP3_SP3_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_ClampHour)))
+// Profil 3 SP3 ClampMinute
+#define ParamLMG_CHP3_SP3_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_ClampMinute)))
+// Profil 3 SP3 Kelvin
+#define ParamLMG_CHP3_SP3_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP3_Kelvin)))
+// Profil 3 SP3 Brightness
+#define ParamLMG_CHP3_SP3_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP3_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP3 ExtColorTempMode
+#define ParamLMG_CHP3_SP3_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_ExtColorTempMode)))
+// Profil 3 SP3 ExtMixPercent
+#define ParamLMG_CHP3_SP3_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP3_ExtMixPercent)))
+// Profil 3 SP4 Active
+#define ParamLMG_CHP3_SP4_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_Active)) & LMG_CHP3_SP4_ActiveMask))
+// Profil 3 SP4 AnchorType
+#define ParamLMG_CHP3_SP4_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_AnchorType)))
+// Profil 3 SP4 Hour
+#define ParamLMG_CHP3_SP4_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_Hour)))
+// Profil 3 SP4 Minute
+#define ParamLMG_CHP3_SP4_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_Minute)))
+// Profil 3 SP4 OffsetMinutes
+#define ParamLMG_CHP3_SP4_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP4_OffsetMinutes)))
+// Profil 3 SP4 ClampMode
+#define ParamLMG_CHP3_SP4_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_ClampMode)))
+// Profil 3 SP4 ClampHour
+#define ParamLMG_CHP3_SP4_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_ClampHour)))
+// Profil 3 SP4 ClampMinute
+#define ParamLMG_CHP3_SP4_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_ClampMinute)))
+// Profil 3 SP4 Kelvin
+#define ParamLMG_CHP3_SP4_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP4_Kelvin)))
+// Profil 3 SP4 Brightness
+#define ParamLMG_CHP3_SP4_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP4_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP4 ExtColorTempMode
+#define ParamLMG_CHP3_SP4_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_ExtColorTempMode)))
+// Profil 3 SP4 ExtMixPercent
+#define ParamLMG_CHP3_SP4_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP4_ExtMixPercent)))
+// Profil 3 SP5 Active
+#define ParamLMG_CHP3_SP5_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_Active)) & LMG_CHP3_SP5_ActiveMask))
+// Profil 3 SP5 AnchorType
+#define ParamLMG_CHP3_SP5_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_AnchorType)))
+// Profil 3 SP5 Hour
+#define ParamLMG_CHP3_SP5_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_Hour)))
+// Profil 3 SP5 Minute
+#define ParamLMG_CHP3_SP5_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_Minute)))
+// Profil 3 SP5 OffsetMinutes
+#define ParamLMG_CHP3_SP5_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP5_OffsetMinutes)))
+// Profil 3 SP5 ClampMode
+#define ParamLMG_CHP3_SP5_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_ClampMode)))
+// Profil 3 SP5 ClampHour
+#define ParamLMG_CHP3_SP5_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_ClampHour)))
+// Profil 3 SP5 ClampMinute
+#define ParamLMG_CHP3_SP5_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_ClampMinute)))
+// Profil 3 SP5 Kelvin
+#define ParamLMG_CHP3_SP5_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP5_Kelvin)))
+// Profil 3 SP5 Brightness
+#define ParamLMG_CHP3_SP5_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP5_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP5 ExtColorTempMode
+#define ParamLMG_CHP3_SP5_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_ExtColorTempMode)))
+// Profil 3 SP5 ExtMixPercent
+#define ParamLMG_CHP3_SP5_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP5_ExtMixPercent)))
+// Profil 3 SP6 Active
+#define ParamLMG_CHP3_SP6_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_Active)) & LMG_CHP3_SP6_ActiveMask))
+// Profil 3 SP6 AnchorType
+#define ParamLMG_CHP3_SP6_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_AnchorType)))
+// Profil 3 SP6 Hour
+#define ParamLMG_CHP3_SP6_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_Hour)))
+// Profil 3 SP6 Minute
+#define ParamLMG_CHP3_SP6_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_Minute)))
+// Profil 3 SP6 OffsetMinutes
+#define ParamLMG_CHP3_SP6_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP6_OffsetMinutes)))
+// Profil 3 SP6 ClampMode
+#define ParamLMG_CHP3_SP6_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_ClampMode)))
+// Profil 3 SP6 ClampHour
+#define ParamLMG_CHP3_SP6_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_ClampHour)))
+// Profil 3 SP6 ClampMinute
+#define ParamLMG_CHP3_SP6_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_ClampMinute)))
+// Profil 3 SP6 Kelvin
+#define ParamLMG_CHP3_SP6_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP6_Kelvin)))
+// Profil 3 SP6 Brightness
+#define ParamLMG_CHP3_SP6_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP6_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP6 ExtColorTempMode
+#define ParamLMG_CHP3_SP6_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_ExtColorTempMode)))
+// Profil 3 SP6 ExtMixPercent
+#define ParamLMG_CHP3_SP6_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP6_ExtMixPercent)))
+// Profil 3 SP7 Active
+#define ParamLMG_CHP3_SP7_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_Active)) & LMG_CHP3_SP7_ActiveMask))
+// Profil 3 SP7 AnchorType
+#define ParamLMG_CHP3_SP7_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_AnchorType)))
+// Profil 3 SP7 Hour
+#define ParamLMG_CHP3_SP7_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_Hour)))
+// Profil 3 SP7 Minute
+#define ParamLMG_CHP3_SP7_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_Minute)))
+// Profil 3 SP7 OffsetMinutes
+#define ParamLMG_CHP3_SP7_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP7_OffsetMinutes)))
+// Profil 3 SP7 ClampMode
+#define ParamLMG_CHP3_SP7_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_ClampMode)))
+// Profil 3 SP7 ClampHour
+#define ParamLMG_CHP3_SP7_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_ClampHour)))
+// Profil 3 SP7 ClampMinute
+#define ParamLMG_CHP3_SP7_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_ClampMinute)))
+// Profil 3 SP7 Kelvin
+#define ParamLMG_CHP3_SP7_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP7_Kelvin)))
+// Profil 3 SP7 Brightness
+#define ParamLMG_CHP3_SP7_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP7_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP7 ExtColorTempMode
+#define ParamLMG_CHP3_SP7_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_ExtColorTempMode)))
+// Profil 3 SP7 ExtMixPercent
+#define ParamLMG_CHP3_SP7_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP7_ExtMixPercent)))
+// Profil 3 SP8 Active
+#define ParamLMG_CHP3_SP8_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_Active)) & LMG_CHP3_SP8_ActiveMask))
+// Profil 3 SP8 AnchorType
+#define ParamLMG_CHP3_SP8_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_AnchorType)))
+// Profil 3 SP8 Hour
+#define ParamLMG_CHP3_SP8_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_Hour)))
+// Profil 3 SP8 Minute
+#define ParamLMG_CHP3_SP8_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_Minute)))
+// Profil 3 SP8 OffsetMinutes
+#define ParamLMG_CHP3_SP8_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP8_OffsetMinutes)))
+// Profil 3 SP8 ClampMode
+#define ParamLMG_CHP3_SP8_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_ClampMode)))
+// Profil 3 SP8 ClampHour
+#define ParamLMG_CHP3_SP8_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_ClampHour)))
+// Profil 3 SP8 ClampMinute
+#define ParamLMG_CHP3_SP8_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_ClampMinute)))
+// Profil 3 SP8 Kelvin
+#define ParamLMG_CHP3_SP8_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP8_Kelvin)))
+// Profil 3 SP8 Brightness
+#define ParamLMG_CHP3_SP8_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP8_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP8 ExtColorTempMode
+#define ParamLMG_CHP3_SP8_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_ExtColorTempMode)))
+// Profil 3 SP8 ExtMixPercent
+#define ParamLMG_CHP3_SP8_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP8_ExtMixPercent)))
+// Profil 3 SP9 Active
+#define ParamLMG_CHP3_SP9_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_Active)) & LMG_CHP3_SP9_ActiveMask))
+// Profil 3 SP9 AnchorType
+#define ParamLMG_CHP3_SP9_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_AnchorType)))
+// Profil 3 SP9 Hour
+#define ParamLMG_CHP3_SP9_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_Hour)))
+// Profil 3 SP9 Minute
+#define ParamLMG_CHP3_SP9_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_Minute)))
+// Profil 3 SP9 OffsetMinutes
+#define ParamLMG_CHP3_SP9_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP9_OffsetMinutes)))
+// Profil 3 SP9 ClampMode
+#define ParamLMG_CHP3_SP9_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_ClampMode)))
+// Profil 3 SP9 ClampHour
+#define ParamLMG_CHP3_SP9_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_ClampHour)))
+// Profil 3 SP9 ClampMinute
+#define ParamLMG_CHP3_SP9_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_ClampMinute)))
+// Profil 3 SP9 Kelvin
+#define ParamLMG_CHP3_SP9_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP9_Kelvin)))
+// Profil 3 SP9 Brightness
+#define ParamLMG_CHP3_SP9_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP9_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP9 ExtColorTempMode
+#define ParamLMG_CHP3_SP9_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_ExtColorTempMode)))
+// Profil 3 SP9 ExtMixPercent
+#define ParamLMG_CHP3_SP9_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP9_ExtMixPercent)))
+// Profil 3 SP10 Active
+#define ParamLMG_CHP3_SP10_Active                    ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_Active)) & LMG_CHP3_SP10_ActiveMask))
+// Profil 3 SP10 AnchorType
+#define ParamLMG_CHP3_SP10_AnchorType                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_AnchorType)))
+// Profil 3 SP10 Hour
+#define ParamLMG_CHP3_SP10_Hour                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_Hour)))
+// Profil 3 SP10 Minute
+#define ParamLMG_CHP3_SP10_Minute                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_Minute)))
+// Profil 3 SP10 OffsetMinutes
+#define ParamLMG_CHP3_SP10_OffsetMinutes             ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP10_OffsetMinutes)))
+// Profil 3 SP10 ClampMode
+#define ParamLMG_CHP3_SP10_ClampMode                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_ClampMode)))
+// Profil 3 SP10 ClampHour
+#define ParamLMG_CHP3_SP10_ClampHour                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_ClampHour)))
+// Profil 3 SP10 ClampMinute
+#define ParamLMG_CHP3_SP10_ClampMinute               (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_ClampMinute)))
+// Profil 3 SP10 Kelvin
+#define ParamLMG_CHP3_SP10_Kelvin                    (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP3_SP10_Kelvin)))
+// Profil 3 SP10 Brightness
+#define ParamLMG_CHP3_SP10_Brightness                (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP3_SP10_Brightness), Float_Enc_IEEE754Single))
+// Profil 3 SP10 ExtColorTempMode
+#define ParamLMG_CHP3_SP10_ExtColorTempMode          (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_ExtColorTempMode)))
+// Profil 3 SP10 ExtMixPercent
+#define ParamLMG_CHP3_SP10_ExtMixPercent             (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP3_SP10_ExtMixPercent)))
+// Profil 4 SP1 Active
+#define ParamLMG_CHP4_SP1_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_Active)) & LMG_CHP4_SP1_ActiveMask))
+// Profil 4 SP1 AnchorType
+#define ParamLMG_CHP4_SP1_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_AnchorType)))
+// Profil 4 SP1 Hour
+#define ParamLMG_CHP4_SP1_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_Hour)))
+// Profil 4 SP1 Minute
+#define ParamLMG_CHP4_SP1_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_Minute)))
+// Profil 4 SP1 OffsetMinutes
+#define ParamLMG_CHP4_SP1_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP1_OffsetMinutes)))
+// Profil 4 SP1 ClampMode
+#define ParamLMG_CHP4_SP1_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_ClampMode)))
+// Profil 4 SP1 ClampHour
+#define ParamLMG_CHP4_SP1_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_ClampHour)))
+// Profil 4 SP1 ClampMinute
+#define ParamLMG_CHP4_SP1_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_ClampMinute)))
+// Profil 4 SP1 Kelvin
+#define ParamLMG_CHP4_SP1_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP1_Kelvin)))
+// Profil 4 SP1 Brightness
+#define ParamLMG_CHP4_SP1_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP1_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP1 ExtColorTempMode
+#define ParamLMG_CHP4_SP1_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_ExtColorTempMode)))
+// Profil 4 SP1 ExtMixPercent
+#define ParamLMG_CHP4_SP1_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP1_ExtMixPercent)))
+// Profil 4 SP2 Active
+#define ParamLMG_CHP4_SP2_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_Active)) & LMG_CHP4_SP2_ActiveMask))
+// Profil 4 SP2 AnchorType
+#define ParamLMG_CHP4_SP2_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_AnchorType)))
+// Profil 4 SP2 Hour
+#define ParamLMG_CHP4_SP2_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_Hour)))
+// Profil 4 SP2 Minute
+#define ParamLMG_CHP4_SP2_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_Minute)))
+// Profil 4 SP2 OffsetMinutes
+#define ParamLMG_CHP4_SP2_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP2_OffsetMinutes)))
+// Profil 4 SP2 ClampMode
+#define ParamLMG_CHP4_SP2_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_ClampMode)))
+// Profil 4 SP2 ClampHour
+#define ParamLMG_CHP4_SP2_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_ClampHour)))
+// Profil 4 SP2 ClampMinute
+#define ParamLMG_CHP4_SP2_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_ClampMinute)))
+// Profil 4 SP2 Kelvin
+#define ParamLMG_CHP4_SP2_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP2_Kelvin)))
+// Profil 4 SP2 Brightness
+#define ParamLMG_CHP4_SP2_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP2_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP2 ExtColorTempMode
+#define ParamLMG_CHP4_SP2_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_ExtColorTempMode)))
+// Profil 4 SP2 ExtMixPercent
+#define ParamLMG_CHP4_SP2_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP2_ExtMixPercent)))
+// Profil 4 SP3 Active
+#define ParamLMG_CHP4_SP3_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_Active)) & LMG_CHP4_SP3_ActiveMask))
+// Profil 4 SP3 AnchorType
+#define ParamLMG_CHP4_SP3_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_AnchorType)))
+// Profil 4 SP3 Hour
+#define ParamLMG_CHP4_SP3_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_Hour)))
+// Profil 4 SP3 Minute
+#define ParamLMG_CHP4_SP3_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_Minute)))
+// Profil 4 SP3 OffsetMinutes
+#define ParamLMG_CHP4_SP3_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP3_OffsetMinutes)))
+// Profil 4 SP3 ClampMode
+#define ParamLMG_CHP4_SP3_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_ClampMode)))
+// Profil 4 SP3 ClampHour
+#define ParamLMG_CHP4_SP3_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_ClampHour)))
+// Profil 4 SP3 ClampMinute
+#define ParamLMG_CHP4_SP3_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_ClampMinute)))
+// Profil 4 SP3 Kelvin
+#define ParamLMG_CHP4_SP3_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP3_Kelvin)))
+// Profil 4 SP3 Brightness
+#define ParamLMG_CHP4_SP3_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP3_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP3 ExtColorTempMode
+#define ParamLMG_CHP4_SP3_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_ExtColorTempMode)))
+// Profil 4 SP3 ExtMixPercent
+#define ParamLMG_CHP4_SP3_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP3_ExtMixPercent)))
+// Profil 4 SP4 Active
+#define ParamLMG_CHP4_SP4_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_Active)) & LMG_CHP4_SP4_ActiveMask))
+// Profil 4 SP4 AnchorType
+#define ParamLMG_CHP4_SP4_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_AnchorType)))
+// Profil 4 SP4 Hour
+#define ParamLMG_CHP4_SP4_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_Hour)))
+// Profil 4 SP4 Minute
+#define ParamLMG_CHP4_SP4_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_Minute)))
+// Profil 4 SP4 OffsetMinutes
+#define ParamLMG_CHP4_SP4_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP4_OffsetMinutes)))
+// Profil 4 SP4 ClampMode
+#define ParamLMG_CHP4_SP4_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_ClampMode)))
+// Profil 4 SP4 ClampHour
+#define ParamLMG_CHP4_SP4_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_ClampHour)))
+// Profil 4 SP4 ClampMinute
+#define ParamLMG_CHP4_SP4_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_ClampMinute)))
+// Profil 4 SP4 Kelvin
+#define ParamLMG_CHP4_SP4_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP4_Kelvin)))
+// Profil 4 SP4 Brightness
+#define ParamLMG_CHP4_SP4_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP4_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP4 ExtColorTempMode
+#define ParamLMG_CHP4_SP4_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_ExtColorTempMode)))
+// Profil 4 SP4 ExtMixPercent
+#define ParamLMG_CHP4_SP4_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP4_ExtMixPercent)))
+// Profil 4 SP5 Active
+#define ParamLMG_CHP4_SP5_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_Active)) & LMG_CHP4_SP5_ActiveMask))
+// Profil 4 SP5 AnchorType
+#define ParamLMG_CHP4_SP5_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_AnchorType)))
+// Profil 4 SP5 Hour
+#define ParamLMG_CHP4_SP5_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_Hour)))
+// Profil 4 SP5 Minute
+#define ParamLMG_CHP4_SP5_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_Minute)))
+// Profil 4 SP5 OffsetMinutes
+#define ParamLMG_CHP4_SP5_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP5_OffsetMinutes)))
+// Profil 4 SP5 ClampMode
+#define ParamLMG_CHP4_SP5_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_ClampMode)))
+// Profil 4 SP5 ClampHour
+#define ParamLMG_CHP4_SP5_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_ClampHour)))
+// Profil 4 SP5 ClampMinute
+#define ParamLMG_CHP4_SP5_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_ClampMinute)))
+// Profil 4 SP5 Kelvin
+#define ParamLMG_CHP4_SP5_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP5_Kelvin)))
+// Profil 4 SP5 Brightness
+#define ParamLMG_CHP4_SP5_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP5_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP5 ExtColorTempMode
+#define ParamLMG_CHP4_SP5_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_ExtColorTempMode)))
+// Profil 4 SP5 ExtMixPercent
+#define ParamLMG_CHP4_SP5_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP5_ExtMixPercent)))
+// Profil 4 SP6 Active
+#define ParamLMG_CHP4_SP6_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_Active)) & LMG_CHP4_SP6_ActiveMask))
+// Profil 4 SP6 AnchorType
+#define ParamLMG_CHP4_SP6_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_AnchorType)))
+// Profil 4 SP6 Hour
+#define ParamLMG_CHP4_SP6_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_Hour)))
+// Profil 4 SP6 Minute
+#define ParamLMG_CHP4_SP6_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_Minute)))
+// Profil 4 SP6 OffsetMinutes
+#define ParamLMG_CHP4_SP6_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP6_OffsetMinutes)))
+// Profil 4 SP6 ClampMode
+#define ParamLMG_CHP4_SP6_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_ClampMode)))
+// Profil 4 SP6 ClampHour
+#define ParamLMG_CHP4_SP6_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_ClampHour)))
+// Profil 4 SP6 ClampMinute
+#define ParamLMG_CHP4_SP6_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_ClampMinute)))
+// Profil 4 SP6 Kelvin
+#define ParamLMG_CHP4_SP6_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP6_Kelvin)))
+// Profil 4 SP6 Brightness
+#define ParamLMG_CHP4_SP6_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP6_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP6 ExtColorTempMode
+#define ParamLMG_CHP4_SP6_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_ExtColorTempMode)))
+// Profil 4 SP6 ExtMixPercent
+#define ParamLMG_CHP4_SP6_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP6_ExtMixPercent)))
+// Profil 4 SP7 Active
+#define ParamLMG_CHP4_SP7_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_Active)) & LMG_CHP4_SP7_ActiveMask))
+// Profil 4 SP7 AnchorType
+#define ParamLMG_CHP4_SP7_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_AnchorType)))
+// Profil 4 SP7 Hour
+#define ParamLMG_CHP4_SP7_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_Hour)))
+// Profil 4 SP7 Minute
+#define ParamLMG_CHP4_SP7_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_Minute)))
+// Profil 4 SP7 OffsetMinutes
+#define ParamLMG_CHP4_SP7_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP7_OffsetMinutes)))
+// Profil 4 SP7 ClampMode
+#define ParamLMG_CHP4_SP7_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_ClampMode)))
+// Profil 4 SP7 ClampHour
+#define ParamLMG_CHP4_SP7_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_ClampHour)))
+// Profil 4 SP7 ClampMinute
+#define ParamLMG_CHP4_SP7_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_ClampMinute)))
+// Profil 4 SP7 Kelvin
+#define ParamLMG_CHP4_SP7_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP7_Kelvin)))
+// Profil 4 SP7 Brightness
+#define ParamLMG_CHP4_SP7_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP7_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP7 ExtColorTempMode
+#define ParamLMG_CHP4_SP7_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_ExtColorTempMode)))
+// Profil 4 SP7 ExtMixPercent
+#define ParamLMG_CHP4_SP7_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP7_ExtMixPercent)))
+// Profil 4 SP8 Active
+#define ParamLMG_CHP4_SP8_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_Active)) & LMG_CHP4_SP8_ActiveMask))
+// Profil 4 SP8 AnchorType
+#define ParamLMG_CHP4_SP8_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_AnchorType)))
+// Profil 4 SP8 Hour
+#define ParamLMG_CHP4_SP8_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_Hour)))
+// Profil 4 SP8 Minute
+#define ParamLMG_CHP4_SP8_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_Minute)))
+// Profil 4 SP8 OffsetMinutes
+#define ParamLMG_CHP4_SP8_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP8_OffsetMinutes)))
+// Profil 4 SP8 ClampMode
+#define ParamLMG_CHP4_SP8_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_ClampMode)))
+// Profil 4 SP8 ClampHour
+#define ParamLMG_CHP4_SP8_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_ClampHour)))
+// Profil 4 SP8 ClampMinute
+#define ParamLMG_CHP4_SP8_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_ClampMinute)))
+// Profil 4 SP8 Kelvin
+#define ParamLMG_CHP4_SP8_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP8_Kelvin)))
+// Profil 4 SP8 Brightness
+#define ParamLMG_CHP4_SP8_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP8_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP8 ExtColorTempMode
+#define ParamLMG_CHP4_SP8_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_ExtColorTempMode)))
+// Profil 4 SP8 ExtMixPercent
+#define ParamLMG_CHP4_SP8_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP8_ExtMixPercent)))
+// Profil 4 SP9 Active
+#define ParamLMG_CHP4_SP9_Active                     ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_Active)) & LMG_CHP4_SP9_ActiveMask))
+// Profil 4 SP9 AnchorType
+#define ParamLMG_CHP4_SP9_AnchorType                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_AnchorType)))
+// Profil 4 SP9 Hour
+#define ParamLMG_CHP4_SP9_Hour                       (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_Hour)))
+// Profil 4 SP9 Minute
+#define ParamLMG_CHP4_SP9_Minute                     (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_Minute)))
+// Profil 4 SP9 OffsetMinutes
+#define ParamLMG_CHP4_SP9_OffsetMinutes              ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP9_OffsetMinutes)))
+// Profil 4 SP9 ClampMode
+#define ParamLMG_CHP4_SP9_ClampMode                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_ClampMode)))
+// Profil 4 SP9 ClampHour
+#define ParamLMG_CHP4_SP9_ClampHour                  (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_ClampHour)))
+// Profil 4 SP9 ClampMinute
+#define ParamLMG_CHP4_SP9_ClampMinute                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_ClampMinute)))
+// Profil 4 SP9 Kelvin
+#define ParamLMG_CHP4_SP9_Kelvin                     (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP9_Kelvin)))
+// Profil 4 SP9 Brightness
+#define ParamLMG_CHP4_SP9_Brightness                 (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP9_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP9 ExtColorTempMode
+#define ParamLMG_CHP4_SP9_ExtColorTempMode           (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_ExtColorTempMode)))
+// Profil 4 SP9 ExtMixPercent
+#define ParamLMG_CHP4_SP9_ExtMixPercent              (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP9_ExtMixPercent)))
+// Profil 4 SP10 Active
+#define ParamLMG_CHP4_SP10_Active                    ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_Active)) & LMG_CHP4_SP10_ActiveMask))
+// Profil 4 SP10 AnchorType
+#define ParamLMG_CHP4_SP10_AnchorType                (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_AnchorType)))
+// Profil 4 SP10 Hour
+#define ParamLMG_CHP4_SP10_Hour                      (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_Hour)))
+// Profil 4 SP10 Minute
+#define ParamLMG_CHP4_SP10_Minute                    (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_Minute)))
+// Profil 4 SP10 OffsetMinutes
+#define ParamLMG_CHP4_SP10_OffsetMinutes             ((int16_t)knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP10_OffsetMinutes)))
+// Profil 4 SP10 ClampMode
+#define ParamLMG_CHP4_SP10_ClampMode                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_ClampMode)))
+// Profil 4 SP10 ClampHour
+#define ParamLMG_CHP4_SP10_ClampHour                 (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_ClampHour)))
+// Profil 4 SP10 ClampMinute
+#define ParamLMG_CHP4_SP10_ClampMinute               (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_ClampMinute)))
+// Profil 4 SP10 Kelvin
+#define ParamLMG_CHP4_SP10_Kelvin                    (knx.paramWord(LMG_ParamCalcIndex(LMG_CHP4_SP10_Kelvin)))
+// Profil 4 SP10 Brightness
+#define ParamLMG_CHP4_SP10_Brightness                (knx.paramFloat(LMG_ParamCalcIndex(LMG_CHP4_SP10_Brightness), Float_Enc_IEEE754Single))
+// Profil 4 SP10 ExtColorTempMode
+#define ParamLMG_CHP4_SP10_ExtColorTempMode          (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_ExtColorTempMode)))
+// Profil 4 SP10 ExtMixPercent
+#define ParamLMG_CHP4_SP10_ExtMixPercent             (knx.paramByte(LMG_ParamCalcIndex(LMG_CHP4_SP10_ExtMixPercent)))
+// Helligkeit zusätzlich in 0,01-%-Schritten senden (DPT 8.010)
+#define ParamLMG_CHStatusBrightnessFineEnable        ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHStatusBrightnessFineEnable)) & LMG_CHStatusBrightnessFineEnableMask))
+// Verlauf
+#define ParamLMG_CHTransitionCurve                   ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHTransitionCurve)) & LMG_CHTransitionCurveMask))
+
+// deprecated
+#define LMG_KoOffset 1420
+
+// Communication objects per channel (multiple occurrence)
+#define LMG_KoBlockOffset 1420
+#define LMG_KoBlockSize 22
+
+#define LMG_KoCalcNumber(index) (index + LMG_KoBlockOffset + _channelIndex * LMG_KoBlockSize)
+#define LMG_KoCalcIndex(number) ((number >= LMG_KoCalcNumber(0) && number < LMG_KoCalcNumber(LMG_KoBlockSize)) ? (number - LMG_KoBlockOffset) % LMG_KoBlockSize : -1)
+#define LMG_KoCalcChannel(number) ((number >= LMG_KoBlockOffset && number < LMG_KoBlockOffset + LMG_ChannelCount * LMG_KoBlockSize) ? (number - LMG_KoBlockOffset) / LMG_KoBlockSize : -1)
+
+#define LMG_KoCHStatusBrightness 0
+#define LMG_KoCHStatusColorTemp 1
+#define LMG_KoCHLock 2
+#define LMG_KoCHLockStatus 3
+#define LMG_KoCHSummerActive 4
+#define LMG_KoCHAmbientLux 5
+#define LMG_KoCHDayNight 6
+#define LMG_KoCHAdaptiveActive 7
+#define LMG_KoCHStatusCombined 8
+#define LMG_KoCHLockColor 9
+#define LMG_KoCHLockBrightness 10
+#define LMG_KoCHPreviewMinutes 11
+#define LMG_KoCHPreviewColorTemp 12
+#define LMG_KoCHPreviewBrightness 13
+#define LMG_KoCHDayProgress 14
+#define LMG_KoCHDayPhase 15
+#define LMG_KoCHExtBrightnessPercent 16
+#define LMG_KoCHExtBrightnessLux 17
+#define LMG_KoCHExtColorTempKelvin 18
+#define LMG_KoCHExtColorTempScalar 19
+#define LMG_KoCHStatusBrightnessFine 20
+#define LMG_KoCHReserve2 21
+
+// LM %C%: Status-Soll-Helligkeit
+#define KoLMG_CHStatusBrightness                  (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHStatusBrightness)))
+// LM %C%: Status-Soll-Farbtemperatur
+#define KoLMG_CHStatusColorTemp                   (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHStatusColorTemp)))
+// LM %C%: Sperre
+#define KoLMG_CHLock                              (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHLock)))
+// LM %C%: Status Sperre
+#define KoLMG_CHLockStatus                        (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHLockStatus)))
+// LM %C%: Sommer aktiv
+#define KoLMG_CHSummerActive                      (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHSummerActive)))
+// LM %C%: Umgebungslicht (Lux)
+#define KoLMG_CHAmbientLux                        (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHAmbientLux)))
+// LM %C%: Tag/Nacht
+#define KoLMG_CHDayNight                          (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHDayNight)))
+// LM %C%: Adaptive Helligkeit aktiv
+#define KoLMG_CHAdaptiveActive                    (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHAdaptiveActive)))
+// LM %C%: Status-Soll Kombi (Tunable White)
+#define KoLMG_CHStatusCombined                    (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHStatusCombined)))
+// LM %C%: Sperre Farbtemperatur
+#define KoLMG_CHLockColor                         (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHLockColor)))
+// LM %C%: Sperre Helligkeit
+#define KoLMG_CHLockBrightness                    (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHLockBrightness)))
+// LM %C%: Vorausschau Minuten
+#define KoLMG_CHPreviewMinutes                    (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHPreviewMinutes)))
+// LM %C%: Vorausschau Farbtemperatur
+#define KoLMG_CHPreviewColorTemp                  (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHPreviewColorTemp)))
+// LM %C%: Vorausschau Helligkeit
+#define KoLMG_CHPreviewBrightness                 (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHPreviewBrightness)))
+// LM %C%: Tages-Fortschritt
+#define KoLMG_CHDayProgress                       (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHDayProgress)))
+// LM %C%: Tagesphase
+#define KoLMG_CHDayPhase                          (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHDayPhase)))
+// LM %C%: Externe Helligkeit (Prozent)
+#define KoLMG_CHExtBrightnessPercent              (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHExtBrightnessPercent)))
+// LM %C%: Externe Helligkeit (Lux)
+#define KoLMG_CHExtBrightnessLux                  (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHExtBrightnessLux)))
+// LM %C%: Externe Farbtemperatur (Kelvin)
+#define KoLMG_CHExtColorTempKelvin                (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHExtColorTempKelvin)))
+// LM %C%: Externe Farbtemperatur (Skalar)
+#define KoLMG_CHExtColorTempScalar                (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHExtColorTempScalar)))
+// LM %C%: Status-Soll-Helligkeit (0,01 %)
+#define KoLMG_CHStatusBrightnessFine              (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHStatusBrightnessFine)))
+// reserved
+#define KoLMG_CHReserve2                          (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHReserve2)))
+
+#define HCZ_Row1Master                          21551      // 8 Bits, Bit 7-0
+#define HCZ_Row1Axes                            21552      // 1 Bit, Bit 7
+#define     HCZ_Row1AxesMask 0x80
+#define     HCZ_Row1AxesShift 7
+#define HCZ_Row1Pause                           21552      // 2 Bits, Bit 6-5
+#define     HCZ_Row1PauseMask 0x60
+#define     HCZ_Row1PauseShift 5
+#define HCZ_Row2Master                          21553      // 8 Bits, Bit 7-0
+#define HCZ_Row2Axes                            21554      // 1 Bit, Bit 7
+#define     HCZ_Row2AxesMask 0x80
+#define     HCZ_Row2AxesShift 7
+#define HCZ_Row2Pause                           21554      // 2 Bits, Bit 6-5
+#define     HCZ_Row2PauseMask 0x60
+#define     HCZ_Row2PauseShift 5
+#define HCZ_Row3Master                          21555      // 8 Bits, Bit 7-0
+#define HCZ_Row3Axes                            21556      // 1 Bit, Bit 7
+#define     HCZ_Row3AxesMask 0x80
+#define     HCZ_Row3AxesShift 7
+#define HCZ_Row3Pause                           21556      // 2 Bits, Bit 6-5
+#define     HCZ_Row3PauseMask 0x60
+#define     HCZ_Row3PauseShift 5
+#define HCZ_Row4Master                          21557      // 8 Bits, Bit 7-0
+#define HCZ_Row4Axes                            21558      // 1 Bit, Bit 7
+#define     HCZ_Row4AxesMask 0x80
+#define     HCZ_Row4AxesShift 7
+#define HCZ_Row4Pause                           21558      // 2 Bits, Bit 6-5
+#define     HCZ_Row4PauseMask 0x60
+#define     HCZ_Row4PauseShift 5
+#define HCZ_Row5Master                          21559      // 8 Bits, Bit 7-0
+#define HCZ_Row5Axes                            21560      // 1 Bit, Bit 7
+#define     HCZ_Row5AxesMask 0x80
+#define     HCZ_Row5AxesShift 7
+#define HCZ_Row5Pause                           21560      // 2 Bits, Bit 6-5
+#define     HCZ_Row5PauseMask 0x60
+#define     HCZ_Row5PauseShift 5
+#define HCZ_Row6Master                          21561      // 8 Bits, Bit 7-0
+#define HCZ_Row6Axes                            21562      // 1 Bit, Bit 7
+#define     HCZ_Row6AxesMask 0x80
+#define     HCZ_Row6AxesShift 7
+#define HCZ_Row6Pause                           21562      // 2 Bits, Bit 6-5
+#define     HCZ_Row6PauseMask 0x60
+#define     HCZ_Row6PauseShift 5
+#define HCZ_Row7Master                          21563      // 8 Bits, Bit 7-0
+#define HCZ_Row7Axes                            21564      // 1 Bit, Bit 7
+#define     HCZ_Row7AxesMask 0x80
+#define     HCZ_Row7AxesShift 7
+#define HCZ_Row7Pause                           21564      // 2 Bits, Bit 6-5
+#define     HCZ_Row7PauseMask 0x60
+#define     HCZ_Row7PauseShift 5
+#define HCZ_Row8Master                          21565      // 8 Bits, Bit 7-0
+#define HCZ_Row8Axes                            21566      // 1 Bit, Bit 7
+#define     HCZ_Row8AxesMask 0x80
+#define     HCZ_Row8AxesShift 7
+#define HCZ_Row8Pause                           21566      // 2 Bits, Bit 6-5
+#define     HCZ_Row8PauseMask 0x60
+#define     HCZ_Row8PauseShift 5
+#define HCZ_Row9Master                          21567      // 8 Bits, Bit 7-0
+#define HCZ_Row9Axes                            21568      // 1 Bit, Bit 7
+#define     HCZ_Row9AxesMask 0x80
+#define     HCZ_Row9AxesShift 7
+#define HCZ_Row9Pause                           21568      // 2 Bits, Bit 6-5
+#define     HCZ_Row9PauseMask 0x60
+#define     HCZ_Row9PauseShift 5
+#define HCZ_Row10Master                         21569      // 8 Bits, Bit 7-0
+#define HCZ_Row10Axes                           21570      // 1 Bit, Bit 7
+#define     HCZ_Row10AxesMask 0x80
+#define     HCZ_Row10AxesShift 7
+#define HCZ_Row10Pause                          21570      // 2 Bits, Bit 6-5
+#define     HCZ_Row10PauseMask 0x60
+#define     HCZ_Row10PauseShift 5
+#define HCZ_Row11Master                         21571      // 8 Bits, Bit 7-0
+#define HCZ_Row11Axes                           21572      // 1 Bit, Bit 7
+#define     HCZ_Row11AxesMask 0x80
+#define     HCZ_Row11AxesShift 7
+#define HCZ_Row11Pause                          21572      // 2 Bits, Bit 6-5
+#define     HCZ_Row11PauseMask 0x60
+#define     HCZ_Row11PauseShift 5
+
+// TW-Kanal 1: Lichtmanager
+#define ParamHCZ_Row1Master                          (knx.paramByte(HCZ_Row1Master))
+// TW-Kanal 1: Wirkung
+#define ParamHCZ_Row1Axes                            ((bool)(knx.paramByte(HCZ_Row1Axes) & HCZ_Row1AxesMask))
+// TW-Kanal 1: bei manueller Bedienung
+#define ParamHCZ_Row1Pause                           ((knx.paramByte(HCZ_Row1Pause) & HCZ_Row1PauseMask) >> HCZ_Row1PauseShift)
+// TW-Kanal 2: Lichtmanager
+#define ParamHCZ_Row2Master                          (knx.paramByte(HCZ_Row2Master))
+// TW-Kanal 2: Wirkung
+#define ParamHCZ_Row2Axes                            ((bool)(knx.paramByte(HCZ_Row2Axes) & HCZ_Row2AxesMask))
+// TW-Kanal 2: bei manueller Bedienung
+#define ParamHCZ_Row2Pause                           ((knx.paramByte(HCZ_Row2Pause) & HCZ_Row2PauseMask) >> HCZ_Row2PauseShift)
+// TW-Kanal 3: Lichtmanager
+#define ParamHCZ_Row3Master                          (knx.paramByte(HCZ_Row3Master))
+// TW-Kanal 3: Wirkung
+#define ParamHCZ_Row3Axes                            ((bool)(knx.paramByte(HCZ_Row3Axes) & HCZ_Row3AxesMask))
+// TW-Kanal 3: bei manueller Bedienung
+#define ParamHCZ_Row3Pause                           ((knx.paramByte(HCZ_Row3Pause) & HCZ_Row3PauseMask) >> HCZ_Row3PauseShift)
+// TW-Kanal 4: Lichtmanager
+#define ParamHCZ_Row4Master                          (knx.paramByte(HCZ_Row4Master))
+// TW-Kanal 4: Wirkung
+#define ParamHCZ_Row4Axes                            ((bool)(knx.paramByte(HCZ_Row4Axes) & HCZ_Row4AxesMask))
+// TW-Kanal 4: bei manueller Bedienung
+#define ParamHCZ_Row4Pause                           ((knx.paramByte(HCZ_Row4Pause) & HCZ_Row4PauseMask) >> HCZ_Row4PauseShift)
+// TW-Kanal 5: Lichtmanager
+#define ParamHCZ_Row5Master                          (knx.paramByte(HCZ_Row5Master))
+// TW-Kanal 5: Wirkung
+#define ParamHCZ_Row5Axes                            ((bool)(knx.paramByte(HCZ_Row5Axes) & HCZ_Row5AxesMask))
+// TW-Kanal 5: bei manueller Bedienung
+#define ParamHCZ_Row5Pause                           ((knx.paramByte(HCZ_Row5Pause) & HCZ_Row5PauseMask) >> HCZ_Row5PauseShift)
+// TW-Kanal 6: Lichtmanager
+#define ParamHCZ_Row6Master                          (knx.paramByte(HCZ_Row6Master))
+// TW-Kanal 6: Wirkung
+#define ParamHCZ_Row6Axes                            ((bool)(knx.paramByte(HCZ_Row6Axes) & HCZ_Row6AxesMask))
+// TW-Kanal 6: bei manueller Bedienung
+#define ParamHCZ_Row6Pause                           ((knx.paramByte(HCZ_Row6Pause) & HCZ_Row6PauseMask) >> HCZ_Row6PauseShift)
+// TW-Kanal 7: Lichtmanager
+#define ParamHCZ_Row7Master                          (knx.paramByte(HCZ_Row7Master))
+// TW-Kanal 7: Wirkung
+#define ParamHCZ_Row7Axes                            ((bool)(knx.paramByte(HCZ_Row7Axes) & HCZ_Row7AxesMask))
+// TW-Kanal 7: bei manueller Bedienung
+#define ParamHCZ_Row7Pause                           ((knx.paramByte(HCZ_Row7Pause) & HCZ_Row7PauseMask) >> HCZ_Row7PauseShift)
+// TW-Kanal 8: Lichtmanager
+#define ParamHCZ_Row8Master                          (knx.paramByte(HCZ_Row8Master))
+// TW-Kanal 8: Wirkung
+#define ParamHCZ_Row8Axes                            ((bool)(knx.paramByte(HCZ_Row8Axes) & HCZ_Row8AxesMask))
+// TW-Kanal 8: bei manueller Bedienung
+#define ParamHCZ_Row8Pause                           ((knx.paramByte(HCZ_Row8Pause) & HCZ_Row8PauseMask) >> HCZ_Row8PauseShift)
+// RGBTW-Kanal 1: Lichtmanager
+#define ParamHCZ_Row9Master                          (knx.paramByte(HCZ_Row9Master))
+// RGBTW-Kanal 1: Wirkung
+#define ParamHCZ_Row9Axes                            ((bool)(knx.paramByte(HCZ_Row9Axes) & HCZ_Row9AxesMask))
+// RGBTW-Kanal 1: bei manueller Bedienung
+#define ParamHCZ_Row9Pause                           ((knx.paramByte(HCZ_Row9Pause) & HCZ_Row9PauseMask) >> HCZ_Row9PauseShift)
+// RGBTW-Kanal 2: Lichtmanager
+#define ParamHCZ_Row10Master                         (knx.paramByte(HCZ_Row10Master))
+// RGBTW-Kanal 2: Wirkung
+#define ParamHCZ_Row10Axes                           ((bool)(knx.paramByte(HCZ_Row10Axes) & HCZ_Row10AxesMask))
+// RGBTW-Kanal 2: bei manueller Bedienung
+#define ParamHCZ_Row10Pause                          ((knx.paramByte(HCZ_Row10Pause) & HCZ_Row10PauseMask) >> HCZ_Row10PauseShift)
+// RGBTW-Kanal 3: Lichtmanager
+#define ParamHCZ_Row11Master                         (knx.paramByte(HCZ_Row11Master))
+// RGBTW-Kanal 3: Wirkung
+#define ParamHCZ_Row11Axes                           ((bool)(knx.paramByte(HCZ_Row11Axes) & HCZ_Row11AxesMask))
+// RGBTW-Kanal 3: bei manueller Bedienung
+#define ParamHCZ_Row11Pause                          ((knx.paramByte(HCZ_Row11Pause) & HCZ_Row11PauseMask) >> HCZ_Row11PauseShift)
+
+#define HCZ_KoRow1Active 1490
+#define HCZ_KoRow2Active 1491
+#define HCZ_KoRow3Active 1492
+#define HCZ_KoRow4Active 1493
+#define HCZ_KoRow5Active 1494
+#define HCZ_KoRow6Active 1495
+#define HCZ_KoRow7Active 1496
+#define HCZ_KoRow8Active 1497
+#define HCZ_KoRow9Active 1498
+#define HCZ_KoRow10Active 1499
+#define HCZ_KoRow11Active 1500
+
+// HCL aktiv
+#define KoHCZ_Row1Active                          (knx.getGroupObject(HCZ_KoRow1Active))
+// HCL aktiv
+#define KoHCZ_Row2Active                          (knx.getGroupObject(HCZ_KoRow2Active))
+// HCL aktiv
+#define KoHCZ_Row3Active                          (knx.getGroupObject(HCZ_KoRow3Active))
+// HCL aktiv
+#define KoHCZ_Row4Active                          (knx.getGroupObject(HCZ_KoRow4Active))
+// HCL aktiv
+#define KoHCZ_Row5Active                          (knx.getGroupObject(HCZ_KoRow5Active))
+// HCL aktiv
+#define KoHCZ_Row6Active                          (knx.getGroupObject(HCZ_KoRow6Active))
+// HCL aktiv
+#define KoHCZ_Row7Active                          (knx.getGroupObject(HCZ_KoRow7Active))
+// HCL aktiv
+#define KoHCZ_Row8Active                          (knx.getGroupObject(HCZ_KoRow8Active))
+// HCL aktiv
+#define KoHCZ_Row9Active                          (knx.getGroupObject(HCZ_KoRow9Active))
+// HCL aktiv
+#define KoHCZ_Row10Active                         (knx.getGroupObject(HCZ_KoRow10Active))
+// HCL aktiv
+#define KoHCZ_Row11Active                         (knx.getGroupObject(HCZ_KoRow11Active))
 
 
 // enumeration types

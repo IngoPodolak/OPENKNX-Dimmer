@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <!-- ERZEUGT von gen_hcl_zuordnung.py - nicht von Hand ändern.
+       HCL-Zuordnung: verbindet TW-/RGBTW-Kanäle des Dimmers mit den Lichtmanagern aus OFM-LightManager. -->
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram>
+          <Static>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-HCZAxes" Name="HCZAxes">
+                <TypeRestriction Base="Value" SizeInBit="1" UIHint="DropDown">
+                  <Enumeration Text="nur Farbtemperatur" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Farbtemperatur + Helligkeit" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HCZPause" Name="HCZPause">
+                <TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">
+                  <Enumeration Text="HCL läuft weiter" Value="0" Id="%ENID%" />
+                  <Enumeration Text="HCL pausiert bis Ausschalten" Value="1" Id="%ENID%" />
+                  <Enumeration Text="HCL pausiert bis KO &quot;HCL aktiv&quot; = 1" Value="2" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Union SizeInBit="176">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%01001" Name="Row1Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="0" BitOffset="0" Text="TW-Kanal 1: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%01002" Name="Row1Axes" ParameterType="%AID%_PT-HCZAxes" Offset="1" BitOffset="0" Text="TW-Kanal 1: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%01003" Name="Row1Pause" ParameterType="%AID%_PT-HCZPause" Offset="1" BitOffset="1" Text="TW-Kanal 1: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%02001" Name="Row2Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="2" BitOffset="0" Text="TW-Kanal 2: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%02002" Name="Row2Axes" ParameterType="%AID%_PT-HCZAxes" Offset="3" BitOffset="0" Text="TW-Kanal 2: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%02003" Name="Row2Pause" ParameterType="%AID%_PT-HCZPause" Offset="3" BitOffset="1" Text="TW-Kanal 2: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%03001" Name="Row3Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="4" BitOffset="0" Text="TW-Kanal 3: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%03002" Name="Row3Axes" ParameterType="%AID%_PT-HCZAxes" Offset="5" BitOffset="0" Text="TW-Kanal 3: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%03003" Name="Row3Pause" ParameterType="%AID%_PT-HCZPause" Offset="5" BitOffset="1" Text="TW-Kanal 3: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%04001" Name="Row4Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="6" BitOffset="0" Text="TW-Kanal 4: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%04002" Name="Row4Axes" ParameterType="%AID%_PT-HCZAxes" Offset="7" BitOffset="0" Text="TW-Kanal 4: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%04003" Name="Row4Pause" ParameterType="%AID%_PT-HCZPause" Offset="7" BitOffset="1" Text="TW-Kanal 4: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%05001" Name="Row5Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="8" BitOffset="0" Text="TW-Kanal 5: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%05002" Name="Row5Axes" ParameterType="%AID%_PT-HCZAxes" Offset="9" BitOffset="0" Text="TW-Kanal 5: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%05003" Name="Row5Pause" ParameterType="%AID%_PT-HCZPause" Offset="9" BitOffset="1" Text="TW-Kanal 5: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%06001" Name="Row6Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="10" BitOffset="0" Text="TW-Kanal 6: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%06002" Name="Row6Axes" ParameterType="%AID%_PT-HCZAxes" Offset="11" BitOffset="0" Text="TW-Kanal 6: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%06003" Name="Row6Pause" ParameterType="%AID%_PT-HCZPause" Offset="11" BitOffset="1" Text="TW-Kanal 6: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%07001" Name="Row7Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="12" BitOffset="0" Text="TW-Kanal 7: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%07002" Name="Row7Axes" ParameterType="%AID%_PT-HCZAxes" Offset="13" BitOffset="0" Text="TW-Kanal 7: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%07003" Name="Row7Pause" ParameterType="%AID%_PT-HCZPause" Offset="13" BitOffset="1" Text="TW-Kanal 7: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%08001" Name="Row8Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="14" BitOffset="0" Text="TW-Kanal 8: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%08002" Name="Row8Axes" ParameterType="%AID%_PT-HCZAxes" Offset="15" BitOffset="0" Text="TW-Kanal 8: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%08003" Name="Row8Pause" ParameterType="%AID%_PT-HCZPause" Offset="15" BitOffset="1" Text="TW-Kanal 8: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%09001" Name="Row9Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="16" BitOffset="0" Text="RGBTW-Kanal 1: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%09002" Name="Row9Axes" ParameterType="%AID%_PT-HCZAxes" Offset="17" BitOffset="0" Text="RGBTW-Kanal 1: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%09003" Name="Row9Pause" ParameterType="%AID%_PT-HCZPause" Offset="17" BitOffset="1" Text="RGBTW-Kanal 1: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%10001" Name="Row10Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="18" BitOffset="0" Text="RGBTW-Kanal 2: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%10002" Name="Row10Axes" ParameterType="%AID%_PT-HCZAxes" Offset="19" BitOffset="0" Text="RGBTW-Kanal 2: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%10003" Name="Row10Pause" ParameterType="%AID%_PT-HCZPause" Offset="19" BitOffset="1" Text="RGBTW-Kanal 2: bei manueller Bedienung" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%11001" Name="Row11Master" ParameterType="%AID%_PT-LMGMasterSelect" Offset="20" BitOffset="0" Text="RGBTW-Kanal 3: Lichtmanager" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%11002" Name="Row11Axes" ParameterType="%AID%_PT-HCZAxes" Offset="21" BitOffset="0" Text="RGBTW-Kanal 3: Wirkung" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%11003" Name="Row11Pause" ParameterType="%AID%_PT-HCZPause" Offset="21" BitOffset="1" Text="RGBTW-Kanal 3: bei manueller Bedienung" Value="1" />
+              </Union>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_UP-%TT%01001_R-%TT%0100101" RefId="%AID%_UP-%TT%01001" />
+              <ParameterRef Id="%AID%_UP-%TT%01002_R-%TT%0100201" RefId="%AID%_UP-%TT%01002" />
+              <ParameterRef Id="%AID%_UP-%TT%01003_R-%TT%0100301" RefId="%AID%_UP-%TT%01003" />
+              <ParameterRef Id="%AID%_UP-%TT%02001_R-%TT%0200101" RefId="%AID%_UP-%TT%02001" />
+              <ParameterRef Id="%AID%_UP-%TT%02002_R-%TT%0200201" RefId="%AID%_UP-%TT%02002" />
+              <ParameterRef Id="%AID%_UP-%TT%02003_R-%TT%0200301" RefId="%AID%_UP-%TT%02003" />
+              <ParameterRef Id="%AID%_UP-%TT%03001_R-%TT%0300101" RefId="%AID%_UP-%TT%03001" />
+              <ParameterRef Id="%AID%_UP-%TT%03002_R-%TT%0300201" RefId="%AID%_UP-%TT%03002" />
+              <ParameterRef Id="%AID%_UP-%TT%03003_R-%TT%0300301" RefId="%AID%_UP-%TT%03003" />
+              <ParameterRef Id="%AID%_UP-%TT%04001_R-%TT%0400101" RefId="%AID%_UP-%TT%04001" />
+              <ParameterRef Id="%AID%_UP-%TT%04002_R-%TT%0400201" RefId="%AID%_UP-%TT%04002" />
+              <ParameterRef Id="%AID%_UP-%TT%04003_R-%TT%0400301" RefId="%AID%_UP-%TT%04003" />
+              <ParameterRef Id="%AID%_UP-%TT%05001_R-%TT%0500101" RefId="%AID%_UP-%TT%05001" />
+              <ParameterRef Id="%AID%_UP-%TT%05002_R-%TT%0500201" RefId="%AID%_UP-%TT%05002" />
+              <ParameterRef Id="%AID%_UP-%TT%05003_R-%TT%0500301" RefId="%AID%_UP-%TT%05003" />
+              <ParameterRef Id="%AID%_UP-%TT%06001_R-%TT%0600101" RefId="%AID%_UP-%TT%06001" />
+              <ParameterRef Id="%AID%_UP-%TT%06002_R-%TT%0600201" RefId="%AID%_UP-%TT%06002" />
+              <ParameterRef Id="%AID%_UP-%TT%06003_R-%TT%0600301" RefId="%AID%_UP-%TT%06003" />
+              <ParameterRef Id="%AID%_UP-%TT%07001_R-%TT%0700101" RefId="%AID%_UP-%TT%07001" />
+              <ParameterRef Id="%AID%_UP-%TT%07002_R-%TT%0700201" RefId="%AID%_UP-%TT%07002" />
+              <ParameterRef Id="%AID%_UP-%TT%07003_R-%TT%0700301" RefId="%AID%_UP-%TT%07003" />
+              <ParameterRef Id="%AID%_UP-%TT%08001_R-%TT%0800101" RefId="%AID%_UP-%TT%08001" />
+              <ParameterRef Id="%AID%_UP-%TT%08002_R-%TT%0800201" RefId="%AID%_UP-%TT%08002" />
+              <ParameterRef Id="%AID%_UP-%TT%08003_R-%TT%0800301" RefId="%AID%_UP-%TT%08003" />
+              <ParameterRef Id="%AID%_UP-%TT%09001_R-%TT%0900101" RefId="%AID%_UP-%TT%09001" />
+              <ParameterRef Id="%AID%_UP-%TT%09002_R-%TT%0900201" RefId="%AID%_UP-%TT%09002" />
+              <ParameterRef Id="%AID%_UP-%TT%09003_R-%TT%0900301" RefId="%AID%_UP-%TT%09003" />
+              <ParameterRef Id="%AID%_UP-%TT%10001_R-%TT%1000101" RefId="%AID%_UP-%TT%10001" />
+              <ParameterRef Id="%AID%_UP-%TT%10002_R-%TT%1000201" RefId="%AID%_UP-%TT%10002" />
+              <ParameterRef Id="%AID%_UP-%TT%10003_R-%TT%1000301" RefId="%AID%_UP-%TT%10003" />
+              <ParameterRef Id="%AID%_UP-%TT%11001_R-%TT%1100101" RefId="%AID%_UP-%TT%11001" />
+              <ParameterRef Id="%AID%_UP-%TT%11002_R-%TT%1100201" RefId="%AID%_UP-%TT%11002" />
+              <ParameterRef Id="%AID%_UP-%TT%11003_R-%TT%1100301" RefId="%AID%_UP-%TT%11003" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="%AID%_O-%TT%00001" Name="Row1Active" Text="HCL aktiv" Number="0" FunctionText="HCL TW-Kanal 1" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00002" Name="Row2Active" Text="HCL aktiv" Number="1" FunctionText="HCL TW-Kanal 2" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00003" Name="Row3Active" Text="HCL aktiv" Number="2" FunctionText="HCL TW-Kanal 3" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00004" Name="Row4Active" Text="HCL aktiv" Number="3" FunctionText="HCL TW-Kanal 4" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00005" Name="Row5Active" Text="HCL aktiv" Number="4" FunctionText="HCL TW-Kanal 5" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00006" Name="Row6Active" Text="HCL aktiv" Number="5" FunctionText="HCL TW-Kanal 6" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00007" Name="Row7Active" Text="HCL aktiv" Number="6" FunctionText="HCL TW-Kanal 7" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00008" Name="Row8Active" Text="HCL aktiv" Number="7" FunctionText="HCL TW-Kanal 8" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00009" Name="Row9Active" Text="HCL aktiv" Number="8" FunctionText="HCL RGBTW-Kanal 1" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00010" Name="Row10Active" Text="HCL aktiv" Number="9" FunctionText="HCL RGBTW-Kanal 2" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+              <ComObject Id="%AID%_O-%TT%00011" Name="Row11Active" Text="HCL aktiv" Number="10" FunctionText="HCL RGBTW-Kanal 3" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="%AID%_O-%TT%00001_R-%TT%0000101" RefId="%AID%_O-%TT%00001" />
+              <ComObjectRef Id="%AID%_O-%TT%00002_R-%TT%0000201" RefId="%AID%_O-%TT%00002" />
+              <ComObjectRef Id="%AID%_O-%TT%00003_R-%TT%0000301" RefId="%AID%_O-%TT%00003" />
+              <ComObjectRef Id="%AID%_O-%TT%00004_R-%TT%0000401" RefId="%AID%_O-%TT%00004" />
+              <ComObjectRef Id="%AID%_O-%TT%00005_R-%TT%0000501" RefId="%AID%_O-%TT%00005" />
+              <ComObjectRef Id="%AID%_O-%TT%00006_R-%TT%0000601" RefId="%AID%_O-%TT%00006" />
+              <ComObjectRef Id="%AID%_O-%TT%00007_R-%TT%0000701" RefId="%AID%_O-%TT%00007" />
+              <ComObjectRef Id="%AID%_O-%TT%00008_R-%TT%0000801" RefId="%AID%_O-%TT%00008" />
+              <ComObjectRef Id="%AID%_O-%TT%00009_R-%TT%0000901" RefId="%AID%_O-%TT%00009" />
+              <ComObjectRef Id="%AID%_O-%TT%00010_R-%TT%0001001" RefId="%AID%_O-%TT%00010" />
+              <ComObjectRef Id="%AID%_O-%TT%00011_R-%TT%0001101" RefId="%AID%_O-%TT%00011" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <Channel Name="HclChannel" Text="HCL-Zuordnung" Number="%PREFIX%" Id="%AID%_CH-%PREFIX%" HelpContext="Empty" Icon="table-clock">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="HclAssign" Text="Kanäle" Icon="table-clock" ShowInComObjectTree="true">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Human Centric Lighting" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Kurven (Uhrzeit-Tabellen, Astro, Außenfühler, Master/Slave) werden unter &quot;Lichtmanager&quot; eingestellt. Hier wird festgelegt, welcher Kanal welchem Lichtmanager folgt. Die Werte eines Lichtmanagers können zusätzlich auf den Bus gesendet werden; so folgen auch andere Geräte (DALI-Gateway, weitere Dimmer) derselben Kurve." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="&quot;Helligkeit&quot; wirkt nur, solange der Kanal eingeschaltet ist; HCL schaltet keinen Kanal ein. Eine manuelle Änderung von Farbtemperatur oder Helligkeit am Kanal gilt als manuelle Bedienung." UIHint="Information" />
+                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                  <Rows>
+                    <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                    <Row Id="%AID%_PB-nnn_R-2" Name="Row2" />
+                    <Row Id="%AID%_PB-nnn_R-3" Name="Row3" />
+                    <Row Id="%AID%_PB-nnn_R-4" Name="Row4" />
+                    <Row Id="%AID%_PB-nnn_R-5" Name="Row5" />
+                    <Row Id="%AID%_PB-nnn_R-6" Name="Row6" />
+                    <Row Id="%AID%_PB-nnn_R-7" Name="Row7" />
+                    <Row Id="%AID%_PB-nnn_R-8" Name="Row8" />
+                    <Row Id="%AID%_PB-nnn_R-9" Name="Row9" />
+                    <Row Id="%AID%_PB-nnn_R-10" Name="Row10" />
+                    <Row Id="%AID%_PB-nnn_R-11" Name="Row11" />
+                    <Row Id="%AID%_PB-nnn_R-12" Name="Row12" />
+                  </Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="20%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="24%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="26%" />
+                    <Column Id="%AID%_PB-nnn_C-4" Name="Col4" Width="30%" />
+                  </Columns>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal" Cell="1,1" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Lichtmanager" Cell="1,2" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Wirkung" Cell="1,3" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Bei manueller Bedienung" Cell="1,4" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 1" Cell="2,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%01001_R-%TT%0100101" Cell="2,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%01001_R-%TT%0100101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%01002_R-%TT%0100201" Cell="2,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%01003_R-%TT%0100301" Cell="2,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00001_R-%TT%0000101" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 2" Cell="3,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%02001_R-%TT%0200101" Cell="3,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%02001_R-%TT%0200101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%02002_R-%TT%0200201" Cell="3,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%02003_R-%TT%0200301" Cell="3,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00002_R-%TT%0000201" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 3" Cell="4,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%03001_R-%TT%0300101" Cell="4,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%03001_R-%TT%0300101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%03002_R-%TT%0300201" Cell="4,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%03003_R-%TT%0300301" Cell="4,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00003_R-%TT%0000301" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 4" Cell="5,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%04001_R-%TT%0400101" Cell="5,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%04001_R-%TT%0400101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%04002_R-%TT%0400201" Cell="5,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%04003_R-%TT%0400301" Cell="5,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00004_R-%TT%0000401" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 5" Cell="6,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%05001_R-%TT%0500101" Cell="6,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%05001_R-%TT%0500101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%05002_R-%TT%0500201" Cell="6,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%05003_R-%TT%0500301" Cell="6,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00005_R-%TT%0000501" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 6" Cell="7,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%06001_R-%TT%0600101" Cell="7,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%06001_R-%TT%0600101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%06002_R-%TT%0600201" Cell="7,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%06003_R-%TT%0600301" Cell="7,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00006_R-%TT%0000601" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 7" Cell="8,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%07001_R-%TT%0700101" Cell="8,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%07001_R-%TT%0700101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%07002_R-%TT%0700201" Cell="8,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%07003_R-%TT%0700301" Cell="8,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00007_R-%TT%0000701" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="TW-Kanal 8" Cell="9,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%08001_R-%TT%0800101" Cell="9,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%08001_R-%TT%0800101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%08002_R-%TT%0800201" Cell="9,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%08003_R-%TT%0800301" Cell="9,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00008_R-%TT%0000801" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="RGBTW-Kanal 1" Cell="10,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%09001_R-%TT%0900101" Cell="10,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%09001_R-%TT%0900101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%09002_R-%TT%0900201" Cell="10,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%09003_R-%TT%0900301" Cell="10,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00009_R-%TT%0000901" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="RGBTW-Kanal 2" Cell="11,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%10001_R-%TT%1000101" Cell="11,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%10001_R-%TT%1000101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%10002_R-%TT%1000201" Cell="11,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%10003_R-%TT%1000301" Cell="11,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00010_R-%TT%0001001" />
+                    </when>
+                  </choose>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="RGBTW-Kanal 3" Cell="12,1" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%11001_R-%TT%1100101" Cell="12,2" />
+                  <choose ParamRefId="%AID%_UP-%TT%11001_R-%TT%1100101">
+                    <when test="!=0">
+                      <ParameterRefRef RefId="%AID%_UP-%TT%11002_R-%TT%1100201" Cell="12,3" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%11003_R-%TT%1100301" Cell="12,4" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%00011_R-%TT%0001101" />
+                    </when>
+                  </choose>
+                </ParameterBlock>
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

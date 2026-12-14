@@ -149,6 +149,22 @@
     KoSingleOffset="1350"
     KoOffset="1360" /> <!-- 8 + 4 KOs/Ch x 12 = 56 -->
 
+  <!-- Human Centric Lighting: universeller Lichtmanager von OpenKNX (OFM-LightManager, v1dev).
+       3 Lichtmanager = 3 HCL-Kurven; die Werte gehen intern an die Kanäle (DimmerHcl) und bei Bedarf auf den Bus. -->
+  <op:define prefix="LMG" ModuleType="41"
+    share="../lib/OFM-LightManager/src/LightManagerModule.share.xml"
+    template="../lib/OFM-LightManager/src/LightManagerModule.templ.xml"
+    NumChannels="3"
+    KoSingleOffset="1410"
+    KoOffset="1420">
+    <op:verify File="../lib/OFM-LightManager/library.json" ModuleVersion="%LMG_VerifyVersion%" />
+  </op:define> <!-- 5 + 22 KOs/Ch x 3 = 1410..1485 -->
+
+  <op:define prefix="HCZ"
+    ModuleType="42"
+    share="DimmerHcl.share.xml"
+    KoSingleOffset="1490" /> <!-- 11 KOs = 1490..1500 -->
+
 <generate>
   <Dynamic>
   <op:include href="LedDimmerAB.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="LED_AB" />
@@ -156,6 +172,8 @@
   <op:include href="../lib/OFM-ConfigTransfer/src/ConfigTransfer.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="UCT" />
   <op:include href="../lib/OFM-LedModule/src/LEDModule.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="CMN" />
   <op:include href="DimmerBase.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="DBM" />
+  <op:include href="../lib/OFM-LightManager/src/LightManagerModule.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="LMG" />
+  <op:include href="DimmerHcl.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="HCZ" />
   <op:include href="../lib/OFM-SwitchActuator/src/SwitchActuatorModule.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="SWA" />
   <op:include href="../lib/OFM-BinaryInput/src/BinaryInputChannel.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="BI" />
   <op:include href="../lib/OFM-VirtualButton/src/VirtualButton.share.xml" xpath="//ApplicationProgram/Dynamic/*" prefix="BTN" />
