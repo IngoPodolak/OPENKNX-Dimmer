@@ -47,13 +47,16 @@ def schreibe_3mf(pfad, name, koerper):
            '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
            'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">',
            '<metadata name="BambuStudio:3mfVersion">1</metadata>', '<resources>']
+    # Jedes Teil um seine eigene Mitte gelegt, die Lage steckt in der Transformation (so speichert es Bambu Studio;
+    # sonst zentriert der Slicer die Teile beim Laden einzeln und die Schrift rutscht aus den Vertiefungen)
+    mitte = [(m.bounds[0] + m.bounds[1]) / 2 for _, _, m in koerper]
     for i, (teil, farbe, m) in enumerate(koerper, start=1):
-        v = "".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in m.vertices)
+        c0 = mitte[i - 1]
+        v = "".join(f'<vertex x="{a - c0[0]:.4f}" y="{b - c0[1]:.4f}" z="{c - c0[2]:.4f}"/>' for a, b, c in m.vertices)
         t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
         sub.append(f'<object id="{i}" p:UUID="{uid()}" type="model"><mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh></object>')
     sub += ['</resources>', '<build/>', '</model>']
     top = len(koerper) + 1
-    ident = "1 0 0 0 1 0 0 0 1 0 0 0"
     main = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
             'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">',
@@ -61,7 +64,8 @@ def schreibe_3mf(pfad, name, koerper):
             '<metadata name="BambuStudio:3mfVersion">1</metadata>',
             f'<metadata name="Title">{name}</metadata>', '<resources>',
             f'<object id="{top}" p:UUID="{uid()}" type="model"><components>'
-            + "".join(f'<component p:path="/3D/Objects/object_1.model" objectid="{i}" p:UUID="{uid()}" transform="{ident}"/>'
+            + "".join(f'<component p:path="/3D/Objects/object_1.model" objectid="{i}" p:UUID="{uid()}" '
+                      f'transform="1 0 0 0 1 0 0 0 1 {mitte[i - 1][0]:.4f} {mitte[i - 1][1]:.4f} {mitte[i - 1][2]:.4f}"/>'
                       for i in range(1, top)) + '</components></object>',
             '</resources>', f'<build p:UUID="{uid()}"><item objectid="{top}" p:UUID="{uid()}" transform="1 0 0 0 1 0 0 0 1 128 128 0" printable="1"/></build>',
             '</model>']
@@ -69,7 +73,7 @@ def schreibe_3mf(pfad, name, koerper):
            f'    <metadata key="name" value="{name}"/>', '    <metadata key="extruder" value="1"/>']
     for i, (teil, farbe, m) in enumerate(koerper, start=1):
         cfg += [f'    <part id="{i}" subtype="normal_part">', f'      <metadata key="name" value="{teil}"/>',
-                '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>',
+                f'      <metadata key="matrix" value="1 0 0 {mitte[i - 1][0]:.4f} 0 1 0 {mitte[i - 1][1]:.4f} 0 0 1 {mitte[i - 1][2]:.4f} 0 0 0 1"/>',
                 f'      <metadata key="extruder" value="{extr[farbe]}"/>',
                 '      <mesh_stat edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>',
                 '    </part>']
