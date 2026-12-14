@@ -181,7 +181,8 @@ def main():
             # KNX: Leitungen kommen von außen (wie bei den WAGO-Klemmen) und der Stecker wird samt Leitungen nach
             # vorne abgezogen – die Öffnung reicht deshalb bis durch die Außenwand
             if typ == "knx":
-                oy0, oy1 = (y0, H + 1) if side == "oben" else (-1, y1)
+                # innen 1,6 mm über die ganze Breite weiter offen: dort setzt der Schraubendreher zum Abhebeln an
+                oy0, oy1 = (y0 - 1.6, H + 1) if side == "oben" else (-1, y1 + 1.6)
             elif side == "oben":
                 oy0, oy1 = line["oben"], H + 1
             else:
@@ -199,9 +200,6 @@ def main():
                 ye = y1 - 0.6 if side == "oben" else y0 + 0.6
                 for xc in ((x0 + xm) / 2, (xm + x1) / 2):
                     parts.append(box(xc - 1.2, ye - 0.2, ZB + PT + 3.0, xc + 1.2, ye + 0.2, ZB + PT + 5.4, [0.6, 0.6, 0.6]))
-                # Schraubendreher-Schlitz zum Abhebeln an der Innenseite
-                inner = y1 if side == "unten" else y0
-                cuts.append(box((x0 + x1) / 2 - 2.0, inner - 0.2, ZB + PT + 6, (x0 + x1) / 2 + 2.0, inner + (1.6 if side == "unten" else -1.6), ZS + 1))
             else:
                 parts.append(box(x0 + CLR + 0.1, y0 + CLR + 0.1, ZB + PT, x1 - CLR - 0.1, y1 - CLR - 0.1, zt, [0.80, 0.81, 0.82]))
                 for p in pp:
