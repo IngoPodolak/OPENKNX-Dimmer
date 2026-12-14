@@ -143,6 +143,8 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 
 **Wächter:** 74LVC1G123 (retriggerbares Monoflop, ca. 200 ms) an LATCH. Bleiben die Impulse aus (Busausfall, Absturz, Front abgezogen), geht /OE der Ausgaberegister auf high → Ausfallzustand. Nach dem Einschalten bleiben die Ausgänge aus, bis die Front den ersten gültigen Zyklus geschickt hat.
 
+**Ausnahme Schaltaktor (BASE_ID 0 Ω) – unbedingt beachten:** Dort ist X1.10 **high-aktiv** (high = Messtakt an die 12 Messchips) und der Schiebetakt der Ausgaberegister ist nicht gesperrt. Nach jeder Messabfrage stehen beliebige Daten in den Registern. Die Firmware darf deshalb **keine LATCH-Flanke vor dem Schieben** geben (Schritt 1/2 oben entfällt) und muss vor jeder steigenden LATCH-Flanke alle Registerbytes neu schieben – sonst bekommen Relaisspulen ungewollte Impulse. Ablauf: `docs/hardware.md` im Schaltaktor-Repository.
+
 **Firmware:** Es gibt nur die Front-Firmware. Update über ETS oder USB-C, die Basis braucht keins.
 
 ## 7. Pflichten der Basis (alle Geräte)
@@ -169,7 +171,7 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 | PROG-LED / PROG / RESET / USB-C / BOOT | (6,0 / 6,6) · (5,05 / 11,45) · (10,45 / 4,65) · (10,65 / 19,4) · (10,45 / 29,6) |
 
 - Lage und Raster entsprechen der bisherigen Dimmer-Front; Dimmer-Gehäuse passt ohne Änderung an den Tasten.
-- Schaltaktor (12 TE): die Front sitzt links, X1 trifft die Basis an derselben Stelle (Basis-X1 x = 3,82, Abweichung 0,23 mm, im Gehäuse ausgleichen). Das Gehäuse verteilt Beschriftung über die volle Breite.
+- Schaltaktor (12 TE): die Front sitzt links, X1 trifft die Basis an derselben Stelle (Basis-X1 x = 3,77, Abweichung 0,28 mm, im Gehäuse ausgleichen; das KNX-Modul liegt dort teilweise über Relais K2 mit 6,3 mm Freiraum – nur flach eingelötete NanoBCU). Das Gehäuse verteilt Beschriftung über die volle Breite.
 - Heizungsaktor: die Basis hat X1 seit v3.0 (14.12.2026) an derselben Stelle (direkt gesteckt, Flachbandkabel entfällt).
 - **Frontoptik: Variante 1 „Lichtpunkt“**, Geräte-LED oben rechts heißt **NETZ**.
 

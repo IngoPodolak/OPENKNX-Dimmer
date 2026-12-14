@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2026-12-14 (gemeinsame Front-Beschreibung)
+- `common/controllerfront/README.md` aus dem Schaltaktor-Repository übernommen: Hinweis zum abweichenden Ablauf beim Schaltaktor (X1.10 high-aktiv, keine LATCH-Flanke vor dem Schieben) und berichtigte Lage von X1 an dessen Basis. Für dieses Gerät ändert sich nichts.
+
 ## 2026-12-14 (Universal-Front geprüft, Dimmer angepasst)
 Die neue Universal-Controllerfront v1.0 (`common/controllerfront/kicad/`) wurde gegen die Dimmer-Basis und die Firmware geprüft.
 - **Passt:** X1 trifft alle 14 Stifte der Basis mit dem richtigen Signal (Versatz 27,95 mm, wie bei der alten Front); Platine = Schaltplan (119 Bauteile, 0 Abweichungen); DRC 0 offen, 0 Abstandsfehler; Lichtpunkte, Befestigung und NanoBCU liegen wie bisher; GPIO-Belegung passt zur Firmware.
