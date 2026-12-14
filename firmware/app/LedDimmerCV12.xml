@@ -11,9 +11,10 @@
     ReplacesVersions="%LED_ReplacesVersions%"
     ApplicationRevision="0"
     FirmwareRevision="0"
-    ProductName="LED-Dimmer CV REG 12CH"
+    ProductName="LED-Dimmer DIM-12"
     BusCurrent="10"
-    OrderNumber="OpenKnxLedDimmer12"
+    ApplicationName="DIM-12-LED-Dimmer"
+    OrderNumber="DIM-12"
   />
 
   <op:define prefix="LED_AB" ModuleType="99"

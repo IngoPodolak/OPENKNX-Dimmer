@@ -33,7 +33,7 @@
 1. Front-Firmware (`firmware/release/*.uf2`) über USB auf die Universal-Front (`common/controllerfront/kicad/`) spielen, Front aufstecken, KNX-Bus anschließen.
 2. 24 V einschalten (Labornetzteil, Strombegrenzung 0,5 A). NETZ blinkt ca. 2 s blau (Basis-Firmware wird geschrieben), danach grün.
 3. Bleibt NETZ rot: 24 V kurz aus- und wieder einschalten. Ein fabrikneuer Controller wartet nur nach dem Einschalten der Versorgung in seinem Startlader.
-4. Hilft das nicht: `firmware/release/basis-firmware-1.0.bin` mit einem ST-Link über die Prüfpunkte TP1–TP5 (SWDIO, SWCLK, NRST, GND, 3V3) aufspielen.
+4. Hilft das nicht: `firmware/release/DIM-12-Basis-Firmware-1.0.bin` mit einem ST-Link über die Prüfpunkte TP1–TP5 (SWDIO, SWCLK, NRST, GND, 3V3) aufspielen.
 
 ## Nacharbeit
 

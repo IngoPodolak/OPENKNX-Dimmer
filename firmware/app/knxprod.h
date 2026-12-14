@@ -17,15 +17,15 @@
 #define ETS_ModuleId_DBM 6
 #define ETS_ModuleId_LMG 7
 #define ETS_ModuleId_HCZ 8
-#define MAIN_FirmwareName "LED-Dimmer CV REG 12CH"
+#define MAIN_FirmwareName "LED-Dimmer DIM-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 44
-#define MAIN_ApplicationVersion 4
+#define MAIN_ApplicationVersion 5
 #define MAIN_FirmwareRevision 0
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 20837
 #define MAIN_MaxKoNumber 3499
-#define MAIN_OrderNumber "OpenKnxLedDimmer12"
+#define MAIN_OrderNumber "DIM-12"
 #define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
 #define LED_ModuleVersion 13

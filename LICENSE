@@ -1,0 +1,18 @@
+LED-Dimmer DIM-12 – Teil der OpenKNX-Gerätefamilie (Schaltaktor SA-12, LED-Dimmer DIM-12, Heizungsaktor HZA-12)
+Copyright (c) 2026 IngoPodolak
+
+Hardware (leistung/, lib/, fertigung/, gehaeuse/, common/controllerfront/, Dokumentation in docs/ und common/):
+  CERN Open Hardware Licence Version 2 – Strongly Reciprocal
+  SPDX-License-Identifier: CERN-OHL-S-2.0
+  Volltext: https://ohwr.org/cern_ohl_s_v2.txt
+
+Software (gen/, common/werkzeuge/, eigene Teile in firmware/):
+  GNU General Public License v3.0 or later – passend zur OpenKNX-Firmware
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Volltext: https://www.gnu.org/licenses/gpl-3.0.txt
+
+Fremde Bestandteile behalten ihre eigenen Lizenzen: OpenKNX-Bibliotheken und -Module (GPL-3.0),
+Footprint der KNX-Klemme aus der OpenKNX-KiCad-Lib, Footprints aus der JLC/EasyEDA-Bibliothek.
+
+Diese Unterlagen werden ohne jede Gewährleistung bereitgestellt. Kein zertifiziertes Gerät.
+Geräte mit Netzspannung dürfen nur von Elektrofachkräften aufgebaut, geprüft und installiert werden.

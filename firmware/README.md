@@ -9,7 +9,7 @@ Es gibt **zwei** Programme, aufgespielt wird nur eines:
 
 Die Basis-Firmware steckt **in der Front-Firmware** und wird von der Front selbst auf die Basis gespielt: beim ersten Einschalten (Baustein ab Werk leer) und immer dann, wenn die Basis eine andere Fassung meldet. Dafür ist kein Programmiergerät nötig. Währenddessen blinkt der Lichtpunkt NETZ blau (Dauer ca. 2 s).
 
-> **Stand 2026-12-13:** Beide Programme übersetzen fehlerfrei. Rahmenformat, PWM-Einteilung, Umrechnungen und der Ablauf des Aufspielens sind am Rechner geprüft (`test/`, das Aufspielen gegen ein Modell des ST-Startladers nach AN4286). **An echter Hardware ist noch nichts getestet** – es gibt noch keinen Prototyp. Für den Fall, dass das Aufspielen über die Front am Prototyp nicht auf Anhieb klappt, hat die Basis Prüfpunkte für ein ST-Link (SWDIO, SWCLK, NRST, GND, 3V3); die fertige Datei dafür ist `release/basis-firmware-1.0.bin` (Adresse 0x08000000).
+> **Stand 2026-12-13:** Beide Programme übersetzen fehlerfrei. Rahmenformat, PWM-Einteilung, Umrechnungen und der Ablauf des Aufspielens sind am Rechner geprüft (`test/`, das Aufspielen gegen ein Modell des ST-Startladers nach AN4286). **An echter Hardware ist noch nichts getestet** – es gibt noch keinen Prototyp. Für den Fall, dass das Aufspielen über die Front am Prototyp nicht auf Anhieb klappt, hat die Basis Prüfpunkte für ein ST-Link (SWDIO, SWCLK, NRST, GND, 3V3); die fertige Datei dafür ist `release/DIM-12-Basis-Firmware-1.0.bin` (Adresse 0x08000000).
 
 ## Was enthalten ist
 
@@ -21,7 +21,7 @@ Die Basis-Firmware steckt **in der Front-Firmware** und wird von der Front selbs
 | `patches/OAM-LedDimmer-AB.patch` | Platine `BOARD_OPENKNX_DIM_CV_REG_12CH` (Pins), Build-Umgebungen, Einbindung des Zusatzmoduls |
 | `app/` | eigene Applikation **LedDimmerCV12**: XML, Zusatzmodule `DimmerBaseModule` (Basis) und `DimmerHclModule` (HCL-Zuordnung), `gen_hcl_zuordnung.py` (erzeugt `DimmerHcl.share.xml`) und die erzeugte `knxprod.h` |
 | `test/test_baseboard.cpp` | Rechnertest: Rahmen und Prüfsumme, PWM-Einteilung für 100–2000 Hz, Umrechnungen, Tastenbits, Aufspielen der Basis-Firmware |
-| `release/` | fertig gebaute Firmware (ungetestet, siehe oben) und der Bausatz für die knxprod |
+| `release/` | Release-Paket `DIM-12-LED-Dimmer-0.5.0.zip` im OpenKNX-Format (Firmware, ETS-Daten, `Build-knxprod.ps1`), dieselbe Firmware einzeln als `.uf2`, die Firmware für Weg B und die Basis-Firmware `DIM-12-Basis-Firmware-1.0.bin` |
 
 ## ETS-Applikation (knxprod)
 
@@ -29,8 +29,8 @@ Es gibt zwei Wege, Firmware und knxprod müssen zusammenpassen:
 
 | | Firmware | knxprod |
 | --- | --- | --- |
-| **A – eigene Applikation** (empfohlen) | `release/firmware-OKNX-DIM-12CH_eigene-Applikation-0.4.uf2` | aus `release/knxprod-bausatz.zip` erzeugen (siehe unten) |
-| **B – Applikation von AB-SmartHouse** | `release/firmware-OKNX-DIM-12CH_AB-Applikation-0.13.2.uf2` | Release 0.13.2 von `OpenKNX/OAM-LedDimmer-AB` |
+| **A – eigene Applikation** (empfohlen) | `release/DIM-12-LED-Dimmer-0.5.0.uf2` | aus `release/DIM-12-LED-Dimmer-0.5.0.zip` erzeugen (siehe unten) |
+| **B – Applikation von AB-SmartHouse** | `release/DIM-12-LED-Dimmer-AB-Applikation-0.13.2.uf2` | Release 0.13.2 von `OpenKNX/OAM-LedDimmer-AB` |
 
 In beiden Fällen in der ETS als **Hardware-Variante „Const. Voltage, REG, 12-fach mit Strommessung“** wählen, dann sind Messung, Frontbedienung, Netzteilspannung und Temperatur sichtbar.
 
@@ -53,9 +53,9 @@ Energiezähler und Betriebsstunden werden beim Busspannungsausfall und beim Neus
 
 **Ab 0.2 außerdem Human Centric Lighting:** 3 Lichtmanager (universelles OpenKNX-Modul OFM-LightManager) mit Stützpunkt-Tabellen, Astro, Außenfühler und Master/Slave über Gruppenadressen, dazu die Seite „HCL-Zuordnung“ für TW- und RGBTW-Kanäle. Beschreibung: [docs/hcl.md](../docs/hcl.md).
 
-Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.4 (ersetzt 0.3 bis 0.1). Ab 0.4 sind die Objektnummern neu geordnet (siehe unten); das Gerät danach in der ETS neu einfügen bzw. komplett programmieren. Ab 0.3 fehlen die Bereiche der Vorlage, für die der Dimmer keine Hardware hat (Binäreingänge, Schaltaktor-Relais, virtuelle Taster, Sensormodul); die Treiberspannung steht auf der Seite „Diagnose“. Logik und Funktionsblöcke bleiben. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
+Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.5 (ersetzt 0.4 bis 0.1); Produkt „LED-Dimmer DIM-12“, Applikation „DIM-12-LED-Dimmer“, Bestellnummer `DIM-12`. Ab 0.4 sind die Objektnummern neu geordnet (siehe unten); das Gerät danach in der ETS neu einfügen bzw. komplett programmieren. Ab 0.3 fehlen die Bereiche der Vorlage, für die der Dimmer keine Hardware hat (Binäreingänge, Schaltaktor-Relais, virtuelle Taster, Sensormodul); die Treiberspannung steht auf der Seite „Diagnose“. Logik und Funktionsblöcke bleiben. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
 
-**knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: `knxprod-bausatz.zip` entpacken, `OpenKNXproducer-x64.exe` aus dem Release von `OpenKNX/OpenKNXproducer` (Ordner `tools\Windows`) dazulegen, `knxprod-erzeugen.bat` starten. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Dieser letzte Schritt ist noch nicht ausprobiert.
+**knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: mit den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases) `DIM-12-LED-Dimmer-0.5.0.zip` entpacken und im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
 
 **PWM-Frequenz:** Der Parameter „PWM-Frequenz“ (200–1200 Hz) wirkt. Für sehr tiefes Dimmen (0,1 %) sind 400 oder 600 Hz die bessere Wahl: je niedriger die Frequenz, desto länger ist der kürzeste Lichtimpuls und desto weniger verfälscht ihn die Leitung zum LED-Streifen. Bei 600 Hz ist der Impuls bei 0,1 % etwa 1,7 µs lang, bei 1200 Hz nur 0,8 µs. Wer Kameras im Raum hat, nimmt eher 1000–1200 Hz.
 

@@ -4,6 +4,10 @@
 > Dieser Ordner liegt **gleichlautend** in allen Geräte-Repositories (Schaltaktor, LED-Dimmer, Heizungsaktor).
 > Änderungen immer in allen drei Repositories gleichzeitig machen.
 
+| Oberseite (Bedienseite) | Unterseite (RP2040, NanoBCU, X1) |
+|:---:|:---:|
+| <img src="bilder/platine_front_oben.png" alt="Front oben" width="420"> | <img src="bilder/platine_front_unten.png" alt="Front unten" width="420"> |
+
 Die Controllerfront ist die Frontplatine aller OpenKNX-Geräte dieser Familie. Sie ist ein **vollständiger, eigenständiger KNX-Controller**:
 KNX-Ankopplung, Mikrocontroller, USB-C, Bedienung und Anzeige sitzen auf ihr.
 Die Grundplatine („Basis“) enthält nur noch Klemmen, Versorgung, den Leistungsteil und einfache SPI-Bausteine – **keinen eigenen Mikrocontroller**. Der RP2040 der Front ist der einzige Controller des Geräts.

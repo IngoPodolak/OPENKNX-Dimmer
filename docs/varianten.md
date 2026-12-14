@@ -28,4 +28,4 @@ Alles wird aus Python erzeugt. Eine Variante ist eine Kopie dieses Repos (oder e
 
 ## Gemeinsame Basis für weitere OpenKNX-Geräte
 
-`pcbtool.py`, `ses.py`, `route.py`, `finish.py`, `export_jlc.py`, `schematic.py` sowie die Frontblenden-Logik in `gehaeuse/case.py` sind geräteunabhängig. Neue Geräte (Schaltaktor, Heizungsaktor) übernehmen sie unverändert und halten sich an [openknx-designrichtlinie.md](openknx-designrichtlinie.md).
+`pcbtool.py`, `ses.py`, `route.py`, `finish.py`, `export_jlc.py`, `schematic.py` sowie die Frontblenden-Logik in `gehaeuse/case.py` sind geräteunabhängig. Neue Geräte (Schaltaktor, Heizungsaktor) übernehmen sie unverändert und halten sich an [openknx-designrichtlinie.md](../common/designrichtlinie.md).

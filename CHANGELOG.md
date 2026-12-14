@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-14 (Repository aufgeräumt, Applikation 0.5)
+- **README neu** im gemeinsamen Aufbau der Familie: Beschreibung, Eckdaten, Bilder, Dokumentation, Firmware und ETS-Applikation, Projektstand, Aufbau, Gerätefamilie.
+- **Einheitliche Benennung:** ETS-Produkt „LED-Dimmer DIM-12“, Applikation „DIM-12-LED-Dimmer“, Bestellnummer `DIM-12`; Release als `firmware/release/DIM-12-LED-Dimmer-0.5.0.zip` (OpenKNX-Format) und `.uf2`, dazu `DIM-12-LED-Dimmer-AB-Applikation-0.13.2.uf2` und `DIM-12-Basis-Firmware-1.0.bin`. Der knxprod-Bausatz entfällt.
+- Applikation **0.5** (ersetzt 0.4 bis 0.1): nur neue Namen, Funktionen wie 0.4.
+- **Bilder:** Platinenansichten Basis oben/unten und Controllerfront aus den KiCad-Daten (`common/werkzeuge/platinenbild.py`).
+- Designrichtlinie nur noch in `common/designrichtlinie.md`, Lizenzdatei `LICENSE` (statt `LICENSE.md`) wie in den anderen Repositories.
+
 ## 2026-12-14 (Applikation 0.4)
 - **Objektnamen** nach Art, Nummer, Name und Bedeutung: „TW 1: Esstisch Helligkeit“, „Einzelkanal 5: Flur Schalten“, „RGBW 2: Theke Farbe“, „Ausgang 3: Strom“, „Lichtmanager 1: Wohnen Sperre“; Spalte Funktion entsprechend („TW 1“). `app/led_objekte.py` passt die Vorlagen von OFM-LedModule und OFM-LightManager beim `setup.sh` an (nur eigene Applikation).
 - **Objektnummern neu geordnet** mit festen Blöcken und Puffer (Tabelle in `firmware/README.md`): Einzelkanal ab 100, TW ab 900, RGB ab 1300, RGBW ab 1600, RGBTW ab 1800, Zentral ab 2000, Ausgänge ab 2210, Lichtmanager ab 2400, Logik 3000, Funktionsblöcke 3400. „HCL aktiv“ liegt im Block des TW-/RGBTW-Kanals.
