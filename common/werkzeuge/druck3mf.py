@@ -60,7 +60,7 @@ def schreibe_3mf(pfad, name, koerper):
     main = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
             'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">',
-            '<metadata name="Application">BambuStudio-01.10.00.00</metadata>',
+            '<metadata name="Application">BambuStudio-02.09.02.65</metadata>',
             '<metadata name="BambuStudio:3mfVersion">1</metadata>',
             f'<metadata name="Title">{name}</metadata>', '<resources>',
             f'<object id="{top}" p:UUID="{uid()}" type="model"><components>'
