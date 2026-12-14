@@ -170,7 +170,7 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 
 - Lage und Raster entsprechen der bisherigen Dimmer-Front; Dimmer-Gehäuse passt ohne Änderung an den Tasten.
 - Schaltaktor (12 TE): die Front sitzt links, X1 trifft die Basis an derselben Stelle (Basis-X1 x = 3,82, Abweichung 0,23 mm, im Gehäuse ausgleichen). Das Gehäuse verteilt Beschriftung über die volle Breite.
-- Heizungsaktor: die Basis bekommt X1 an derselben Stelle (direkt gesteckt, Flachbandkabel entfällt).
+- Heizungsaktor: die Basis hat X1 seit v3.0 (14.12.2026) an derselben Stelle (direkt gesteckt, Flachbandkabel entfällt).
 - **Frontoptik: Variante 1 „Lichtpunkt“**, Geräte-LED oben rechts heißt **NETZ**.
 
 ## 9. Umstellung der Geräte
@@ -179,7 +179,7 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 |---|---|
 | Schaltaktor | Front tauschen (bisher 206 × 45 mm); Basis bleibt; Gehäuse: Frontteil auf 6-TE-Platine links anpassen |
 | LED-Dimmer | Front tauschen (bisher 6 Lagen, ohne 1-Wire); Basis und Gehäuse bleiben; Isolator auf ISO6762F/ISO7762F |
-| Heizungsaktor | Front tauschen; **Basis: X1 an die gemeinsame Stelle**, Flachbandkabel entfällt; Isolator ISO7762F |
+| Heizungsaktor | Front tauschen; **Basis: X1 an die gemeinsame Stelle**, Flachbandkabel entfällt; Isolator ISO7762F – **erledigt 14.12.2026 (Basis v3.0)** |
 
 ## 10. Vor der Bestellung prüfen
 
