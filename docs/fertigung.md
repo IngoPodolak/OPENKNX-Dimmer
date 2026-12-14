@@ -23,6 +23,7 @@
 - **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 22 mm, dazu 2 Abstandshülsen 20,4 mm (Druckteil) und M2.5 × 25.
 - **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten oder über JLC mitbestellen. Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
 - **Isolator:** ISO6762**F**DWR (LCSC C5216396) steht in der BOM. Falls nicht lieferbar: ISO7762**F**DWR (C5216457). Nicht den Typ ohne F nehmen.
+- **Drehwinkel Rückseite:** Seit 14.12.2026 sind die Winkel der Bauteile auf der Rückseite in der Bestückungsliste gespiegelt (180° − Winkel), wie JLCPCB es erwartet. Betroffen sind u. a. die Freilaufdioden DF1–DF12, der Verpolschutz QV1 und die Strommessverstärker UA1–UA12. In der Vorschau prüfen: Kathodenstrich der Dioden und Pin-1-Punkt der ICs müssen zum Bestückungsdruck passen.
 - **STM32G0B1RET6** (LCSC C2829307, LQFP-64) ist ein „Extended“-Teil; Lagerbestand vor der Bestellung prüfen. In der Bestückungsliste ist seine Drehung um 270° korrigiert (KiCad-Footprint → JLC-Bibliothek); in der 3D-Vorschau muss Pin 1 (Punkt) **links unten** liegen, wenn die Abgangsklemmen oben sind.
 - Der Controller wird **leer** bestückt. Die Front spielt seine Firmware beim ersten Einschalten selbst auf (siehe unten).
 

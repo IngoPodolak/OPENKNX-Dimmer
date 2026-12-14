@@ -22,6 +22,28 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(glob.glob(G + "/*")):
         z.write(f, os.path.basename(f))
 
+# Drehwinkel für JLCPCB. Die Bestückung richtet sich nach dem Lötbild der JLC-Bibliothek (EasyEDA), nicht nach KiCad.
+# 1. Bauteile auf der Rückseite: Winkel an der Y-Achse spiegeln (180 - Winkel), wie es JLCPCB erwartet.
+# 2. Korrektur je Bauteil: um so viel ist das JLC-Lötbild gegen das KiCad-Lötbild verdreht (Pin 1 verglichen,
+#    ermittelt aus den EasyEDA-Lötbildern der LCSC-Nummern). Nicht aufgeführte Teile brauchen keine Korrektur
+#    (geprüft: RP2040, WS2812B-2020, B5819W, LED 0603, Quarz, USB-C, Taster).
+ROT_JLC = {
+    "C82942": 270,   # ME6211C33 (SOT-23-5)
+    "C7519": 270,    # USBLC6-2SC6 (SOT-23-6)
+    "C124886": 270,  # DS2484R (SOT-23-6)
+    "C7484": 180,    # SN74AHCT1G125DBVR (SOT-23-5, JLC-Lötbild anders gedreht als beim ME6211)
+    "C97521": 270,   # W25Q128JVS (SOIC-8)
+    "C5613": 270,    # 74HC165D (SOIC-16)
+}
+
+
+def jlc_rotation(fp, lcsc):
+    rot = fp.GetOrientationDegrees() % 360
+    if fp.IsFlipped():
+        rot = (180 - rot) % 360
+    return (rot + ROT_JLC.get(lcsc, 0)) % 360
+
+
 b = pcbnew.LoadBoard(B)
 THT = {"NanoBCU2", "X1 zur Basis"}
 groups = collections.OrderedDict()
@@ -40,7 +62,7 @@ for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
         continue
     pos = fp.GetPosition()
     cpl.append([ref, "%.3f" % pcbnew.ToMM(pos.x), "%.3f" % -pcbnew.ToMM(pos.y),
-                "Bottom" if fp.IsFlipped() else "Top", "%.1f" % (fp.GetOrientationDegrees() % 360)])
+                "Bottom" if fp.IsFlipped() else "Top", "%.1f" % jlc_rotation(fp, lcsc)])
 with open(os.path.join(OUT, N + "_BOM_JLCPCB.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Bestückung"])

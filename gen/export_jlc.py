@@ -49,7 +49,10 @@ def export(pcb, board, name, outdir):
             p = parts.get(ref)
             if not p or not p.get("lcsc"):
                 continue
-            rot = (float(r["Rot"]) + ROT_FIX.get(p["fp"], 0)) % 360
+            rot = float(r["Rot"]) % 360
+            if r["Side"] != "top":
+                rot = (180 - rot) % 360      # Rückseite: JLCPCB erwartet den Winkel an der Y-Achse gespiegelt
+            rot = (rot + ROT_FIX.get(p["fp"], 0)) % 360
             w.writerow([ref, f'{float(r["PosX"]):.3f}mm', f'{float(r["PosY"]):.3f}mm',
                         "Top" if r["Side"] == "top" else "Bottom", f"{rot:.1f}"])
 

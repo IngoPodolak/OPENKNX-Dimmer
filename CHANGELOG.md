@@ -8,7 +8,10 @@ Die neue Universal-Controllerfront v1.0 (`common/controllerfront/kicad/`) wurde 
 - **Passt:** X1 trifft alle 14 Stifte der Basis mit dem richtigen Signal (Versatz 27,95 mm, wie bei der alten Front); Platine = Schaltplan (119 Bauteile, 0 Abweichungen); DRC 0 offen, 0 Abstandsfehler; Lichtpunkte, Befestigung und NanoBCU liegen wie bisher; GPIO-Belegung passt zur Firmware.
 - **Isolator jetzt F-Typ** (ISO6762FDWR, Ersatz ISO7762FDWR): Ausgänge low ohne Front. Gleiche Anschlüsse, nur andere Bestellnummer.
 - **Firmware:** Start der Basis an den Pull-down der Front an LATCH angepasst (MOSI low, dann Reset frei); IRQ-Pin 22 statt 14.
-- **Offen an der Front (nicht geändert, gemeinsamer Ordner):** Bestückungsliste ohne Drehkorrektur für JLCPCB, Text der Front-README beschreibt den Dimmer noch ohne eigenen Controller.
+- **Front, Bestückungsliste:** Drehwinkel für JLCPCB ergänzt (`gen/fab.py`): Rückseite gespiegelt, Korrektur für U1, U2, U4, U5, U7, U8 (270°) und U6 (180°). Vorher wären diese ICs verdreht bestückt worden.
+- **Basis, Bestückungsliste:** dieselbe Spiegelung für die Rückseite (Dioden DF1–12, QV1, UA1–12 u. a. waren um 180° falsch angegeben).
+- **Front:** VBUS-Leiterbahnen verbreitert, wo Platz ist; Beschreibung um die Abweichungen des Dimmers ergänzt (Abschnitt 6a).
+- Die Drehwinkel sind aus den Lötbildern der JLC-Bibliothek abgeleitet und an einer echten Bestellung noch nicht bestätigt: in der JLCPCB-Vorschau prüfen.
 
 ## 2026-12-13 (Basis mit eigenem Controller)
 Grund: LED sollen flackerfrei bis 0,1 % dimmen, und die Kanäle sollen sich nicht gegenseitig stören. Der PWM-Baustein TLC59711 zerlegt jede Periode in 128 Teilimpulse (100 ns Raster) und schaltet alle Kanäle gleichzeitig; über einige Meter Leitung kommt bei kleinen Dimmwerten kaum Strom an (Simulation).
