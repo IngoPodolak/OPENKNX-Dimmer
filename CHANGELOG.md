@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2026-12-14 (Gehäuse, KNX-Klemme gedreht)
+- **Gehäuse neu (gemeinsam für alle Geräte):** `common/werkzeuge/gehaeuse.py` erzeugt aus den KiCad-Platinen und `gehaeuse/gehaeuse.json` das Hutschienengehäuse – Unterteil, Klemmenblenden oben/unten, Frontkappe als Wanne, Tasten, Riegel. Schwarz mit weißer Schrift (0,6 mm eingelegt), Kürzel, PROG, RESET und KNX rot. Platine überall abgedeckt, offen nur über den Hebeln der Klemmen und dem KNX-Stecker; Riegel ohne Werkzeug lösbar. Druck ohne Stützen, STL in `gehaeuse/stl/`, Ansichten in `gehaeuse/bilder/`, Beschreibung in `gehaeuse/README.md`.
+- **KNX-Klemme um 90° gedreht:** Pole jetzt nebeneinander wie beim Original-Stecker (rot + rechts, schwarz − links, Leitung von unten). Fertigungsdaten und Platinenbilder neu, DRC ohne neue elektrische Fehler.
+- Designrichtlinie, Abschnitt 3.1 (Gehäuse), auf den neuen Stand gebracht.
+- Bisheriges Gehäuse (CadQuery) entfernt; die Aufputz-Variante liegt unverändert in `gehaeuse/aufputz/`.
+
 ## 2026-12-14 (Repository aufgeräumt, Applikation 0.5)
 - **README neu** im gemeinsamen Aufbau der Familie: Beschreibung, Eckdaten, Bilder, Dokumentation, Firmware und ETS-Applikation, Projektstand, Aufbau, Gerätefamilie.
 - **Einheitliche Benennung:** ETS-Produkt „LED-Dimmer DIM-12“, Applikation „DIM-12-LED-Dimmer“, Bestellnummer `DIM-12`; Release als `firmware/release/DIM-12-LED-Dimmer-0.5.0.zip` (OpenKNX-Format) und `.uf2`, dazu `DIM-12-LED-Dimmer-AB-Applikation-0.13.2.uf2` und `DIM-12-Basis-Firmware-1.0.bin`. Der knxprod-Bausatz entfällt.

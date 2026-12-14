@@ -29,11 +29,14 @@ Die fertige Basis wird nach `leistung/` kopiert. Die Schritte `build_front`/`rou
 
 ## Gehäuse
 
+Das Hutschienengehäuse erzeugt der gemeinsame Generator der Gerätefamilie (Beschreibung in [gehaeuse/README.md](../gehaeuse/README.md)):
+
 ```bash
-cd gehaeuse
-python3 export_case.py             # STL/STEP/3MF -> druckdateien/
-python3 render_case.py din         # Ansichten -> bilder/
+python3 common/werkzeuge/gehaeuse.py gehaeuse/gehaeuse.json --rot --bilder
+openscad -D 'teil="kappe"' -o gehaeuse/stl/DIM-12_kappe.stl gehaeuse/DIM-12_Gehaeuse_Druck.scad
 ```
+
+Die frühere Aufputz-Variante (CadQuery) liegt unverändert in `gehaeuse/aufputz/`.
 
 ## Dateien in gen/
 

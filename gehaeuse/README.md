@@ -1,24 +1,70 @@
-# Gehäuse
+# Gehäuse DIM-12
 
-Erzeugt mit CadQuery (`case.py`). Die Druckdateien liegen in `druckdateien/`.
+Hutschienengehäuse 6 TE (105 mm breit, 90 mm hoch, 60,8 mm tief), schwarz mit weißer Schrift und roten Akzenten. Es folgt der gemeinsamen Vorgabe der Gerätefamilie ([Designrichtlinie, Abschnitt 3.1](../common/designrichtlinie.md)) und wird mit demselben Generator erzeugt wie die Gehäuse der anderen Geräte.
 
-Aufbau nach der gemeinsamen Gehäusevorgabe der Designrichtlinie (Abschnitt 3.1): Basis 22 mm, Schulter 44 mm, Stapelabstand 24 mm, Frontfläche 60,8 mm (seit 14.12.2026; vorher 22 / 58,8), Klemmenblenden, runde Tastenkappen. Nach dem ersten Prototyp sind Anpassungen am Gehäuse möglich.
+<p align="center">
+<img src="bilder/DIM-12_vorn.png" alt="Frontansicht" width="560"><br>
+<img src="bilder/DIM-12_schraeg.png" alt="Ansicht schräg" width="400"> <img src="bilder/DIM-12_explosion.png" alt="Explosionsdarstellung" width="400">
+</p>
 
-![Hutschiene](bilder/c1_hutschiene.png)
-![Klemmen oben](bilder/c7_hutschiene_oben.png)
+Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Platine ist überall abgedeckt; frei sind nur die Hebel der Klemmen, der KNX-Stecker und die Bedienelemente.
 
-| Datei | Material | Hinweis |
-| --- | --- | --- |
-| `Hutschiene_Unterteil.stl` | PETG/ASA schwarz | Klemmenschächte oben/unten (Abgänge oben; KNX, Sicherungen und Einspeisung unten), Auflage für die Klemmenblenden, Magnetblöcke |
-| `Klemmenblende_oben_*`, `Klemmenblende_unten_*` (STL + `…_Mehrfarbig.3mf`) | schwarz / weiß | flach drucken, Schrift oben. Decken die Basis ab – sichtbar sind nur WAGO-Klemmen, KNX-Stecker (mit Griffmulde) und Sicherungen; Beschriftung an den Klemmen. Werden innen vom Kragen der Frontkappe gehalten |
-| `Hutschiene_Frontkappe.stl` | PETG/ASA schwarz | Front nach unten drucken |
-| `Hutschiene_Rastschieber.stl` | PETG/ASA | Hutschienenverriegelung |
-| `Frontblende_Mehrfarbig.3mf` | schwarz / weiß / klar / dunkelgrau | Bambu H2C: als ein Objekt mit 4 Teilen laden, Sichtseite auf dem Druckbett |
-| `Frontblende_*.stl` | – | Einzelteile derselben Blende |
-| `Abstandshuelse_24mm.stl` | PETG | 2 Stück drucken (M2.5 × 30 + Mutter) |
-| `Tasterstoessel.stl` | PETG | 14 Stück drucken: 12 Kanäle, HAND, PROG – runde Tastenkappe Ø 4,4 mm mit Kragen |
-| `Aufputz_*.stl` | PETG/ASA, Tülle TPU | Aufputz-Variante, Deckel verschraubt |
+## Aufbau
 
-Zubehör: 6 Neodym-Scheibenmagnete 4 × 3 mm (je 3 in Unterteil und Kappe, Polung beachten), 2 Schrauben M2.5 × 30 mit Mutter.
+| Teil | Aufgabe |
+|---|---|
+| Unterteil | Wanne mit Hutschienennut (TH35), fester Haken oben, Auflageleisten für die Basisplatine |
+| Riegel | unten in der Führung des Unterteils; zwei Federarme drücken ihn auf die Schiene. Zum Abnehmen am Griff mit dem Finger nach unten ziehen, ohne Werkzeug |
+| Klemmenblende oben/unten | rastet seitlich ein, hält die Basis und deckt sie ab. Offen nur über den Hebeln der Klemmen (hinterer Teil der Klemme bleibt bedeckt) und über dem KNX-Stecker |
+| Frontkappe | Wanne über der Controllerfront, rastet seitlich ein; Lichtfenster, Tasten, USB-C, BOOT und RESET |
+| Tasten | runde Stößel mit Kragen, in der Kappe geführt, drücken direkt auf die Taster der Front; PROG rot |
 
-Die klaren Lichtpunkte der Frontblende sind gleich als Lichtleiter bis kurz über die RGB-LEDs verlängert.
+- **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), Leitung von unten. Der Stecker wird von vorne aufgesteckt; die Öffnung ist nur 0,3 mm größer. Zum Lösen mit einem kleinen Schraubendreher über den Schlitz anheben.
+- Sicherungen F1–F12 liegen in einer gemeinsamen Öffnung mit 2 mm Luft an den Enden, damit eine Sicherungszange greift.
+- Ausgänge: „+“ ist der gemeinsame Pluspol (12–24 V) je Dreiergruppe.
+- Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Front auf X1 stecken, Tasten in die Kappe legen, Kappe aufrasten. Riegel vorher von unten einschieben.
+
+## Druck
+
+Ohne Stützmaterial; nur kurze Brücken (Hutschienennut, Riegelführung).
+
+- **Material:** PETG oder ASA, bei 230-V-Geräten besser PC-FR (UL 94 V-0). Kein PLA.
+- **Lage:** Kappe und Blenden mit der Sichtseite auf dem Bett (die STL liegen schon richtig), Unterteil mit dem Rücken, Riegel flach, Tasten stehend.
+- **Schrift:** 0,6 mm tief eingelegt (3 Schichten à 0,2 mm). Für den Mehrfarbdruck Grundteil und Schriftteile als **ein** Objekt mit mehreren Teilen laden (Positionen passen zueinander), Teilen die Farben zuweisen. Ohne Mehrfarbdrucker die Schriftteile weglassen und die Vertiefungen mit weißem Lackstift füllen.
+- Schicht 0,2 mm, 3 Wände, 20 % Füllung; Riegel und Rastarme mit 100 % Füllung.
+
+| Datei | Teil | Größe in mm |
+|---|---|---|
+| `stl/DIM-12_blende_oben.stl` | Klemmenblende oben schwarz (Sichtseite aufs Bett) | 105 × 27 × 20,2 |
+| `stl/DIM-12_blende_oben_weiss.stl` | Schrift weiß oben | 90 × 10 × 0,6 |
+| `stl/DIM-12_blende_unten.stl` | Klemmenblende unten schwarz (Sichtseite aufs Bett) | 105 × 22 × 20,2 |
+| `stl/DIM-12_blende_unten_rot.stl` | „KNX“ rot | 6 × 2 × 0,6 |
+| `stl/DIM-12_blende_unten_weiss.stl` | Schrift weiß unten | 82 × 8 × 0,6 |
+| `stl/DIM-12_kappe.stl` | Frontkappe schwarz (Front aufs Bett) | 105 × 41 × 27,8 |
+| `stl/DIM-12_kappe_rot.stl` | Akzente rot der Frontkappe (Kürzel, RESET) | 54 × 24 × 0,6 |
+| `stl/DIM-12_kappe_weiss.stl` | Schrift weiß der Frontkappe | 96 × 33 × 0,6 |
+| `stl/DIM-12_riegel.stl` | Riegel für die Hutschiene | 20 × 37 × 6,7 |
+| `stl/DIM-12_taste_prog_rot.stl` | PROG-Taste rot (stehend) | 6 × 6 × 9,9 |
+| `stl/DIM-12_tasten.stl` | 12 Kanaltasten und HAND, einzeln (stehend) | 84 × 18 × 9,9 |
+| `stl/DIM-12_unterteil.stl` | Unterteil (Rücken aufs Bett) | 105 × 90 × 42,0 |
+
+**Vor dem ersten Druck prüfen:** Die Länge der Tasten geht davon aus, dass die Oberkante der Taster 2,0 mm über der Frontplatine liegt; bei anderen Tastern ändert sich der Druckpunkt. Rastarme und Riegel sind noch nicht erprobt – nach dem ersten Muster ggf. Maße in `common/werkzeuge/gehaeuse.py` anpassen.
+
+## Dateien und Erzeugung
+
+| Datei | Inhalt |
+|---|---|
+| `gehaeuse.json` | Gerätedaten: Breite, Klemmengruppen und Beschriftung, Titelzeile |
+| `DIM-12_Gehaeuse.scad` | zusammengebaute Ansicht |
+| `DIM-12_Gehaeuse_Explosion.scad` | Explosionsdarstellung |
+| `DIM-12_Gehaeuse_Druck.scad` | alle Druckteile, Auswahl mit `-D 'teil="kappe"'` |
+| `stl/` | fertige Druckdateien |
+| `bilder/` | Ansichten |
+| `aufputz/` | frühere Aufputz-Variante (CadQuery) mit STL; passt zum bisherigen Gehäuse, Anpassung an das neue Gehäuse offen |
+
+```
+python3 common/werkzeuge/gehaeuse.py gehaeuse/gehaeuse.json --rot --bilder
+openscad -D 'teil="kappe"' -o gehaeuse/stl/DIM-12_kappe.stl gehaeuse/DIM-12_Gehaeuse_Druck.scad
+```
+
+Benötigt KiCad 7 (pcbnew für Python) und OpenSCAD 2021 oder neuer, für die Bilder zusätzlich `xvfb-run` und Pillow. Lagen von Klemmen, Sicherungen, Leuchten und Tastern kommen direkt aus den Platinen; nach einer Änderung der Platine das Gehäuse neu erzeugen.

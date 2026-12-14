@@ -65,7 +65,7 @@ def build():
     pl("J3", 28.2, 12.2, 180)
     pl("J4", 76.0, 12.2, 180)
     pl("J1", 24.8, 76.7, 0)
-    pl("J2", 6.2, 78.3, 180)                    # KNX-Busklemme
+    pl("J2", 5.55, 78.2, 90)                    # KNX-Busklemme, Pole nebeneinander (+ rechts), Leitung von unten
     # ---- Sicherungen
     for i in range(1, 13):
         x, y = fuse_xy(i)

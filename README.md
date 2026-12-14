@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="gehaeuse/bilder/c1_hutschiene.png" alt="LED-Dimmer DIM-12" width="560">
+  <img src="gehaeuse/bilder/DIM-12_schraeg.png" alt="LED-Dimmer DIM-12" width="520">
 </p>
 
 <h1 align="center">OpenKNX LED-Dimmer DIM-12</h1>
@@ -52,17 +52,17 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Trennung Basis ↔ KNX | ISO6762F/ISO7762F (verstärkt), 8 mm mit Frässchlitz |
 | Versorgung | 24 V DC mit Verpolschutz und TVS · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front (KNX über OpenKNX-Toolbox vorbereitet) |
-| Gehäuse | 3D-Druck (CadQuery), Hutschiene und Aufputz, Magnet-Frontkappe – Druckdateien vorhanden |
+| Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – STL vorhanden |
 
 ## Bilder
 
 | Gerät | Basis (Oberseite) |
 |:---:|:---:|
-| <img src="gehaeuse/bilder/c1_hutschiene.png" alt="Gerät" width="420"><br><img src="gehaeuse/bilder/c2_hutschiene_explosion.png" alt="Explosionsdarstellung" width="420"> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
+| <img src="gehaeuse/bilder/DIM-12_vorn.png" alt="Gerät" width="420"><br><img src="gehaeuse/bilder/DIM-12_explosion.png" alt="Explosionsdarstellung" width="420"> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
 | **Basis (Unterseite)** | **Controllerfront (Ober- und Unterseite)** |
 | <img src="docs/bilder/platine_basis_unten.png" alt="Basis unten" width="420"> | <img src="common/controllerfront/bilder/platine_front_oben.png" alt="Front oben" width="420"><br><img src="common/controllerfront/bilder/platine_front_unten.png" alt="Front unten" width="420"> |
 
-<sub>Platinenansichten aus den KiCad-Daten erzeugt (`common/werkzeuge/platinenbild.py`): Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen.</sub>
+<sub>Gehäuse aus `common/werkzeuge/gehaeuse.py`, Platinenansichten aus `common/werkzeuge/platinenbild.py`, beide direkt aus den KiCad-Daten: Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen.</sub>
 
 ## Dokumentation
 
@@ -75,7 +75,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | [Sicherheit](docs/sicherheit.md) | Absicherung, Verpolschutz, KNX-Trennung, Prüfungen |
 | [Fertigung](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
 | [Lieferbarkeit](docs/lieferbarkeit.md) | Bauteile, Ersatztypen |
-| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Druckdateien, Zubehör |
+| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Ansichten, STL; frühere Aufputz-Variante |
 | [Varianten](docs/varianten.md) | weitere Geräte aus diesem Projekt ableiten |
 | [Generator](docs/generator.md) | KiCad-Dateien aus Python-Skripten erzeugen |
 | [Designrichtlinie](common/designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md) | gemeinsame Regeln und Front der Familie |
@@ -106,7 +106,7 @@ Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmwa
 | Basis (Leistungsteil) | vollständig verlegt, 0 offene Verbindungen, 0 Abstandsfehler, Fertigungsdaten in `fertigung/` |
 | Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
 | Firmware / ETS | Front-Firmware und Applikation 0.5 übersetzt und geprüft, Basis-Firmware 1.0 mit Rechnertests; an Hardware nicht erprobt |
-| Gehäuse | Druckdateien vorhanden, Anpassung nach dem ersten Muster |
+| Gehäuse | STL vorhanden, Anpassung nach dem ersten Muster |
 | Offen | Muster, Wärmetest, Dim2Warm und Sequenzen |
 
 ## Aufbau des Repositorys

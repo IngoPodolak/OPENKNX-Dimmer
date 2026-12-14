@@ -10,7 +10,7 @@
 > - **Ausnahme LED-Dimmer (13.12.2026):** Die Dimmer-Basis hat einen eigenen Controller (STM32G0B1) für PWM und Messung. Grund: flackerfreies Dimmen bis 0,1 % und zeitlich versetzte Kanäle sind mit einem PWM-Baustein am SPI nicht erreichbar. Die Regel „Basis ohne Mikrocontroller“ gilt weiter für Schaltaktor und Heizungsaktor. X1, Controllerfront und Isolator sind beim Dimmer unverändert; LATCH ist dort der Reset des Basis-Controllers, CS rahmt die Daten.
 > - X1 (2 × 7) bekommt dafür eine neue Belegung, Pin 14 ist eine **Kennung der Basis** (Widerstand → ADC der Front).
 >
-> - **Gehäuse (Ergänzung 12.12.2026):** gleiche Höhen für alle Geräte, Klemmenblende (nur Klemmen sichtbar), runde Tastenkappen – siehe Abschnitt 3.1.
+> - **Gehäuse (Stand 14.12.2026):** ein gemeinsamer Generator für alle Geräte, gleiche Höhen, Klemmenblenden, Frontkappe als Wanne, Riegel ohne Werkzeug – siehe Abschnitt 3.1.
 > - **Stapelabstand 24 mm (Festlegung 14.12.2026):** Der Abstand Basis → Controllerfront steigt von 22 auf 24 mm, die Frontfläche damit von 58,8 auf 60,8 mm; Basis (22 mm) und Schulter (44 mm) bleiben. Grund: Beim Schaltaktor liegt das KNX-Modul der Universal-Front über einem 15,7 mm hohen Relais; mit 22 mm blieben nur 6,3 mm, eine NanoBCU mit Stiftleiste braucht rund 8,3 mm. Die Stiftleiste X1 der Basis braucht dadurch Stiftenden 19–22 mm über der Platine.
 >
 > Unverändert aus der 3. Fassung: Controllerfront mit NanoBCU, RP2040, USB-C vorne unter der Magnetkappe, RGB-Lichtpunkt je Kanal, Taster bei allen Geräten, KNX-Klemme unten auf der Basis, alle Anschlüsse unten (Eingänge) bzw. oben (Abgänge).
@@ -64,7 +64,7 @@ Ansicht **von vorne im eingebauten Zustand**:
 | Klemmenschächte | oben und unten offen bis knapp über die Platine, damit die Hebel frei aufschwenken |
 | Kanalsicherungen (wenn vorhanden) | **unten auf der Schulter neben den Eingangsklemmen**, stehend, von vorne ohne Abnehmen der Front oder Kappe wechselbar; Kanalnummer neben jeder Sicherung. Nicht mehr hinter der Frontkappe |
 | KNX-Klemme | **immer unten**, auf der Grundplatine, auf der SELV-Insel |
-| USB-C | **vorne im Servicefeld der Front**, unter der Magnetkappe; BOOT und RESET daneben |
+| USB-C | **vorne im Servicefeld der Front**, durch eine Öffnung der Frontkappe zugänglich; BOOT und RESET daneben (versenkt) |
 | Klemmen | WAGO-Hebelklemmen (Serie 2604 für 230 V/16–20 A, Serie 2601 bis 1,5 mm² für Signale/Kleinspannung) |
 | KNX-Anschluss | Standard-Busklemme rot/schwarz, steckbar |
 
@@ -78,23 +78,26 @@ Ansicht **von vorne im eingebauten Zustand**:
 
 Alle Signale an X1 sind SELV (KNX-Seite). Netzspannung kommt nie auf die Frontplatine.
 
-### 3.1 Gehäuse (gemeinsame Vorgabe, Stand 12.12.2026)
+### 3.1 Gehäuse (gemeinsame Vorgabe, Stand 14.12.2026)
 
-Gilt für alle Geräte der Familie; nach dem ersten Prototyp sind Anpassungen nur am Gehäuse möglich.
+Gilt für alle Geräte der Familie. Alle Gehäuse erzeugt **ein** Generator, `common/werkzeuge/gehaeuse.py` (OpenSCAD), aus den KiCad-Platinen und einer kleinen Gerätedatei `gehaeuse/gehaeuse.json` (Breite in TE, Klemmengruppen, Titel). Nach dem ersten Prototyp sind Anpassungen nur am Gehäuse möglich.
 
 | Maß (über der Hutschienen-Auflage) | mm |
 |---|---|
 | Unterkante Basisplatine | 22,0 |
-| Stapelabstand Basis → Controllerfront | **24,0** (Unterkante Front 47,6; bis 13.12.2026: 22,0) |
-| Schulter (Unterkante Frontteil) | 44,0 |
-| Frontfläche (Oberkante Magnetkappe) | **60,8** |
+| Stapelabstand Basis → Controllerfront | **24,0** (Unterkante Front 47,6) |
+| Oberkante Unterteil = Unterseite Klemmenblenden | 42,0 |
+| Oberseite Klemmenblenden (Schulter) | 44,0 |
+| Frontfläche | **60,8** |
 
-- **Klemmenbereich oben und unten:** Das Oberteil ist über den Klemmen offen. Eine **Klemmenblende** (eigenes Druckteil, 1,6 mm, flach gedruckt, Schrift weiß) liegt auf Höhe der Klemmenoberkante und deckt die Basisplatine vollständig ab – **sichtbar sind nur die WAGO-Klemmen** (mit 0,3 mm Luft ringsum), der KNX-Stecker und ggf. die Kanalsicherungen. Hebel lassen sich ganz aufschwenken. Beschriftung direkt an den Klemmen auf der Blende.
-- Die Außenwand hat je Klemmenleiste eine Leitereinführung; die Blende liegt auf Leisten an Seitenwänden, Außenwand und unter dem Frontteil.
-- **KNX-Stecker:** Fenster mit seitlicher Griffmulde zum Abziehen.
-- **Tasten:** runde Tastenkappen (Ø 4,4 mm, Fase oben), im Frontdeckel geführt, Kragen unter dem Deckel, Stößel direkt auf den SMD-Taster der Front. **Keine Federzungen.** Die Kappe steht 0,4 mm über die Magnetkappe.
-- PROG, BOOT und RESET bleiben versenkt (mit Stift bedienen).
-- Bauteile, die unter der Basis hängen (z. B. Netzteilmodul), bekommen bei Bedarf eine Tasche im Boden.
+- **Farben:** Gehäuse schwarz, Schrift weiß, als zweite Farbe 0,6 mm tief eingelegt (bündig). Rot als Akzent: Gerätekürzel (z. B. „DIM-12“), PROG-Taste, RESET, KNX.
+- **Teile:** Unterteil (Wanne mit Hutschienennut), Klemmenblende oben und unten, Frontkappe (Wanne über der Controllerfront), Tasten, Riegel. Blenden und Kappe rasten seitlich ins Unterteil ein; die Blenden halten die Basisplatine.
+- **Klemmen:** Die Platine ist überall abgedeckt. Bei Hebelklemmen ist nur der vordere Teil mit den Hebeln offen, der hintere Teil der Klemme liegt unter der Blende; die Hebel lassen sich ganz öffnen. Sicherungen haben Platz für eine Sicherungszange.
+- **KNX-Stecker:** Pole nebeneinander (rot = +, schwarz = −), Leitung von außen. Die Öffnung ist nur 0,3 mm größer als der Stecker; er wird von vorne gesteckt und mit einem kleinen Schraubendreher über einen Schlitz abgehebelt.
+- **Beschriftung:** an den Klemmen auf der Blende, Gruppentitel (z. B. „AUSGÄNGE“, „NETZ“); bei Polpaaren (Ventil · N) Nummer und „N“ über den Polen. Auf der Kappe „OpenKNX <Kürzel>“ und eine Zeile mit den Eckdaten links; beim 12-TE-Gerät bleibt die rechte Hälfte frei.
+- **Tasten:** runde Stößel Ø 4,4 mm mit Kragen Ø 6,4 mm, in der Kappe geführt, ohne Federzungen; PROG rot. BOOT und RESET versenkt (Stift).
+- **Hutschiene:** fester Haken oben, Riegel unten mit zwei Federarmen und Griff; zum Abnehmen den Riegel mit dem Finger nach unten ziehen, ohne Werkzeug (Vorbild Hager). Ab 150 mm Breite zwei Riegel.
+- **Druck ohne Stützen:** Kappe und Blenden mit der Sichtseite auf dem Bett, Unterteil mit dem Rücken, Tasten stehend. Material PETG oder ASA, für 230-V-Geräte PC-FR (UL 94 V-0); kein PLA.
 
 ## 4. Elektronik-Basis
 

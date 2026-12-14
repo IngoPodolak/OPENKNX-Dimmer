@@ -26,7 +26,7 @@ Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen u
 | Reset und Startlader | LATCH über Schottky-Diode an NRST, MOSI über 4,7 kΩ an BOOT0 | die Front programmiert den Controller selbst |
 | Prüfpunkte | SWDIO, SWCLK, NRST, GND, 3V3 (TP1–TP5) | Reserve für ein ST-Link |
 | Trennung | **ISO6762FDWR** (Ersatz ISO7762FDWR), 8 mm, Frässchlitz | F-Typ: Ausgänge low, solange die Front nicht versorgt ist. LATCH low hält den Basis-Controller dann im Reset, MOSI low wählt beim Start das Programm. Der Typ ohne F hat dieselben Anschlüsse, würde aber einen fabrikneuen Controller beim Einschalten der Front einmal zurücksetzen (danach hilft nur 24 V aus/ein) |
-| KNX-/SELV-Insel | KNX-Busklemme, X1, Seite 1 des Isolators, BASE_ID 4,7 kΩ | links unten |
+| KNX-/SELV-Insel | KNX-Busklemme (Pole nebeneinander, + rechts, Leitung von unten), X1, Seite 1 des Isolators, BASE_ID 4,7 kΩ | links unten |
 | Logikversorgung | TPS560430 (24 → 5 V), AMS1117-3.3 | |
 
 ## Controllerfront (101 × 36 mm, 4 Lagen, Universal-Front)
