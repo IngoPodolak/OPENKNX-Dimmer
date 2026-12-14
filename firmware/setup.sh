@@ -70,11 +70,14 @@ if [ "${1:-}" != "ab" ]; then
   cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp "$HERE"/app/DimmerHclModule.h "$HERE"/app/DimmerHclModule.cpp OAM-LedDimmer-AB/src/
   cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
   echo "ok  eigene Applikation LedDimmerCV12"
+  # Objekte der Lichtmodule benennen ("TW 1: Esstisch Helligkeit") und in feste Blöcke legen
+  python3 "$HERE/app/led_objekte.py" "$BUILD"
   # Module ohne passende Hardware (Binäreingänge, virtuelle Taster, Sensoren) nicht mitbauen
   grep -q "^  OFM-BinaryInput$" OAM-LedDimmer-AB/platformio.custom.ini || \
     sed -i 's/^  BL0942$/  BL0942\n  OFM-BinaryInput\n  OFM-VirtualButton\n  OFM-SensorModule\n  OGM-SensorDevices/' OAM-LedDimmer-AB/platformio.custom.ini
 else
   git -C OAM-LedDimmer-AB checkout -q -- include/knxprod.h
+  git -C OFM-LedModule checkout -q -- src/Single.templ.xml src/TW.templ.xml src/RGB.templ.xml src/RGBW.templ.xml src/RGBTW.templ.xml src/CentralObject.templ.xml
   rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/DimmerHclModule.*
   sed -i '/^  OFM-BinaryInput$/d; /^  OFM-VirtualButton$/d; /^  OFM-SensorModule$/d; /^  OGM-SensorDevices$/d' OAM-LedDimmer-AB/platformio.custom.ini
   echo "ok  Applikation von OAM-LedDimmer-AB"

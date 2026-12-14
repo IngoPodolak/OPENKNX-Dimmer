@@ -1,4 +1,9 @@
 #include "DimmerHclModule.h"
+
+// "HCL aktiv" liegt im Objektblock des jeweiligen TW- bzw. RGBTW-Kanals (nicht fortlaufend)
+static const uint16_t HCL_KO[] = {HCZ_KoRow1Active, HCZ_KoRow2Active, HCZ_KoRow3Active, HCZ_KoRow4Active, HCZ_KoRow5Active, HCZ_KoRow6Active,
+                                  HCZ_KoRow7Active, HCZ_KoRow8Active, HCZ_KoRow9Active, HCZ_KoRow10Active, HCZ_KoRow11Active};
+static inline uint16_t koRow(uint8_t r) { return HCL_KO[r]; }
 #include "LightManagerModule.h"
 #include "HCL/LightManagerApi.h"
 
@@ -25,7 +30,7 @@ void DimmerHclModule::setup(bool configured)
             row.master = 0;
         }
         if (row.master)
-            knx.getGroupObject(HCZ_KoRow1Active + r).valueNoSend(true, DPT_Enable);
+            knx.getGroupObject(koRow(r)).valueNoSend(true, DPT_Enable);
     }
 }
 
@@ -109,7 +114,7 @@ void DimmerHclModule::setPaused(uint8_t r, bool paused, const char *reason)
         return;
     row.paused = paused;
     logInfoP("Zeile %u: HCL %s (%s)", r + 1, paused ? "pausiert" : "aktiv", reason);
-    knx.getGroupObject(HCZ_KoRow1Active + r).value(!paused, DPT_Enable);
+    knx.getGroupObject(koRow(r)).value(!paused, DPT_Enable);
     if (!paused)
         apply(r, true, false);
 }
@@ -154,11 +159,14 @@ void DimmerHclModule::processInputKo(GroupObject &ko)
     const uint16_t asap = ko.asap();
 
     // eigenes KO "HCL aktiv": 1 = HCL läuft, 0 = pausiert
-    if (asap >= HCZ_KoRow1Active && asap < HCZ_KoRow1Active + ROWS)
+    int8_t hr = -1;
+    for (uint8_t i = 0; i < ROWS; i++)
+        if (koRow(i) == asap)
+            hr = i;
+    if (hr >= 0)
     {
-        const uint8_t r = asap - HCZ_KoRow1Active;
-        if (_rows[r].master)
-            setPaused(r, !(bool)ko.value(DPT_Enable), "KO");
+        if (_rows[hr].master)
+            setPaused(hr, !(bool)ko.value(DPT_Enable), "KO");
         return;
     }
 

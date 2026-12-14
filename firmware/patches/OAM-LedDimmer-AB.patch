@@ -62,10 +62,23 @@ index 22f3252..d311975 100644
 +#endif
 \ No newline at end of file
 diff --git a/platformio.custom.ini b/platformio.custom.ini
-index 1e1ac94..618faca 100644
+index 1e1ac94..835e086 100644
 --- a/platformio.custom.ini
 +++ b/platformio.custom.ini
-@@ -137,4 +137,23 @@ build_flags =
+@@ -9,9 +9,10 @@ build_flags =
+ debug_build_flags = -ggdb3
+ 
+ [RP2040_FLASH]
++; KNX-Bereich 128 KB (ETS-Daten der eigenen Applikation ~70 KB, Objektnummern bis 3499)
+ build_flags =
+-  -D KNX_FLASH_SIZE=0x10000
+-  -D KNX_FLASH_OFFSET=0xEC000
++  -D KNX_FLASH_SIZE=0x20000
++  -D KNX_FLASH_OFFSET=0xDC000
+   -D OPENKNX_FLASH_SIZE=0x4000
+   -D OPENKNX_FLASH_OFFSET=0xFC000
+ 
+@@ -137,4 +138,23 @@ build_flags =
  extends = RP2040_custom_releases, RP2040_16MB
  build_flags =
     ${RP2040_custom_releases.build_flags}

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2026-12-14 (Applikation 0.4)
+- **Objektnamen** nach Art, Nummer, Name und Bedeutung: „TW 1: Esstisch Helligkeit“, „Einzelkanal 5: Flur Schalten“, „RGBW 2: Theke Farbe“, „Ausgang 3: Strom“, „Lichtmanager 1: Wohnen Sperre“; Spalte Funktion entsprechend („TW 1“). `app/led_objekte.py` passt die Vorlagen von OFM-LedModule und OFM-LightManager beim `setup.sh` an (nur eigene Applikation).
+- **Objektnummern neu geordnet** mit festen Blöcken und Puffer (Tabelle in `firmware/README.md`): Einzelkanal ab 100, TW ab 900, RGB ab 1300, RGBW ab 1600, RGBTW ab 1800, Zentral ab 2000, Ausgänge ab 2210, Lichtmanager ab 2400, Logik 3000, Funktionsblöcke 3400. „HCL aktiv“ liegt im Block des TW-/RGBTW-Kanals.
+- KNX-Bereich im Flash 128 KB (`0xDC000`), ETS-Daten ~70 KB. Gerät nach dem Aufspielen komplett aus der ETS programmieren.
+- `release/…eigene-Applikation-0.4.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## 2026-12-14 (Applikation 0.3)
 - Bereiche ohne passende Hardware entfernt: **Binäreingänge, Schaltaktor-Relais, virtuelle Taster, Sensormodul** (aus der Vorlage OAM-LedDimmer-AB). Logikmodul und Funktionsblöcke bleiben. Die Firmware baut diese Module nicht mehr mit (`lib_ignore`, nur bei der eigenen Applikation; `./setup.sh ab` unverändert).
 - „Treiberspannung senden (12 V)“ steht jetzt auf der neuen Seite **Diagnose**.

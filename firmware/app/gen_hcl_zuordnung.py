@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROWS = [(f"TW-Kanal {i}", "TW", i) for i in range(1, 9)] + [(f"RGBTW-Kanal {i}", "RGBTW", i) for i in range(1, 4)]
 N = len(ROWS)
+# Objektnummern (siehe LedDimmerCV12.xml): Block 50 je Lichtkanal
+TW_BASE, RGBTW_BASE, BLOCK, KO_SINGLE = 900, 1800, 50, 900
 
 params, prefs, kos, korefs, grid = [], [], [], [], []
 for r, (label, kind, idx) in enumerate(ROWS, start=1):
@@ -24,11 +26,15 @@ for r, (label, kind, idx) in enumerate(ROWS, start=1):
     ]
     prefs += [f'<ParameterRef Id="{rid(n)}" RefId="{pid(n)}" />' for n in (1, 2, 3)]
     oid = f"%AID%_O-%TT%00{r:03d}"
+    # Objektnummer im Block des Lichtkanals (TW n: 900 + 50 (n-1) + 40, RGBTW n: 1800 + 50 (n-1) + 40), relativ zu KoSingleOffset
+    num = (TW_BASE if kind == "TW" else RGBTW_BASE) + (idx - 1) * BLOCK + 40 - KO_SINGLE
+    mt = "22" if kind == "TW" else "25"   # ModuleType LED_TW / LED_RGBTW: Kanalname P-<mt><cc>002
     kos.append(
-        f'<ComObject Id="{oid}" Name="Row{r}Active" Text="HCL aktiv" Number="{r - 1}" FunctionText="HCL {label}" '
+        f'<ComObject Id="{oid}" Name="Row{r}Active" Text="HCL aktiv" Number="{num}" FunctionText="{kind} {idx}" '
         f'ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" '
         f'UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-3" />')
-    korefs.append(f'<ComObjectRef Id="{oid}_R-%TT%00{r:03d}01" RefId="{oid}" />')
+    korefs.append(f'<ComObjectRef Id="{oid}_R-%TT%00{r:03d}01" RefId="{oid}" Text="{kind} {idx}: {{{{0:}}}} HCL aktiv" FunctionText="{kind} {idx}" '
+                  f'TextParameterRefId="%AID%_P-{mt}{idx:02d}002_R-{mt}{idx:02d}00201" />')
     grid.append(f'''
                   <ParameterSeparator Id="%AID%_PS-nnn" Text="{label}" Cell="{r + 1},1" />
                   <ParameterRefRef RefId="{rid(1)}" Cell="{r + 1},2" />

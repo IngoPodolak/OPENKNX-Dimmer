@@ -46,48 +46,48 @@
     share="../lib/OFM-LedModule/src/Single.share.xml"
     template="../lib/OFM-LedModule/src/Single.templ.xml"
     ModuleType="21"
-    KoOffset="30"
-    NumChannels="%LED_SC_NumChannels%" /> <!-- 16 KOs/Ch x 16 = 256 -->
+    KoOffset="100"
+    NumChannels="%LED_SC_NumChannels%" /> <!-- Einzelkanal n: 50 + 50 n (Block 50) = 100..899 -->
   
   <op:define prefix="LED_TW" prefixDoc="LED" 
     configTransferName="  TW - Tunable White"
     share="../lib/OFM-LedModule/src/TW.share.xml"
     template="../lib/OFM-LedModule/src/TW.templ.xml"
     ModuleType="22"
-    KoOffset="290"
-    NumChannels="%LED_TW_NumChannels%"/> <!-- 20 KOs/Ch x 8 = 160 -->
+    KoOffset="900"
+    NumChannels="%LED_TW_NumChannels%"/> <!-- TW n: 850 + 50 n = 900..1299 (n40 HCL aktiv); muss direkt hinter Einzelkanal liegen -->
 
   <op:define prefix="LED_RGB" prefixDoc="LED" 
     configTransferName="  RGB - Rot/Grün/Blau"
     share="../lib/OFM-LedModule/src/RGB.share.xml"
     template="../lib/OFM-LedModule/src/RGB.templ.xml"
     ModuleType="23"
-    KoOffset="450"
-    NumChannels="%LED_RGB_NumChannels%"/> <!-- 23 KOs/Ch x 5 = 115 -->
+    KoOffset="1300"
+    NumChannels="%LED_RGB_NumChannels%"/> <!-- RGB n: 1250 + 50 n = 1300..1549 -->
 
   <op:define prefix="LED_RGBW" prefixDoc="LED" 
     configTransferName="  RGBW - Rot/Grün/Blau/Weiß"
     share="../lib/OFM-LedModule/src/RGBW.share.xml"
     template="../lib/OFM-LedModule/src/RGBW.templ.xml"
     ModuleType="24"
-    KoOffset="565"
-    NumChannels="%LED_RGBW_NumChannels%"/> <!-- 23 KOs/Ch x 4 = 92 -->
+    KoOffset="1600"
+    NumChannels="%LED_RGBW_NumChannels%"/> <!-- RGBW n: 1550 + 50 n = 1600..1799 -->
 
   <op:define prefix="LED_RGBTW" prefixDoc="LED" 
     configTransferName="  RGBTW - Rot/Grün/Blau/Tunable White"
     share="../lib/OFM-LedModule/src/RGBTW.share.xml"
     template="../lib/OFM-LedModule/src/RGBTW.templ.xml"
     ModuleType="25"
-    KoOffset="657"
-    NumChannels="%LED_RGBTW_NumChannels%"/> <!-- 23 KOs/Ch x 3 = 69 -->    
+    KoOffset="1800"
+    NumChannels="%LED_RGBTW_NumChannels%"/> <!-- RGBTW n: 1750 + 50 n = 1800..1949 (n40 HCL aktiv) -->    
 
   <op:define prefix="LED_CO" prefixDoc="LED" 
     configTransferName="  CO - Zentralobjekt"
     share="../lib/OFM-LedModule/src/CentralObject.share.xml"
     template="../lib/OFM-LedModule/src/CentralObject.templ.xml"
     ModuleType="26"
-    KoOffset="726"
-    NumChannels="%LED_CO_NumChannels%"/> <!-- 11 KOs/Ch x 3 = 33 -->
+    KoOffset="2000"
+    NumChannels="%LED_CO_NumChannels%"/> <!-- Zentral n: 1950 + 50 n = 2000..2149 -->
 
 
 
@@ -98,26 +98,26 @@
     share="../lib/OFM-LogicModule/src/Logikmodul.share.xml"
     template="../lib/OFM-LogicModule/src/Logikmodul.templ.xml"
     NumChannels="99"
-    KoOffset="951">
+    KoOffset="3000">
     <op:verify File="../lib/OFM-LogicModule/library.json" ModuleVersion="%LOG_VerifyVersion%" /> 
-  </op:define> <!-- 3 KOs/Ch = 297 -->
+  </op:define> <!-- 3 KOs/Ch = 3000..3296 -->
 
   <op:define prefix="FCB"
     ModuleType="70"
     share="../lib/OFM-FunctionBlocks/src/FunctionBlocks.share.xml"
     template="../lib/OFM-FunctionBlocks/src/FunctionBlocks.templ.xml"
     NumChannels="10"
-    KoOffset="1250">
+    KoOffset="3400">
     <op:verify File="../lib/OFM-FunctionBlocks/library.json" ModuleVersion="%FCB_VerifyVersion%" /> 
-  </op:define> <!-- 10 KOs/Ch = 100 -->
+  </op:define> <!-- 10 KOs/Ch = 3400..3499 -->
 
   <op:define prefix="DBM"
     ModuleType="27"
     share="DimmerBase.share.xml"
     template="DimmerBase.templ.xml"
     NumChannels="12"
-    KoSingleOffset="1350"
-    KoOffset="1360" /> <!-- 8 + 4 KOs/Ch x 12 = 56 -->
+    KoSingleOffset="30"
+    KoOffset="2210" /> <!-- zentral 30..37, Ausgang n: 2200 + 10 n (Block 10) = 2210..2329 -->
 
   <!-- Human Centric Lighting: universeller Lichtmanager von OpenKNX (OFM-LightManager, v1dev).
        3 Lichtmanager = 3 HCL-Kurven; die Werte gehen intern an die Kanäle (DimmerHcl) und bei Bedarf auf den Bus. -->
@@ -125,15 +125,15 @@
     share="../lib/OFM-LightManager/src/LightManagerModule.share.xml"
     template="../lib/OFM-LightManager/src/LightManagerModule.templ.xml"
     NumChannels="3"
-    KoSingleOffset="1410"
-    KoOffset="1420">
+    KoSingleOffset="40"
+    KoOffset="2400">
     <op:verify File="../lib/OFM-LightManager/library.json" ModuleVersion="%LMG_VerifyVersion%" />
-  </op:define> <!-- 5 + 22 KOs/Ch x 3 = 1410..1485 -->
+  </op:define> <!-- zentral 42..44, Lichtmanager n: 2300 + 100 n (Block 100) = 2400..2699 -->
 
   <op:define prefix="HCZ"
     ModuleType="42"
     share="DimmerHcl.share.xml"
-    KoSingleOffset="1490" /> <!-- 11 KOs = 1490..1500 -->
+    KoSingleOffset="900" /> <!-- HCL aktiv im Block des TW- bzw. RGBTW-Kanals (n40) -->
 
 <generate>
   <Dynamic>

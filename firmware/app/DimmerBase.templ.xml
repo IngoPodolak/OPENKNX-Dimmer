@@ -29,6 +29,7 @@
             </ParameterRefs>
 
             <ComObjectTable>
+<ComObject Id="%AID%_O-%TT%%CC%099" Name="Ch%C%Reserve" Text="Reserve" Number="%K9%" FunctionText="Reserve" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Disabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
               <ComObject Id="%AID%_O-%TT%%CC%000" Name="Ch%C%FuseAlarm"      Text="Sicherung ausgelöst"            Number="%K0%" FunctionText="Basis Kanal %C%: Alarm"  ObjectSize="1 Bit"   ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
               <ComObject Id="%AID%_O-%TT%%CC%001" Name="Ch%C%NoCurrentAlarm" Text="Kein Strom / Überstrom"          Number="%K1%" FunctionText="Basis Kanal %C%: Alarm"  ObjectSize="1 Bit"   ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
               <ComObject Id="%AID%_O-%TT%%CC%002" Name="Ch%C%Current"        Text="Strom"                           Number="%K2%" FunctionText="Basis Kanal %C%: Status" ObjectSize="4 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-14-19" />
@@ -36,10 +37,10 @@
             </ComObjectTable>
 
             <ComObjectRefs>
-              <ComObjectRef Id="%AID%_O-%TT%%CC%000_R-%TT%%CC%00001" RefId="%AID%_O-%TT%%CC%000" />
-              <ComObjectRef Id="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_O-%TT%%CC%001" />
-              <ComObjectRef Id="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_O-%TT%%CC%002" />
-              <ComObjectRef Id="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_O-%TT%%CC%003" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%000_R-%TT%%CC%00001" RefId="%AID%_O-%TT%%CC%000" Text="Ausgang %C%: Sicherung ausgelöst" FunctionText="Ausgang %C%" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_O-%TT%%CC%001" Text="Ausgang %C%: Kein Strom / Überstrom" FunctionText="Ausgang %C%" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_O-%TT%%CC%002" Text="Ausgang %C%: Strom" FunctionText="Ausgang %C%" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_O-%TT%%CC%003" Text="Ausgang %C%: Betriebsstunden" FunctionText="Ausgang %C%" />
             </ComObjectRefs>
           </Static>
 

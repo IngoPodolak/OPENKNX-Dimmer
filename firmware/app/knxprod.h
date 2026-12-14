@@ -20,11 +20,11 @@
 #define MAIN_FirmwareName "LED-Dimmer CV REG 12CH"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 44
-#define MAIN_ApplicationVersion 3
+#define MAIN_ApplicationVersion 4
 #define MAIN_FirmwareRevision 0
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 20837
-#define MAIN_MaxKoNumber 1500
+#define MAIN_MaxKoNumber 3499
 #define MAIN_OrderNumber "OpenKnxLedDimmer12"
 #define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
@@ -1053,16 +1053,17 @@
 #define ParamLED_SC_ChLampProtCableCrossSect            ((knx.paramByte(LED_SC_ParamCalcIndex(LED_SC_ChLampProtCableCrossSect)) & LED_SC_ChLampProtCableCrossSectMask) >> LED_SC_ChLampProtCableCrossSectShift)
 
 // deprecated
-#define LED_SC_KoOffset 30
+#define LED_SC_KoOffset 100
 
 // Communication objects per channel (multiple occurrence)
-#define LED_SC_KoBlockOffset 30
-#define LED_SC_KoBlockSize 16
+#define LED_SC_KoBlockOffset 100
+#define LED_SC_KoBlockSize 50
 
 #define LED_SC_KoCalcNumber(index) (index + LED_SC_KoBlockOffset + _channelIndex * LED_SC_KoBlockSize)
 #define LED_SC_KoCalcIndex(number) ((number >= LED_SC_KoCalcNumber(0) && number < LED_SC_KoCalcNumber(LED_SC_KoBlockSize)) ? (number - LED_SC_KoBlockOffset) % LED_SC_KoBlockSize : -1)
 #define LED_SC_KoCalcChannel(number) ((number >= LED_SC_KoBlockOffset && number < LED_SC_KoBlockOffset + LED_SC_ChannelCount * LED_SC_KoBlockSize) ? (number - LED_SC_KoBlockOffset) / LED_SC_KoBlockSize : -1)
 
+#define LED_SC_KoChReserve 49
 #define LED_SC_KoChSwitch 0
 #define LED_SC_KoChSwitchNoDim 1
 #define LED_SC_KoChStateOnOff 2
@@ -1080,6 +1081,8 @@
 #define LED_SC_KoChLampProtConstCurrent 14
 #define LED_SC_KoChLampProtOverload 15
 
+// Reserve
+#define KoLED_SC_ChReserve                           (knx.getGroupObject(LED_SC_KoCalcNumber(LED_SC_KoChReserve)))
 // Schalten
 #define KoLED_SC_ChSwitch                            (knx.getGroupObject(LED_SC_KoCalcNumber(LED_SC_KoChSwitch)))
 // Schalten sofort
@@ -1767,16 +1770,17 @@
 #define ParamLED_TW_ChLampProtCableCrossSect            ((knx.paramByte(LED_TW_ParamCalcIndex(LED_TW_ChLampProtCableCrossSect)) & LED_TW_ChLampProtCableCrossSectMask) >> LED_TW_ChLampProtCableCrossSectShift)
 
 // deprecated
-#define LED_TW_KoOffset 290
+#define LED_TW_KoOffset 900
 
 // Communication objects per channel (multiple occurrence)
-#define LED_TW_KoBlockOffset 290
-#define LED_TW_KoBlockSize 20
+#define LED_TW_KoBlockOffset 900
+#define LED_TW_KoBlockSize 50
 
 #define LED_TW_KoCalcNumber(index) (index + LED_TW_KoBlockOffset + _channelIndex * LED_TW_KoBlockSize)
 #define LED_TW_KoCalcIndex(number) ((number >= LED_TW_KoCalcNumber(0) && number < LED_TW_KoCalcNumber(LED_TW_KoBlockSize)) ? (number - LED_TW_KoBlockOffset) % LED_TW_KoBlockSize : -1)
 #define LED_TW_KoCalcChannel(number) ((number >= LED_TW_KoBlockOffset && number < LED_TW_KoBlockOffset + LED_TW_ChannelCount * LED_TW_KoBlockSize) ? (number - LED_TW_KoBlockOffset) / LED_TW_KoBlockSize : -1)
 
+#define LED_TW_KoChReserve 49
 #define LED_TW_KoChSwitch 0
 #define LED_TW_KoChSwitchNoDim 1
 #define LED_TW_KoChSwitchBoost 2
@@ -1798,6 +1802,8 @@
 #define LED_TW_KoChLampProtConstCurrent 18
 #define LED_TW_KoChLampProtOverload 19
 
+// Reserve
+#define KoLED_TW_ChReserve                           (knx.getGroupObject(LED_TW_KoCalcNumber(LED_TW_KoChReserve)))
 // Schalten
 #define KoLED_TW_ChSwitch                            (knx.getGroupObject(LED_TW_KoCalcNumber(LED_TW_KoChSwitch)))
 // Schalten sofort
@@ -2629,16 +2635,17 @@
 #define ParamLED_RGB_ChLampProtCableCrossSect            ((knx.paramByte(LED_RGB_ParamCalcIndex(LED_RGB_ChLampProtCableCrossSect)) & LED_RGB_ChLampProtCableCrossSectMask) >> LED_RGB_ChLampProtCableCrossSectShift)
 
 // deprecated
-#define LED_RGB_KoOffset 450
+#define LED_RGB_KoOffset 1300
 
 // Communication objects per channel (multiple occurrence)
-#define LED_RGB_KoBlockOffset 450
-#define LED_RGB_KoBlockSize 23
+#define LED_RGB_KoBlockOffset 1300
+#define LED_RGB_KoBlockSize 50
 
 #define LED_RGB_KoCalcNumber(index) (index + LED_RGB_KoBlockOffset + _channelIndex * LED_RGB_KoBlockSize)
 #define LED_RGB_KoCalcIndex(number) ((number >= LED_RGB_KoCalcNumber(0) && number < LED_RGB_KoCalcNumber(LED_RGB_KoBlockSize)) ? (number - LED_RGB_KoBlockOffset) % LED_RGB_KoBlockSize : -1)
 #define LED_RGB_KoCalcChannel(number) ((number >= LED_RGB_KoBlockOffset && number < LED_RGB_KoBlockOffset + LED_RGB_ChannelCount * LED_RGB_KoBlockSize) ? (number - LED_RGB_KoBlockOffset) / LED_RGB_KoBlockSize : -1)
 
+#define LED_RGB_KoChReserve 49
 #define LED_RGB_KoChSwitch 0
 #define LED_RGB_KoChSwitchNoDim 1
 #define LED_RGB_KoChStateOnOff 2
@@ -2663,6 +2670,8 @@
 #define LED_RGB_KoChLampProtConstCurrent 21
 #define LED_RGB_KoChLampProtOverload 22
 
+// Reserve
+#define KoLED_RGB_ChReserve                           (knx.getGroupObject(LED_RGB_KoCalcNumber(LED_RGB_KoChReserve)))
 // Schalten
 #define KoLED_RGB_ChSwitch                            (knx.getGroupObject(LED_RGB_KoCalcNumber(LED_RGB_KoChSwitch)))
 // Schalten sofort
@@ -3500,16 +3509,17 @@
 #define ParamLED_RGBW_ChLampProtCableCrossSect            ((knx.paramByte(LED_RGBW_ParamCalcIndex(LED_RGBW_ChLampProtCableCrossSect)) & LED_RGBW_ChLampProtCableCrossSectMask) >> LED_RGBW_ChLampProtCableCrossSectShift)
 
 // deprecated
-#define LED_RGBW_KoOffset 565
+#define LED_RGBW_KoOffset 1600
 
 // Communication objects per channel (multiple occurrence)
-#define LED_RGBW_KoBlockOffset 565
-#define LED_RGBW_KoBlockSize 23
+#define LED_RGBW_KoBlockOffset 1600
+#define LED_RGBW_KoBlockSize 50
 
 #define LED_RGBW_KoCalcNumber(index) (index + LED_RGBW_KoBlockOffset + _channelIndex * LED_RGBW_KoBlockSize)
 #define LED_RGBW_KoCalcIndex(number) ((number >= LED_RGBW_KoCalcNumber(0) && number < LED_RGBW_KoCalcNumber(LED_RGBW_KoBlockSize)) ? (number - LED_RGBW_KoBlockOffset) % LED_RGBW_KoBlockSize : -1)
 #define LED_RGBW_KoCalcChannel(number) ((number >= LED_RGBW_KoBlockOffset && number < LED_RGBW_KoBlockOffset + LED_RGBW_ChannelCount * LED_RGBW_KoBlockSize) ? (number - LED_RGBW_KoBlockOffset) / LED_RGBW_KoBlockSize : -1)
 
+#define LED_RGBW_KoChReserve 49
 #define LED_RGBW_KoChSwitch 0
 #define LED_RGBW_KoChSwitchNoDim 1
 #define LED_RGBW_KoChStateOnOff 2
@@ -3534,6 +3544,8 @@
 #define LED_RGBW_KoChLampProtConstCurrent 21
 #define LED_RGBW_KoChLampProtOverload 22
 
+// Reserve
+#define KoLED_RGBW_ChReserve                           (knx.getGroupObject(LED_RGBW_KoCalcNumber(LED_RGBW_KoChReserve)))
 // Schalten
 #define KoLED_RGBW_ChSwitch                            (knx.getGroupObject(LED_RGBW_KoCalcNumber(LED_RGBW_KoChSwitch)))
 // Schalten sofort
@@ -4371,16 +4383,17 @@
 #define ParamLED_RGBTW_ChLampProtCableCrossSect            ((knx.paramByte(LED_RGBTW_ParamCalcIndex(LED_RGBTW_ChLampProtCableCrossSect)) & LED_RGBTW_ChLampProtCableCrossSectMask) >> LED_RGBTW_ChLampProtCableCrossSectShift)
 
 // deprecated
-#define LED_RGBTW_KoOffset 657
+#define LED_RGBTW_KoOffset 1800
 
 // Communication objects per channel (multiple occurrence)
-#define LED_RGBTW_KoBlockOffset 657
-#define LED_RGBTW_KoBlockSize 23
+#define LED_RGBTW_KoBlockOffset 1800
+#define LED_RGBTW_KoBlockSize 50
 
 #define LED_RGBTW_KoCalcNumber(index) (index + LED_RGBTW_KoBlockOffset + _channelIndex * LED_RGBTW_KoBlockSize)
 #define LED_RGBTW_KoCalcIndex(number) ((number >= LED_RGBTW_KoCalcNumber(0) && number < LED_RGBTW_KoCalcNumber(LED_RGBTW_KoBlockSize)) ? (number - LED_RGBTW_KoBlockOffset) % LED_RGBTW_KoBlockSize : -1)
 #define LED_RGBTW_KoCalcChannel(number) ((number >= LED_RGBTW_KoBlockOffset && number < LED_RGBTW_KoBlockOffset + LED_RGBTW_ChannelCount * LED_RGBTW_KoBlockSize) ? (number - LED_RGBTW_KoBlockOffset) / LED_RGBTW_KoBlockSize : -1)
 
+#define LED_RGBTW_KoChReserve 49
 #define LED_RGBTW_KoChSwitch 0
 #define LED_RGBTW_KoChSwitchNoDim 1
 #define LED_RGBTW_KoChStateOnOff 2
@@ -4405,6 +4418,8 @@
 #define LED_RGBTW_KoChLampProtConstCurrent 21
 #define LED_RGBTW_KoChLampProtOverload 22
 
+// Reserve
+#define KoLED_RGBTW_ChReserve                           (knx.getGroupObject(LED_RGBTW_KoCalcNumber(LED_RGBTW_KoChReserve)))
 // Schalten
 #define KoLED_RGBTW_ChSwitch                            (knx.getGroupObject(LED_RGBTW_KoCalcNumber(LED_RGBTW_KoChSwitch)))
 // Schalten sofort
@@ -4462,16 +4477,17 @@
 
 
 // deprecated
-#define LED_CO_KoOffset 726
+#define LED_CO_KoOffset 2000
 
 // Communication objects per channel (multiple occurrence)
-#define LED_CO_KoBlockOffset 726
-#define LED_CO_KoBlockSize 11
+#define LED_CO_KoBlockOffset 2000
+#define LED_CO_KoBlockSize 50
 
 #define LED_CO_KoCalcNumber(index) (index + LED_CO_KoBlockOffset + _channelIndex * LED_CO_KoBlockSize)
 #define LED_CO_KoCalcIndex(number) ((number >= LED_CO_KoCalcNumber(0) && number < LED_CO_KoCalcNumber(LED_CO_KoBlockSize)) ? (number - LED_CO_KoBlockOffset) % LED_CO_KoBlockSize : -1)
 #define LED_CO_KoCalcChannel(number) ((number >= LED_CO_KoBlockOffset && number < LED_CO_KoBlockOffset + LED_CO_ChannelCount * LED_CO_KoBlockSize) ? (number - LED_CO_KoBlockOffset) / LED_CO_KoBlockSize : -1)
 
+#define LED_CO_KoChReserve 49
 #define LED_CO_KoChSwitch 0
 #define LED_CO_KoChSwitchNoDim 1
 #define LED_CO_KoChLocking 2
@@ -4484,6 +4500,8 @@
 #define LED_CO_KoChNight 9
 #define LED_CO_KoChScene 10
 
+// Reserve
+#define KoLED_CO_ChReserve                           (knx.getGroupObject(LED_CO_KoCalcNumber(LED_CO_KoChReserve)))
 // Schalten
 #define KoLED_CO_ChSwitch                            (knx.getGroupObject(LED_CO_KoCalcNumber(LED_CO_KoChSwitch)))
 // Schalten sofort
@@ -6905,10 +6923,10 @@
 #define ParamLOG_fOOffKOSendNumberRel                ((int16_t)knx.paramWord(LOG_ParamCalcIndex(LOG_fOOffKOSendNumberRel)))
 
 // deprecated
-#define LOG_KoOffset 951
+#define LOG_KoOffset 3000
 
 // Communication objects per channel (multiple occurrence)
-#define LOG_KoBlockOffset 951
+#define LOG_KoBlockOffset 3000
 #define LOG_KoBlockSize 3
 
 #define LOG_KoCalcNumber(index) (index + LOG_KoBlockOffset + _channelIndex * LOG_KoBlockSize)
@@ -7956,10 +7974,10 @@
 #define ParamFCB_CHFormatBit4                        (knx.paramByte(FCB_ParamCalcIndex(FCB_CHFormatBit4)))
 
 // deprecated
-#define FCB_KoOffset 1250
+#define FCB_KoOffset 3400
 
 // Communication objects per channel (multiple occurrence)
-#define FCB_KoBlockOffset 1250
+#define FCB_KoBlockOffset 3400
 #define FCB_KoBlockSize 10
 
 #define FCB_KoCalcNumber(index) (index + FCB_KoBlockOffset + _channelIndex * FCB_KoBlockSize)
@@ -8039,14 +8057,14 @@
 // Zeit (in Millisekunden)
 #define ParamDBM_EnergyCyclicTimeMS                  (paramDelay(knx.paramWord(DBM_EnergyCyclicTime)))
 
-#define DBM_KoBaseOnline 1350
-#define DBM_KoFuseAlarm 1351
-#define DBM_KoNoCurrentAlarm 1352
-#define DBM_KoOvercurrentReset 1353
-#define DBM_KoDriverVoltage 1354
-#define DBM_KoEnergyWh 1355
-#define DBM_KoEnergyKWh 1356
-#define DBM_KoEnergyReset 1357
+#define DBM_KoBaseOnline 30
+#define DBM_KoFuseAlarm 31
+#define DBM_KoNoCurrentAlarm 32
+#define DBM_KoOvercurrentReset 33
+#define DBM_KoDriverVoltage 34
+#define DBM_KoEnergyWh 35
+#define DBM_KoEnergyKWh 36
+#define DBM_KoEnergyReset 37
 
 // Basis bereit (24 V vorhanden)
 #define KoDBM_BaseOnline                          (knx.getGroupObject(DBM_KoBaseOnline))
@@ -8105,21 +8123,24 @@
 #define ParamDBM_ChCurrentCyclicTimeMS               (paramDelay(knx.paramWord(DBM_ParamCalcIndex(DBM_ChCurrentCyclicTime))))
 
 // deprecated
-#define DBM_KoOffset 1360
+#define DBM_KoOffset 2210
 
 // Communication objects per channel (multiple occurrence)
-#define DBM_KoBlockOffset 1360
-#define DBM_KoBlockSize 4
+#define DBM_KoBlockOffset 2210
+#define DBM_KoBlockSize 10
 
 #define DBM_KoCalcNumber(index) (index + DBM_KoBlockOffset + _channelIndex * DBM_KoBlockSize)
 #define DBM_KoCalcIndex(number) ((number >= DBM_KoCalcNumber(0) && number < DBM_KoCalcNumber(DBM_KoBlockSize)) ? (number - DBM_KoBlockOffset) % DBM_KoBlockSize : -1)
 #define DBM_KoCalcChannel(number) ((number >= DBM_KoBlockOffset && number < DBM_KoBlockOffset + DBM_ChannelCount * DBM_KoBlockSize) ? (number - DBM_KoBlockOffset) / DBM_KoBlockSize : -1)
 
+#define DBM_KoChReserve 9
 #define DBM_KoChFuseAlarm 0
 #define DBM_KoChNoCurrentAlarm 1
 #define DBM_KoChCurrent 2
 #define DBM_KoChHours 3
 
+// Reserve
+#define KoDBM_ChReserve                           (knx.getGroupObject(DBM_KoCalcNumber(DBM_KoChReserve)))
 // Sicherung ausgelöst
 #define KoDBM_ChFuseAlarm                         (knx.getGroupObject(DBM_KoCalcNumber(DBM_KoChFuseAlarm)))
 // Kein Strom / Überstrom
@@ -8163,9 +8184,9 @@
 // Saisonalen Zustand speichern und beim nächsten Neustart als Vorbelegung nutzen?
 #define ParamLMG_LMGSummerActiveSavePower            ((bool)(knx.paramByte(LMG_LMGSummerActiveSavePower) & LMG_LMGSummerActiveSavePowerMask))
 
-#define LMG_KoLMGHCLLock 1412
-#define LMG_KoLMGHCLLockStatus 1413
-#define LMG_KoLMGHCLReleaseTrigger 1414
+#define LMG_KoLMGHCLLock 42
+#define LMG_KoLMGHCLLockStatus 43
+#define LMG_KoLMGHCLReleaseTrigger 44
 
 // LM: Sperre (global)
 #define KoLMG_LMGHCLLock                          (knx.getGroupObject(LMG_KoLMGHCLLock))
@@ -10154,16 +10175,17 @@
 #define ParamLMG_CHTransitionCurve                   ((bool)(knx.paramByte(LMG_ParamCalcIndex(LMG_CHTransitionCurve)) & LMG_CHTransitionCurveMask))
 
 // deprecated
-#define LMG_KoOffset 1420
+#define LMG_KoOffset 2400
 
 // Communication objects per channel (multiple occurrence)
-#define LMG_KoBlockOffset 1420
-#define LMG_KoBlockSize 22
+#define LMG_KoBlockOffset 2400
+#define LMG_KoBlockSize 100
 
 #define LMG_KoCalcNumber(index) (index + LMG_KoBlockOffset + _channelIndex * LMG_KoBlockSize)
 #define LMG_KoCalcIndex(number) ((number >= LMG_KoCalcNumber(0) && number < LMG_KoCalcNumber(LMG_KoBlockSize)) ? (number - LMG_KoBlockOffset) % LMG_KoBlockSize : -1)
 #define LMG_KoCalcChannel(number) ((number >= LMG_KoBlockOffset && number < LMG_KoBlockOffset + LMG_ChannelCount * LMG_KoBlockSize) ? (number - LMG_KoBlockOffset) / LMG_KoBlockSize : -1)
 
+#define LMG_KoChReserve 99
 #define LMG_KoCHStatusBrightness 0
 #define LMG_KoCHStatusColorTemp 1
 #define LMG_KoCHLock 2
@@ -10187,6 +10209,8 @@
 #define LMG_KoCHStatusBrightnessFine 20
 #define LMG_KoCHReserve2 21
 
+// Reserve
+#define KoLMG_ChReserve                           (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoChReserve)))
 // LM %C%: Status-Soll-Helligkeit
 #define KoLMG_CHStatusBrightness                  (knx.getGroupObject(LMG_KoCalcNumber(LMG_KoCHStatusBrightness)))
 // LM %C%: Status-Soll-Farbtemperatur
@@ -10377,17 +10401,17 @@
 // RGBTW-Kanal 3: bei manueller Bedienung
 #define ParamHCZ_Row11Pause                          ((knx.paramByte(HCZ_Row11Pause) & HCZ_Row11PauseMask) >> HCZ_Row11PauseShift)
 
-#define HCZ_KoRow1Active 1490
-#define HCZ_KoRow2Active 1491
-#define HCZ_KoRow3Active 1492
-#define HCZ_KoRow4Active 1493
-#define HCZ_KoRow5Active 1494
-#define HCZ_KoRow6Active 1495
-#define HCZ_KoRow7Active 1496
-#define HCZ_KoRow8Active 1497
-#define HCZ_KoRow9Active 1498
-#define HCZ_KoRow10Active 1499
-#define HCZ_KoRow11Active 1500
+#define HCZ_KoRow1Active 940
+#define HCZ_KoRow2Active 990
+#define HCZ_KoRow3Active 1040
+#define HCZ_KoRow4Active 1090
+#define HCZ_KoRow5Active 1140
+#define HCZ_KoRow6Active 1190
+#define HCZ_KoRow7Active 1240
+#define HCZ_KoRow8Active 1290
+#define HCZ_KoRow9Active 1840
+#define HCZ_KoRow10Active 1890
+#define HCZ_KoRow11Active 1940
 
 // HCL aktiv
 #define KoHCZ_Row1Active                          (knx.getGroupObject(HCZ_KoRow1Active))

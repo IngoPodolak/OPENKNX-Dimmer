@@ -29,7 +29,7 @@ Es gibt zwei Wege, Firmware und knxprod müssen zusammenpassen:
 
 | | Firmware | knxprod |
 | --- | --- | --- |
-| **A – eigene Applikation** (empfohlen) | `release/firmware-OKNX-DIM-12CH_eigene-Applikation-0.3.uf2` | aus `release/knxprod-bausatz.zip` erzeugen (siehe unten) |
+| **A – eigene Applikation** (empfohlen) | `release/firmware-OKNX-DIM-12CH_eigene-Applikation-0.4.uf2` | aus `release/knxprod-bausatz.zip` erzeugen (siehe unten) |
 | **B – Applikation von AB-SmartHouse** | `release/firmware-OKNX-DIM-12CH_AB-Applikation-0.13.2.uf2` | Release 0.13.2 von `OpenKNX/OAM-LedDimmer-AB` |
 
 In beiden Fällen in der ETS als **Hardware-Variante „Const. Voltage, REG, 12-fach mit Strommessung“** wählen, dann sind Messung, Frontbedienung, Netzteilspannung und Temperatur sichtbar.
@@ -53,7 +53,7 @@ Energiezähler und Betriebsstunden werden beim Busspannungsausfall und beim Neus
 
 **Ab 0.2 außerdem Human Centric Lighting:** 3 Lichtmanager (universelles OpenKNX-Modul OFM-LightManager) mit Stützpunkt-Tabellen, Astro, Außenfühler und Master/Slave über Gruppenadressen, dazu die Seite „HCL-Zuordnung“ für TW- und RGBTW-Kanäle. Beschreibung: [docs/hcl.md](../docs/hcl.md).
 
-Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.3 (ersetzt 0.2 und 0.1). Beim Wechsel auf 0.3 in der ETS die Applikation aktualisieren; bestehende Einstellungen bleiben. Ab 0.3 fehlen die Bereiche der Vorlage, für die der Dimmer keine Hardware hat (Binäreingänge, Schaltaktor-Relais, virtuelle Taster, Sensormodul); die Treiberspannung steht auf der Seite „Diagnose“. Logik und Funktionsblöcke bleiben. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
+Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.4 (ersetzt 0.3 bis 0.1). Ab 0.4 sind die Objektnummern neu geordnet (siehe unten); das Gerät danach in der ETS neu einfügen bzw. komplett programmieren. Ab 0.3 fehlen die Bereiche der Vorlage, für die der Dimmer keine Hardware hat (Binäreingänge, Schaltaktor-Relais, virtuelle Taster, Sensormodul); die Treiberspannung steht auf der Seite „Diagnose“. Logik und Funktionsblöcke bleiben. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
 
 **knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: `knxprod-bausatz.zip` entpacken, `OpenKNXproducer-x64.exe` aus dem Release von `OpenKNX/OpenKNXproducer` (Ordner `tools\Windows`) dazulegen, `knxprod-erzeugen.bat` starten. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Dieser letzte Schritt ist noch nicht ausprobiert.
 
@@ -97,3 +97,28 @@ pio run -e release_OpenKNX_DIM_CV_REG_12CH
 ```
 
 Unter Windows: die Quellen mit den Skripten aus `restore/` von OAM-LedDimmer-AB holen und die beiden Patches mit `git apply` einspielen. Erstes Aufspielen: Magnetkappe abnehmen, BOOT halten, USB-C einstecken, die `.uf2` auf das Laufwerk kopieren. Die Front lässt sich so auch ohne Basis flashen.
+
+## Objektnummern (eigene Applikation ab 0.4)
+
+Jedes Objekt heißt nach Art, Nummer, Name und Bedeutung, z. B. „TW 1: Esstisch Farbtemperatur absolut“, „Einzelkanal 5: Flur Schalten“, „Ausgang 3: Strom“, „Lichtmanager 1: Wohnen Sperre“. Jeder Kanal hat einen festen Nummernblock:
+
+| Nummern | Inhalt |
+|---|---|
+| 1–19 | Allgemein |
+| 20–27 | LED zentral (Netzteil, Temperatur, Gesamtleistung …) |
+| 30–37 | Basis zentral (Basis bereit, Sammelalarme, Treiberspannung, Energie) |
+| 42–44 | Lichtmanager zentral (HCL-Sperre) |
+| 100–899 | Einzelkanal n (1–16): 50 + 50·n, z. B. Einzelkanal 3 = 200–249 |
+| 900–1299 | TW n (1–8): 850 + 50·n, z. B. TW 1 = 900–949; „HCL aktiv“ auf n40 (TW 1 = 940) |
+| 1300–1549 | RGB n (1–5): 1250 + 50·n |
+| 1600–1799 | RGBW n (1–4): 1550 + 50·n |
+| 1800–1949 | RGBTW n (1–3): 1750 + 50·n; „HCL aktiv“ auf n40 |
+| 2000–2149 | Zentral n (1–3): 1950 + 50·n |
+| 2210–2329 | Ausgang n (1–12): 2200 + 10·n (Sicherung, kein Strom/Überstrom, Strom, Betriebsstunden) |
+| 2400–2699 | Lichtmanager n (1–3): 2300 + 100·n |
+| 3000–3296 | Logik |
+| 3400–3499 | Funktionsblöcke |
+
+Nicht belegte Nummern in den Blöcken sind Puffer für spätere Erweiterungen.
+
+Der KNX-Bereich im Flash ist dafür 128 KB groß (`KNX_FLASH_OFFSET=0xDC000`).
