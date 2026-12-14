@@ -20,7 +20,7 @@ Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Plat
 | Tasten | runde Stößel mit Kragen, in der Kappe geführt, drücken direkt auf die Taster der Front; PROG rot |
 
 - **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), die Leitungen werden wie bei den WAGO-Klemmen von außen eingesteckt. Die Öffnung ist nur 0,3 mm größer als der Stecker und reicht durch die Außenwand, damit der Stecker samt eingesteckter Leitungen nach vorne abgezogen werden kann. Zum Lösen innen an der Öffnung (über die ganze Breite 1,6 mm Luft) mit einem kleinen Schraubendreher anheben.
-- Sicherungen F1–F12 liegen in einer gemeinsamen Öffnung; die Zange greift sie an den breiten Seiten. Die Öffnung endet auf derselben Linie wie die Klemmen, der Streifen zur Frontkappe ist überall gleich breit.
+- Sicherungen F1–F12 liegen in einer gemeinsamen Öffnung; die Zange greift sie an den breiten Seiten. Die Öffnung endet auf derselben Linie wie die Klemmen.
 - Ausgänge: „+“ ist der gemeinsame Pluspol (12–24 V) je Dreiergruppe.
 - Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Front auf X1 stecken, Tasten in die Kappe legen, Kappe aufrasten. Riegel vorher von unten einschieben.
 

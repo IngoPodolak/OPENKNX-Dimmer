@@ -158,10 +158,11 @@ def main():
     for side, poles in rows.items():
         ed = []
         for p in poles:
-            if p["typ"] == "knx":
-                continue
             b = p["bb"]
             y0, y1 = sorted((hy(b[1]), hy(b[3])))
+            if p["typ"] == "knx":   # KNX: Stecker plus 1,6 mm Luft zum Abhebeln
+                ed.append(y0 - CLR - 1.6 if side == "oben" else y1 + CLR + 1.6)
+                continue
             ed.append(y1 - (LEV[p["typ"]] + 1.6) if side == "oben" else y0 + (LEV[p["typ"]] + 1.6))
         if side == "unten" and fuse_inner is not None:
             ed.append(fuse_inner)
@@ -182,7 +183,7 @@ def main():
             # vorne abgezogen – die Öffnung reicht deshalb bis durch die Außenwand
             if typ == "knx":
                 # innen 1,6 mm über die ganze Breite weiter offen: dort setzt der Schraubendreher zum Abhebeln an
-                oy0, oy1 = (y0 - 1.6, H + 1) if side == "oben" else (-1, y1 + 1.6)
+                oy0, oy1 = (line["oben"], H + 1) if side == "oben" else (-1, line["unten"])
             elif side == "oben":
                 oy0, oy1 = line["oben"], H + 1
             else:
@@ -221,7 +222,8 @@ def main():
                     p["lx"], p["ly"], p["ha"] = x0 - 1.2, (y0 + y1) / 2, "right"
                 else:
                     p["lx"], p["ly"], p["ha"] = x, (p["edge"] - 1.7 if side == "oben" else p["edge"] + 1.7), "center"
-                    strip[side] = p["ly"]
+                    if typ != "knx":
+                        strip[side] = p["ly"]
                 if not p["paare"] and typ != "knx":
                     labels.append(txt(p["lab"], 2.1 if len(p["lab"]) <= 3 else 1.8, p["lx"], p["ly"], ZS, halign=p["ha"],
                                       font=FONTB, col=C_RED if (rot and p["rot"]) else C_TXT))
@@ -258,7 +260,8 @@ def main():
         capedge = cap_y1 if side == "oben" else cap_y0
         x0, x1 = min(xs), max(xs)
         if pol[0]["typ"] == "knx":                   # keine Polbeschriftung: Titel direkt an die Klemme
-            labels.append(txt(t, 2.0, (x0 + x1) / 2, edge + sgn * 1.7, ZS, font=FONTB, col=col))
+            # auf derselben Höhe wie die Polbeschriftung der anderen Klemmen
+            labels.append(txt(t, 2.0, (x0 + x1) / 2, strip.get(side, edge + sgn * 1.7), ZS, font=FONTB, col=col))
             continue
         near = edge if pol[0]["seitlich"] else pol[0]["ly"] + sgn * 1.05
         room = abs(capedge - near)
