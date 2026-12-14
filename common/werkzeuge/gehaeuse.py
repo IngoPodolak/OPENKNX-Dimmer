@@ -110,7 +110,7 @@ def main():
     fy = lambda y: hy(foy + y)
     cap_y0, cap_y1 = fy(fh) - 2.5, fy(0) + 2.5
 
-    body, cuts, parts, labels = [], [], [], []
+    body, cuts, parts, labels, cap_extra = [], [], [], [], []
     # ---------------------------------------------------------------- Klemmen
     rows = {"oben": [], "unten": []}
     for g in cfg["klemmen"]:
@@ -133,12 +133,40 @@ def main():
     titles = [(g["seite"], g["titel"], [hx(x) for x in sorted({round(p[1], 2) for r in g["refs"] for p in base[r]["pads"]})], g.get("rot", False), g.get("titel_links"))
               for g in cfg["klemmen"] if g.get("titel")]
 
+    # ---------------------------------------------------------------- Sicherungen
+    # eine durchgehende Öffnung über alle Sicherungen; die Zange greift die Flachsicherung an den breiten Seiten,
+    # an den Enden reicht 1 mm Luft. Die Innenkante wird unten mit den Klemmen auf eine Linie gelegt.
+    fus = []
+    for sd in cfg.get("sicherungen", []):
+        fa, fb = base[sd["refs"][0]], base[sd["refs"][1]]
+        x = hx((fa["pos"][0] + fb["pos"][0]) / 2)
+        y0, y1 = sorted((hy(fa["bb"][1]) + 0.6, hy(fb["bb"][3]) - 0.6))
+        if y1 > cap_y0 - 0.5:
+            continue  # liegt unter der Frontkappe
+        fus.append((x, y0, y1, sd))
+    fuse_inner = min(max(f[2] for f in fus) + 1.0, cap_y0 - 3.0) if fus else None
+
     # Klemmen: ganze Klemme frei (Hebel bedienbar, Stecker von vorne steckbar), nur die Platine ist abgedeckt.
     # Öffnung je Klemme = Umriss + 0,3 mm; die Außenwand ist an der Klemme offen (Kabeleinführung).
     CLR = 0.3
     HGT = {"2604": 15.5, "2601": 12.5, "knx": 17.0}
     LEV = {"2604": 8.5, "2601": 6.5}
     strip = {}   # Lage der Beschriftungszeile je Seite
+    # Gemeinsame Innenkante je Seite: Hebelklemmen (und unten die Sicherungen) enden auf einer Linie,
+    # damit der abgedeckte Streifen zur Frontkappe überall gleich breit ist
+    line = {}
+    for side, poles in rows.items():
+        ed = []
+        for p in poles:
+            if p["typ"] == "knx":
+                continue
+            b = p["bb"]
+            y0, y1 = sorted((hy(b[1]), hy(b[3])))
+            ed.append(y1 - (LEV[p["typ"]] + 1.6) if side == "oben" else y0 + (LEV[p["typ"]] + 1.6))
+        if side == "unten" and fuse_inner is not None:
+            ed.append(fuse_inner)
+        if ed:
+            line[side] = min(ed) if side == "oben" else max(ed)
     for side, poles in rows.items():
         for ref in dict.fromkeys(p["ref"] for p in poles):
             pp = [p for p in poles if p["ref"] == ref]
@@ -150,12 +178,14 @@ def main():
             zt = ZB + PT + HGT[typ]
             # Öffnung: KNX-Stecker ganz (von vorne steckbar), Hebelklemmen nur der vordere Teil mit den Hebeln;
             # der hintere Teil der Klemme bleibt unter der Blende
+            # KNX: Leitungen kommen von außen (wie bei den WAGO-Klemmen) und der Stecker wird samt Leitungen nach
+            # vorne abgezogen – die Öffnung reicht deshalb bis durch die Außenwand
             if typ == "knx":
-                oy0, oy1 = y0, y1
+                oy0, oy1 = (y0, H + 1) if side == "oben" else (-1, y1)
             elif side == "oben":
-                oy0, oy1 = y1 - CLR - (LEV[typ] + 1.6), H + 1
+                oy0, oy1 = line["oben"], H + 1
             else:
-                oy0, oy1 = -1, y0 + CLR + (LEV[typ] + 1.6)
+                oy0, oy1 = -1, line["unten"]
             cuts.append(box(x0, oy0, ZB + PT, x1, oy1, ZS + 1))
             if typ == "knx":
                 # Pole nebeneinander wie im Original (WAGO 243): Plus rot, Minus schwarz, Leitung von außen
@@ -207,6 +237,17 @@ def main():
                 labels.append(txt(b["lab"], 1.5, hx(b["x"]), ly, ZS))
                 yb = ly + (1.5 if side == "oben" else -1.5)
                 labels.append(box(hx(a["x"]) - 1.0, yb - 0.15, ZS - INLAY, hx(b["x"]) + 1.0, yb + 0.15, ZS + 0.02, C_TXT))
+    # Sicherungsöffnung und Beschriftung (Innenkante auf der gemeinsamen Linie)
+    if fus:
+        fx0 = min(f[0] for f in fus) - 3.4
+        fx1 = max(f[0] for f in fus) + 3.4
+        fy0 = min(f[1] for f in fus) - 1.0
+        fy1 = line.get("unten", fuse_inner)
+        cuts.append(box(fx0, fy0, 30.0, fx1, fy1, ZS + 1))
+        for x, y0, y1, sd in fus:
+            parts.append(box(x - 1.9, y0 + 0.5, 30.0, x + 1.9, y1 - 0.5, 40.8, sd.get("farbe", [0.85, 0.15, 0.15])))
+            parts.append(box(x - 1.9, y1 - 2.6, 40.8, x + 1.9, y1 - 0.5, 41.6, [0.9, 0.2, 0.2]))
+            labels.append(txt(sd["text"], 1.8, x, fy1 + 1.7, ZS))
     for side, t, xs, red, links in titles:
         poles = rows[side]
         pol = [p for p in poles if hx(p["x"]) in xs]
@@ -225,34 +266,10 @@ def main():
         room = abs(capedge - near)
         if room >= 2.2:
             labels.append(txt(t, 2.0 if room >= 3.4 else 1.6, (x0 + x1) / 2, (capedge + near) / 2, ZS, font=FONTB, col=col))
-        else:                                        # kein Platz zur Frontkappe: rechts neben die Polbeschriftung
-            xr = max(p["x1"] for p in pol) + 1.5
-            labels.append(txt(t, 1.6, xr, pol[0]["ly"], ZS, halign="left", font=FONTB, col=col))
-    # ---------------------------------------------------------------- Sicherungen
-    # Sicherungen: eine durchgehende Öffnung über alle Sicherungen, an den Enden 2 mm Luft,
-    # damit eine Sicherungszange die Flachsicherung an den breiten Seiten greifen und herausziehen kann
-    fus = []
-    for sd in cfg.get("sicherungen", []):
-        fa, fb = base[sd["refs"][0]], base[sd["refs"][1]]
-        x = hx((fa["pos"][0] + fb["pos"][0]) / 2)
-        y0, y1 = sorted((hy(fa["bb"][1]) + 0.6, hy(fb["bb"][3]) - 0.6))
-        if y1 > cap_y0 - 0.5:
-            continue  # liegt unter der Frontkappe
-        fus.append((x, y0, y1, sd))
-    if fus:
-        fx0 = min(f[0] for f in fus) - 3.4
-        fx1 = max(f[0] for f in fus) + 3.4
-        fy0 = min(f[1] for f in fus) - 2.0
-        fy1 = min(max(f[2] for f in fus) + 2.0, cap_y0 - 3.0)
-        cuts.append(box(fx0, fy0, 30.0, fx1, fy1, ZS + 1))
-        for x, y0, y1, sd in fus:
-            parts.append(box(x - 1.9, y0 + 0.5, 30.0, x + 1.9, y1 - 0.5, 40.8, sd.get("farbe", [0.85, 0.15, 0.15])))
-            # Griffleiste der Flachsicherung (schmaler Kopf)
-            parts.append(box(x - 1.9, y1 - 2.6, 40.8, x + 1.9, y1 - 0.5, 41.6, [0.9, 0.2, 0.2]))
-            labels.append(txt(sd["text"], 1.8, x, fy1 + 1.6, ZS))
-
+        else:                                        # kein Platz im Streifen: auf den Rand der Frontkappe
+            cap_extra.append(txt(t, 1.6, (x0 + x1) / 2, capedge + sgn * 1.9, ZF, font=FONTB, col=col))
     # ---------------------------------------------------------------- Frontkappe
-    cap_cuts, cap_parts, cap_labels = [], [], []
+    cap_cuts, cap_parts, cap_labels = [], [], list(cap_extra)
     leds = {f"LED{i}": front[f"LED{i}"]["pos"] for i in range(1, 15)}
     keys = {f"SW{i}": front[f"SW{i}"]["pos"] for i in range(3, 17)}
     lit = cfg.get("leuchten", {"LED1": [0.2, 0.9, 0.3]})
@@ -272,16 +289,18 @@ def main():
     cap_cuts.append(f"translate([{n(ux)},{n(uy)},{ZF - 1.0}]) linear_extrude(2) offset(r=1.2) square([1.4,7.6],center=true);")
     cap_cuts.append(f"translate([{n(ux)},{n(uy)},{ZF - 6}]) linear_extrude(7) offset(r=1.2) square([0.9,6.6],center=true);")
     cap_parts.append(f"color([0.02,0.02,0.02]) translate([{n(ux)},{n(uy)},{ZF - 5.5}]) linear_extrude(4) offset(r=1.0) square([0.6,6.6],center=true);")
+    # Servicefeld-Beschriftung: alle Texte linksbündig in einer Spalte, gleiche Größe
+    px, py = fx(front["SW3"]["pos"][0]), fy(front["SW3"]["pos"][1])
+    LX = px - 3.0
     for ref, lab in (("SW1", "BOOT"), ("SW2", "RESET")):
         X, Y = fx(front[ref]["pos"][0]), fy(front[ref]["pos"][1])
         cap_cuts.append(f"translate([{n(X)},{n(Y)},{ZF - 3}]) cylinder(d=1.6,h=4,$fn=24);")
         red = rot and lab == "RESET"
-        cap_labels.append(txt(lab, 1.5, X - 2.0, Y, ZF, halign="right", col=C_RED if red else C_TXT))
+        cap_labels.append(txt(lab, 1.5, LX, Y, ZF, halign="left", col=C_RED if red else C_TXT))
         if red:
             cap_labels.append(f"color([{C_RED[0]},{C_RED[1]},{C_RED[2]}]) translate([{n(X)},{n(Y)},{ZF - INLAY}]) difference() {{ cylinder(d=2.8,h={INLAY + 0.02},$fn=40); translate([0,0,-1]) cylinder(d=1.7,h=3,$fn=32); }}")
-    cap_labels.append(txt("USB", 1.5, ux - 2.4, uy, ZF, halign="right"))
-    px, py = fx(front["SW3"]["pos"][0]), fy(front["SW3"]["pos"][1])
-    cap_labels.append(txt("PROG", 1.6, px, py - 4.1, ZF))
+    cap_labels.append(txt("USB", 1.5, LX, uy, ZF, halign="left"))
+    cap_labels.append(txt("PROG", 1.5, LX, py - 4.1, ZF, halign="left"))
     # Kanalnummern, NETZ, HAND
     for i in range(12):
         x, y = leds[f"LED{3 + i}"]

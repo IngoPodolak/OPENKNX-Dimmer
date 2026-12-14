@@ -19,8 +19,8 @@ Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Plat
 | Frontkappe | Wanne über der Controllerfront, rastet seitlich ein; Lichtfenster, Tasten, USB-C, BOOT und RESET |
 | Tasten | runde Stößel mit Kragen, in der Kappe geführt, drücken direkt auf die Taster der Front; PROG rot |
 
-- **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), Leitung von unten. Der Stecker wird von vorne aufgesteckt; die Öffnung ist nur 0,3 mm größer. Zum Lösen mit einem kleinen Schraubendreher über den Schlitz anheben.
-- Sicherungen F1–F12 liegen in einer gemeinsamen Öffnung mit 2 mm Luft an den Enden, damit eine Sicherungszange greift.
+- **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), die Leitungen werden wie bei den WAGO-Klemmen von außen eingesteckt. Die Öffnung ist nur 0,3 mm größer als der Stecker und reicht durch die Außenwand, damit der Stecker samt eingesteckter Leitungen nach vorne abgezogen werden kann. Zum Lösen mit einem kleinen Schraubendreher über den Schlitz anheben.
+- Sicherungen F1–F12 liegen in einer gemeinsamen Öffnung; die Zange greift sie an den breiten Seiten. Die Öffnung endet auf derselben Linie wie die Klemmen, der Streifen zur Frontkappe ist überall gleich breit.
 - Ausgänge: „+“ ist der gemeinsame Pluspol (12–24 V) je Dreiergruppe.
 - Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Front auf X1 stecken, Tasten in die Kappe legen, Kappe aufrasten. Riegel vorher von unten einschieben.
 
@@ -39,10 +39,10 @@ Ohne Stützmaterial; nur kurze Brücken (Hutschienennut, Riegelführung).
 | `stl/DIM-12_blende_oben_weiss.stl` | Schrift weiß oben | 90 × 10 × 0,6 |
 | `stl/DIM-12_blende_unten.stl` | Klemmenblende unten schwarz (Sichtseite aufs Bett) | 105 × 22 × 20,2 |
 | `stl/DIM-12_blende_unten_rot.stl` | „KNX“ rot | 6 × 2 × 0,6 |
-| `stl/DIM-12_blende_unten_weiss.stl` | Schrift weiß unten | 82 × 8 × 0,6 |
+| `stl/DIM-12_blende_unten_weiss.stl` | Schrift weiß unten | 82 × 2 × 0,6 |
 | `stl/DIM-12_kappe.stl` | Frontkappe schwarz (Front aufs Bett) | 105 × 41 × 27,8 |
 | `stl/DIM-12_kappe_rot.stl` | Akzente rot der Frontkappe (Kürzel, RESET) | 54 × 24 × 0,6 |
-| `stl/DIM-12_kappe_weiss.stl` | Schrift weiß der Frontkappe | 96 × 33 × 0,6 |
+| `stl/DIM-12_kappe_weiss.stl` | Schrift weiß der Frontkappe | 96 × 36 × 0,6 |
 | `stl/DIM-12_riegel.stl` | Riegel für die Hutschiene | 20 × 37 × 6,7 |
 | `stl/DIM-12_taste_prog_rot.stl` | PROG-Taste rot (stehend) | 6 × 6 × 9,9 |
 | `stl/DIM-12_tasten.stl` | 12 Kanaltasten und HAND, einzeln (stehend) | 84 × 18 × 9,9 |
