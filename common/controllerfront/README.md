@@ -63,7 +63,7 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | USB-Schutz | USBLC6-2SC6 | C7519 | – |
 | Dioden | B5819W | C8598 | SS14 |
 | Taster | XKB TS-1187A-B-A-B 5,1 × 5,1 mm | C318884 | – |
-| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm. Auf der Basis dazu eine Stiftleiste mit **langen Stiften** (Stiftende 17–20 mm über der Platine, Stapelabstand 22 mm) – eine gewöhnliche Stiftleiste erreicht die Buchse nicht |
+| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm. Auf der Basis dazu eine Stiftleiste mit **langen Stiften** (Stiftende 19–22 mm über der Platine, Stapelabstand 24 mm) – eine gewöhnliche Stiftleiste erreicht die Buchse nicht |
 | KNX | OpenKNX NanoBCU V2 (VCC2 5 V) | – | selbst bestücken (OpenKNX-Modul), mit gewinkelter Stiftleiste flach auf die Rückseite: Lötbild ist unverändert `NanoBCU_Soldered` aus der OpenKNX-KiCad-Bibliothek. Stift **KNX** ins eckige Lötauge (Beschriftung KNX … Vcc2 steht auf der Rückseite), das Modul liegt im aufgedruckten Rahmen Richtung Unterkante der Front |
 
 Vor jeder Bestellung den Bestand im JLCPCB-Bestückungsdialog noch einmal prüfen; die Ersatzteile passen ohne Platinenänderung.
@@ -184,7 +184,7 @@ Die Front spielt die Firmware der Dimmer-Basis selbst auf (über den Startlader 
 | PROG-LED / PROG / RESET / USB-C / BOOT | (6,0 / 6,6) · (5,05 / 11,45) · (10,45 / 4,65) · (10,65 / 19,4) · (10,45 / 29,6) |
 
 - Lage und Raster entsprechen der bisherigen Dimmer-Front; Dimmer-Gehäuse passt ohne Änderung an den Tasten.
-- Schaltaktor (12 TE): die Front sitzt links, X1 trifft die Basis an derselben Stelle (Basis-X1 x = 3,77, Abweichung 0,28 mm, im Gehäuse ausgleichen; das KNX-Modul liegt dort teilweise über Relais K2 mit 6,3 mm Freiraum – nur flach eingelötete NanoBCU). Das Gehäuse verteilt Beschriftung über die volle Breite.
+- Schaltaktor (12 TE): die Front sitzt links, X1 trifft die Basis an derselben Stelle (Basis-X1 x = 3,77, Abweichung 0,28 mm, im Gehäuse ausgleichen; das KNX-Modul liegt dort teilweise über Relais K2; mit 24 mm Stapelabstand bleiben 8,3 mm, eine NanoBCU mit gekürzten Stiften passt). Das Gehäuse verteilt Beschriftung über die volle Breite.
 - Heizungsaktor: die Basis hat X1 seit v3.0 (14.12.2026) an derselben Stelle (direkt gesteckt, Flachbandkabel entfällt).
 - **Frontoptik: Variante 1 „Lichtpunkt“**, Geräte-LED oben rechts heißt **NETZ**.
 

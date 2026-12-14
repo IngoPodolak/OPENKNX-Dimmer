@@ -3,7 +3,7 @@
 Koordinaten: x = Breite (Hutschienenrichtung), y = Höhe (oben = +y), z = Tiefe (von der Schiene weg).
 Platinen-Koordinaten (px, py; Ansicht von vorne, py nach unten) -> Gehäuse: x = px - 50.5, y = 43 - py.
 Basis 101 x 86 mm: Abgänge oben, unten KNX · Einspeisung + + - - · Sicherungen F1..F12 in einer Reihe.
-Controllerfront 101 x 36 mm über Basis-y 28..64, Abstand 22 mm (X1 2 x 7 + 2 Abstandshülsen).
+Controllerfront 101 x 36 mm über Basis-y 28..64, Abstand 24 mm (X1 2 x 7 + 2 Abstandshülsen).
 """
 import cadquery as cq
 import math
@@ -142,17 +142,18 @@ def prog_pin():
 # ================================================================ Hutschienengehäuse 6 TE
 DW, DH = 105.0, 90.0
 SH_Z = 44.0           # Schulterhöhe
-FR_Z = 58.8           # Frontfläche
+STACK = 24.0          # Stapelabstand Basis -> Controllerfront (seit 14.12.2026, vorher 22)
+FR_Z = 60.8           # Frontfläche (mit dem Stapelabstand um 2 mm angehoben)
 FW = 45.0             # Frontbreite (y)
 WALL = 1.8
 PCB_Z = 22.0          # Unterseite Basis
-FPCB_Z = PCB_Z + PT + 22.0   # Unterseite Controllerfront (Stapelabstand 22 mm)
+FPCB_Z = PCB_Z + PT + STACK  # Unterseite Controllerfront
 BAY_Z = 27.0          # Oberkante Gehäusewand im Klemmenbereich (Platine 23.6, Leitereinführung ca. 29.6)
 
 
 # Lichtleiter- und Stößellänge aus der Bauhöhe (LED 0,9 mm, Taster 1,5 mm über der Front)
-LIGHT_H = (58.8 - 2.0) - (PCB_Z + PT + 22.0 + PT + 0.9) - 0.4
-STEM_L = (58.8 + 0.6) - (PCB_Z + PT + 22.0 + PT + 1.5)
+LIGHT_H = (FR_Z - 2.0) - (PCB_Z + PT + STACK + PT + 0.9) - 0.4
+STEM_L = (FR_Z + 0.6) - (PCB_Z + PT + STACK + PT + 1.5)
 MAGNETS = [(-1, 4.0), (1, 6.0), (1, -10.0)]   # (Seite, y): frei von X1, Elkos und Abstandshülsen
 MAG_ZB = 37.4          # Oberkante Magnetblock Unterteil / Unterkante Magnetbock Kappe = +0.1
 MAG_W = MAG_D + 1.4    # Blockbreite (x), passt links neben die Sicherung F1
@@ -257,7 +258,7 @@ def din_cap():
 
 
 def standoff():
-    """Abstandshülse 22 mm (Controllerfront auf Basis), für Schraube M2.5 x 25 + Mutter."""
+    """Abstandshülse 24 mm (Controllerfront auf Basis), für Schraube M2.5 x 30 + Mutter."""
     return cyl(2.5, FPCB_Z - (PCB_Z + PT), 0, 0, 0).cut(cyl(1.4, 40, 0, 0, -1))
 
 

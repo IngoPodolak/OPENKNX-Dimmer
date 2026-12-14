@@ -81,4 +81,4 @@ if __name__ == "__main__":
     save("Aufputz_Deckel", flip(K.ap_lid()))
     save("Aufputz_Tuelle_TPU", onbed(K.ap_grommet()))
     save("Tasterstoessel", onbed(K.btn_stem()))
-    save("Abstandshuelse_22mm", onbed(K.standoff()))
+    save("Abstandshuelse_24mm", onbed(K.standoff()))

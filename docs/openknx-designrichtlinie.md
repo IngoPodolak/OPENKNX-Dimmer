@@ -11,6 +11,7 @@
 > - X1 (2 × 7) bekommt dafür eine neue Belegung, Pin 14 ist eine **Kennung der Basis** (Widerstand → ADC der Front).
 >
 > - **Gehäuse (Ergänzung 12.12.2026):** gleiche Höhen für alle Geräte, Klemmenblende (nur Klemmen sichtbar), runde Tastenkappen – siehe Abschnitt 3.1.
+> - **Stapelabstand 24 mm (Festlegung 14.12.2026):** Der Abstand Basis → Controllerfront steigt von 22 auf 24 mm, die Frontfläche damit von 58,8 auf 60,8 mm; Basis (22 mm) und Schulter (44 mm) bleiben. Grund: Beim Schaltaktor liegt das KNX-Modul der Universal-Front über einem 15,7 mm hohen Relais; mit 22 mm blieben nur 6,3 mm, eine NanoBCU mit Stiftleiste braucht rund 8,3 mm. Die Stiftleiste X1 der Basis braucht dadurch Stiftenden 19–22 mm über der Platine.
 >
 > Unverändert aus der 3. Fassung: Controllerfront mit NanoBCU, RP2040, USB-C vorne unter der Magnetkappe, RGB-Lichtpunkt je Kanal, Taster bei allen Geräten, KNX-Klemme unten auf der Basis, alle Anschlüsse unten (Eingänge) bzw. oben (Abgänge).
 
@@ -84,9 +85,9 @@ Gilt für alle Geräte der Familie; nach dem ersten Prototyp sind Anpassungen nu
 | Maß (über der Hutschienen-Auflage) | mm |
 |---|---|
 | Unterkante Basisplatine | 22,0 |
-| Stapelabstand Basis → Controllerfront | 22,0 (Unterkante Front 45,6) |
+| Stapelabstand Basis → Controllerfront | **24,0** (Unterkante Front 47,6; bis 13.12.2026: 22,0) |
 | Schulter (Unterkante Frontteil) | 44,0 |
-| Frontfläche (Oberkante Magnetkappe) | 58,8 |
+| Frontfläche (Oberkante Magnetkappe) | **60,8** |
 
 - **Klemmenbereich oben und unten:** Das Oberteil ist über den Klemmen offen. Eine **Klemmenblende** (eigenes Druckteil, 1,6 mm, flach gedruckt, Schrift weiß) liegt auf Höhe der Klemmenoberkante und deckt die Basisplatine vollständig ab – **sichtbar sind nur die WAGO-Klemmen** (mit 0,3 mm Luft ringsum), der KNX-Stecker und ggf. die Kanalsicherungen. Hebel lassen sich ganz aufschwenken. Beschriftung direkt an den Klemmen auf der Blende.
 - Die Außenwand hat je Klemmenleiste eine Leitereinführung; die Blende liegt auf Leisten an Seitenwänden, Außenwand und unter dem Frontteil.

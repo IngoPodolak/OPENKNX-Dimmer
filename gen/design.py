@@ -108,7 +108,7 @@ C("C8", P, "10u", "+12V", "GND", fp=C0805, lcsc="C15850", mpn="CL21A106KAYNNNE")
 
 # ---- KNX-/SELV-Insel: Busklemme, X1, Seite 1 des Isolators, Kennung
 add("X1", P, "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical", "X1 Stiftleiste 2x7",
-    {str(k): v for k, v in X1_BASE.items()}, mpn="Stiftleiste 2x7 RM 2,54 mit langen Stiften (Stiftende 17-20 mm über der Platine, Stapelabstand 22 mm)",
+    {str(k): v for k, v in X1_BASE.items()}, mpn="Stiftleiste 2x7 RM 2,54 mit langen Stiften (Stiftende 19-22 mm über der Platine, Stapelabstand 24 mm)",
     note="selbst einlöten (THT)")
 R("RID", P, "4k7", "BASE_ID", "KNX-")                     # Kennung Dimmer-Basis
 # F-Typ (Ausgänge low, solange die Front nicht versorgt ist): LATCH low hält den Basis-Controller dann im Reset, MOSI low

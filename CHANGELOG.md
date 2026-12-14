@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-14 (Stapelabstand 24 mm)
+- **Stapelabstand Basis → Controllerfront von 22 auf 24 mm** (gemeinsame Festlegung für alle drei Geräte, Anlass ist der Schaltaktor: KNX-Modul der Universal-Front über einem Relais). Frontfläche 60,8 statt 58,8 mm; Basis und Schulter unverändert.
+- Gehäuse: `gehaeuse/case.py` mit Parameter `STACK`; Druckdateien (Unterteil, Frontkappe, Frontblende, Tasterstößel, Aufputz) und Ansichten neu erzeugt. Abstandshülse jetzt `Abstandshuelse_24mm.stl`, Schrauben M2.5 × 30 statt × 25.
+- Stiftleiste X1: Stiftenden 19–22 mm über der Platine (vorher 17–20). Die Platinen ändern sich nicht.
+
 ## 2026-12-14 (gemeinsame Front: Stand aus allen drei Repositories zusammengeführt)
 `common/controllerfront/` ist in Dimmer, Schaltaktor und Heizungsaktor wieder gleich und enthält beides:
 - Hinweise zur langen Stiftleiste für X1 und zum Einbau der NanoBCU.

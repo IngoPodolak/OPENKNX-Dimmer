@@ -73,7 +73,7 @@ firmware/    OpenKNX-Firmware (nur auf der Front), Hardwarevariante (folgt)
 
 | Merkmal | Wert |
 |---|---|
-| Breite | 6 TE (Basis 101 × 86 mm, Controllerfront 101 × 36 mm, Stapelabstand 22 mm) |
+| Breite | 6 TE (Basis 101 × 86 mm, Controllerfront 101 × 36 mm, Stapelabstand 24 mm) |
 | Kanäle | 12, Low-Side-PWM, gemeinsames +24 V (ein + je zwei Kanäle an den Abgängen) |
 | Strom | 10 A je Kanal (dauerhaft 7,5 A mit 10-A-Sicherung, 10 A mit 15-A-Sicherung); Netzteil höchstens 25 V; Summe begrenzt durch Netzteil und Einspeiseklemmen (2 × 4 mm² je Pol) |
 | Einspeisung | 24 V DC, Verpolschutz (N-MOSFET im Minuspfad), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer |
