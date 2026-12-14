@@ -22,13 +22,13 @@
 - **NanoBCU V2** (VCC2 = 5 V) wird bei OpenKNX/Ing-Dom bestellt und auf der Unterseite der Front gesteckt bzw. eingelötet.
 - **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 22 mm, dazu 2 Abstandshülsen 20,4 mm (Druckteil) und M2.5 × 25.
 - **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten oder über JLC mitbestellen. Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
-- **ISO7762DWR**: falls nicht lieferbar, den pinkompatiblen ISO6762DWR nehmen (Standard in der BOM).
+- **Isolator:** ISO6762**F**DWR (LCSC C5216396) steht in der BOM. Falls nicht lieferbar: ISO7762**F**DWR (C5216457). Nicht den Typ ohne F nehmen.
 - **STM32G0B1RET6** (LCSC C2829307, LQFP-64) ist ein „Extended“-Teil; Lagerbestand vor der Bestellung prüfen. In der Bestückungsliste ist seine Drehung um 270° korrigiert (KiCad-Footprint → JLC-Bibliothek); in der 3D-Vorschau muss Pin 1 (Punkt) **links unten** liegen, wenn die Abgangsklemmen oben sind.
 - Der Controller wird **leer** bestückt. Die Front spielt seine Firmware beim ersten Einschalten selbst auf (siehe unten).
 
 ## Erstes Einschalten
 
-1. Front-Firmware (`firmware/release/*.uf2`) über USB auf die Front spielen, Front aufstecken, KNX-Bus anschließen.
+1. Front-Firmware (`firmware/release/*.uf2`) über USB auf die Universal-Front (`common/controllerfront/kicad/`) spielen, Front aufstecken, KNX-Bus anschließen.
 2. 24 V einschalten (Labornetzteil, Strombegrenzung 0,5 A). NETZ blinkt ca. 2 s blau (Basis-Firmware wird geschrieben), danach grün.
 3. Bleibt NETZ rot: 24 V kurz aus- und wieder einschalten. Ein fabrikneuer Controller wartet nur nach dem Einschalten der Versorgung in seinem Startlader.
 4. Hilft das nicht: `firmware/release/basis-firmware-1.0.bin` mit einem ST-Link über die Prüfpunkte TP1–TP5 (SWDIO, SWCLK, NRST, GND, 3V3) aufspielen.

@@ -7,7 +7,7 @@ KNX-LED-Dimmer auf OpenKNX-Basis für die Hutschiene (6 TE) oder Aufputz, für 2
 - **Strommessung je Kanal** (2 mΩ, INA381) mit Überstromabschaltung in Hardware
 - **steckbare Mini-Flachsicherung je Kanal**, unten in einer Reihe neben der Einspeisung, ohne Abnehmen der Kappe wechselbar
 - **Controllerfront** (gemeinsamer Baustein aller OpenKNX-Geräte): NanoBCU V2, RP2040, USB-C vorne, RGB-Lichtpunkt und Taster je Kanal, NETZ und HAND
-- **Basis mit eigenem Controller** für PWM, Messung und Sicherungen, am SPI der Front, galvanisch getrennt (ISO6762/ISO7762, 8 mm, Frässchlitz). Die Front spielt seine Firmware selbst auf
+- **Basis mit eigenem Controller** für PWM, Messung und Sicherungen, am SPI der Front, galvanisch getrennt (ISO6762F/ISO7762F, 8 mm, Frässchlitz). Die Front spielt seine Firmware selbst auf
 - **Ausfallzustand aus**: Ohne gültige Daten der Front schaltet die Basis nach 1 s alle Kanäle ab; im Reset halten Widerstände alle Kanäle aus
 - Verpolschutz und TVS am 24-V-Eingang
 - WAGO-Hebelklemmen: **Abgänge oben**, unten **KNX · Einspeisung + + − − · Sicherungen F1…F12**
@@ -37,7 +37,8 @@ Abweichungen von der Richtlinie:
 | Punkt | Richtlinie | LED-Dimmer | Grund |
 |---|---|---|---|
 | Controller auf der Basis | keiner | STM32G0B1 für PWM und Messung | flackerfreies Dimmen bis 0,1 % und versetzte Schaltzeitpunkte gehen nicht mit einem PWM-Baustein am SPI (siehe [docs/konzept.md](docs/konzept.md)). X1, Front und Isolator bleiben unverändert |
-| Isolator | ISO7762 | ISO6762DWR (pinkompatibel, verstärkt), ISO7762 als Ersatz | ISO7762 bei LCSC zeitweise nicht lieferbar |
+| Isolator | ISO7762F | ISO6762FDWR (pinkompatibel, verstärkt), ISO7762FDWR als Ersatz | Es muss der **F-Typ** sein (Ausgänge low ohne Front), siehe [docs/hardware.md](docs/hardware.md) |
+| Front | eigene Dimmer-Front (`front/`) | **Universal-Front v1.0** aus `common/controllerfront/kicad/` | eine Frontplatine für alle Geräte; `front/` und `fertigung/front/` sind der alte Stand und werden nicht mehr bestellt |
 | Gehäusematerial | PC-FR bei 230 V | PETG/ASA | reine Kleinspannung (24 V) |
 | Lagen Basis | – | 6 Lagen, innen 2 oz | Kanalströme in den Innenlagen (Shunt → Sicherung) |
 

@@ -111,10 +111,12 @@ add("X1", P, "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical", "X1 S
     {str(k): v for k, v in X1_BASE.items()}, mpn="Stiftleiste 2x7 RM 2,54, Stiftlänge 11,5 mm",
     note="selbst einlöten (THT)")
 R("RID", P, "4k7", "BASE_ID", "KNX-")                     # Kennung Dimmer-Basis
-add("U20", P, L + "SOIC-16_L10.3-W7.5-P1.27-LS10.3-BL", "ISO6762 (ISO7762)",
+# F-Typ (Ausgänge low, solange die Front nicht versorgt ist): LATCH low hält den Basis-Controller dann im Reset, MOSI low
+# wählt beim Start das Programm statt des Startladers. Der Typ ohne F (Ausgänge high) passt elektrisch, ist hier aber falsch.
+add("U20", P, L + "SOIC-16_L10.3-W7.5-P1.27-LS10.3-BL", "ISO6762F (ISO7762F)",
     {"1": "+3V3_K", "2": "K_SCK", "3": "K_MOSI", "4": "K_CS", "5": "K_LATCH", "6": "K_MISO", "7": "K_IRQ",
      "8": "KNX-", "9": "GND", "10": "IRQ", "11": "MISO", "12": "LATCH", "13": "CS", "14": "MOSI", "15": "SCK",
-     "16": "+3V3"}, mpn="ISO6762DWR (pinkompatibel ISO7762DWR)", lcsc="C5216395")
+     "16": "+3V3"}, mpn="ISO6762FDWR (Ersatz: ISO7762FDWR, C5216457)", lcsc="C5216396")
 C("C20", P, "100n", "+3V3_K", "KNX-")
 C("C21", P, "1u", "+3V3_K", "KNX-", fp=C0603, lcsc="C15849", mpn="CL10A105KB8NNNC")
 C("C22", P, "100n", "+3V3", "GND")

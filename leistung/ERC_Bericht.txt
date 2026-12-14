@@ -49,7 +49,6 @@
 [Info] Front: U107 Pin 7 (~{QH}) unbeschaltet
 [Info] Front: U108 Pin 7 (~{QH}) unbeschaltet
 [Info] Leistung: U2 Pin 4 (VOUT) unbeschaltet
-[Prüfen] Leistung: U20 Pin 1 (VCC1) Versorgungsname, liegt an +3V3_K
 [Prüfen] Leistung: U28 Pin 2 (OUT, Versorgung) liegt an VREF
 [Prüfen] Leistung: U30 Pin 9 (VSS/VSSA) Versorgungsname, liegt an GND
 [Info] Leistung: U30 Pin 4 (PC14-OSC32_IN) unbeschaltet

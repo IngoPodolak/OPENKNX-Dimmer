@@ -1,5 +1,5 @@
 diff --git a/include/hardware.h b/include/hardware.h
-index 22f3252..80544c2 100644
+index 22f3252..d311975 100644
 --- a/include/hardware.h
 +++ b/include/hardware.h
 @@ -1,5 +1,43 @@
@@ -29,7 +29,7 @@ index 22f3252..80544c2 100644
 +    #define LEDMODULE_BASE_SCK_PIN                  6
 +    #define LEDMODULE_BASE_MOSI_PIN                 7
 +    #define LEDMODULE_BASE_LATCH_PIN                15
-+    #define LEDMODULE_BASE_IRQ_PIN                  14
++    #define LEDMODULE_BASE_IRQ_PIN                  22 // Universal-Front v1.0 (vorher 14); zurzeit nicht ausgewertet
 +    #define LEDMODULE_MAX_LIGHT_CHANNELS            12
 +    #define LEDMODULE_MEASURE_CUSTOM
 +    #define LEDMODULE_VOLTAGE_MEASURE_CUSTOM

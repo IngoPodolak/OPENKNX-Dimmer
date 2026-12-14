@@ -368,10 +368,10 @@ index fa219ef..d1b9823 100644
      StatusValueState _statusVoltage;
 diff --git a/src/HWDimmer/HWDimmerBaseMCU.cpp b/src/HWDimmer/HWDimmerBaseMCU.cpp
 new file mode 100644
-index 0000000..2eac482
+index 0000000..5ec98b2
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.cpp
-@@ -0,0 +1,836 @@
+@@ -0,0 +1,837 @@
 +#include "HWDimmerBaseMCU.h"
 +#include "BasisFirmware.h"
 +
@@ -425,16 +425,17 @@ index 0000000..2eac482
 +HWDimmerBaseMCU::HWDimmerBaseMCU(uint8_t numChannels, uint16_t pwmFrequency)
 +    : HWDimmer(numChannels), _pwmFrequency(pwmFrequency), _pixels(14, LEDMODULE_FRONT_PIXEL_PIN, NEO_GRB + NEO_KHZ800)
 +{
-+    // Base interface. CS idles high, LATCH idles high (low = reset of the base controller).
++    // Base interface. CS idles high. LATCH is the reset of the base controller (low = reset); the front holds it
++    // low with a pull-down until this point. MOSI selects the boot loader of the base while the reset is released,
++    // so it is held low first: the base then starts its firmware (a new, empty controller starts its boot loader anyway).
 +    pinMode(LEDMODULE_BASE_CS_PIN, OUTPUT);
 +    digitalWrite(LEDMODULE_BASE_CS_PIN, HIGH);
++    pinMode(LEDMODULE_BASE_MOSI_PIN, OUTPUT);
++    digitalWrite(LEDMODULE_BASE_MOSI_PIN, LOW);
++    _mosiHeld = true;
 +    pinMode(LEDMODULE_BASE_LATCH_PIN, OUTPUT);
 +    digitalWrite(LEDMODULE_BASE_LATCH_PIN, HIGH);
-+    LEDMODULE_BASE_SPI.setRX(LEDMODULE_BASE_MISO_PIN);
-+    LEDMODULE_BASE_SPI.setSCK(LEDMODULE_BASE_SCK_PIN);
-+    LEDMODULE_BASE_SPI.setTX(LEDMODULE_BASE_MOSI_PIN);
-+    LEDMODULE_BASE_SPI.begin();
-+    _stateSince = millis();
++    setState(BaseState::WaitBoot); // SPI is switched on when the base had time to start
 +
 +    // Front
 +    pinMode(LEDMODULE_FRONT_KEY_CLK_PIN, OUTPUT);

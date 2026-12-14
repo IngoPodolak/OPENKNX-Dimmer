@@ -16,7 +16,7 @@ Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (24 V DC SELV) und K
 
 ## KNX-Trennung
 
-Die Front ist KNX-seitig und wird nur aus dem Bus versorgt. Die Trennung zur 24-V-Seite sitzt auf der Basis: Isolator ISO6762/ISO7762 (verstärkt), 8 mm Luft- und Kriechstrecke, Frässchlitz unter dem Isolator. In allen Lagen hält das 24-V-Kupfer 8 mm Abstand zur KNX-Insel.
+Die Front ist KNX-seitig und wird nur aus dem Bus versorgt. Die Trennung zur 24-V-Seite sitzt auf der Basis: Isolator ISO6762F/ISO7762F (verstärkt), 8 mm Luft- und Kriechstrecke, Frässchlitz unter dem Isolator. In allen Lagen hält das 24-V-Kupfer 8 mm Abstand zur KNX-Insel.
 
 ## Prüfungen vor der ersten Inbetriebnahme
 

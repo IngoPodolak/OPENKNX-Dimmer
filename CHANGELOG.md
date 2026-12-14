@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-14 (Universal-Front geprüft, Dimmer angepasst)
+Die neue Universal-Controllerfront v1.0 (`common/controllerfront/kicad/`) wurde gegen die Dimmer-Basis und die Firmware geprüft.
+- **Passt:** X1 trifft alle 14 Stifte der Basis mit dem richtigen Signal (Versatz 27,95 mm, wie bei der alten Front); Platine = Schaltplan (119 Bauteile, 0 Abweichungen); DRC 0 offen, 0 Abstandsfehler; Lichtpunkte, Befestigung und NanoBCU liegen wie bisher; GPIO-Belegung passt zur Firmware.
+- **Isolator jetzt F-Typ** (ISO6762FDWR, Ersatz ISO7762FDWR): Ausgänge low ohne Front. Gleiche Anschlüsse, nur andere Bestellnummer.
+- **Firmware:** Start der Basis an den Pull-down der Front an LATCH angepasst (MOSI low, dann Reset frei); IRQ-Pin 22 statt 14.
+- **Offen an der Front (nicht geändert, gemeinsamer Ordner):** Bestückungsliste ohne Drehkorrektur für JLCPCB, Text der Front-README beschreibt den Dimmer noch ohne eigenen Controller.
+
 ## 2026-12-13 (Basis mit eigenem Controller)
 Grund: LED sollen flackerfrei bis 0,1 % dimmen, und die Kanäle sollen sich nicht gegenseitig stören. Der PWM-Baustein TLC59711 zerlegt jede Periode in 128 Teilimpulse (100 ns Raster) und schaltet alle Kanäle gleichzeitig; über einige Meter Leitung kommt bei kleinen Dimmwerten kaum Strom an (Simulation).
 - **Basis:** STM32G0B1RET6 ersetzt TLC59711, ADS7953, 2 × 74HC165, 74LVC1G08, 74LVC1G126 und 74LVC1G123. PWM aus den Zeitgebern (16 bit, 200–1200 Hz aus der ETS, sieben Zeitgeber um je 1/7 Periode versetzt), Messung über den ADC des Controllers, Sicherungen an 12 Eingängen.

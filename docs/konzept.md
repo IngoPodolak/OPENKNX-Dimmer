@@ -24,7 +24,7 @@ Die Controllerfront (RP2040) macht KNX, alle Funktionen und die Bedienung. Die B
 
 **Warum nicht ein PWM-Baustein (TLC59711, erste Fassung)?** Er zerlegt jede Periode in 128 Teilimpulse. Bei 10 % Helligkeit sind die Teilimpulse so kurz, dass über 5 m Leitung nach der Simulation nur etwa ein Fünftel des Stroms ankommt, bei 0,1 % praktisch nichts. Außerdem schaltet er alle Kanäle im selben Moment.
 
-Die Verbindung ist SPI über X1 und den Isolator ISO6762/ISO7762:
+Die Verbindung ist SPI über X1 und den Isolator ISO6762F/ISO7762F:
 
 | Leitung | Bedeutung |
 |---|---|

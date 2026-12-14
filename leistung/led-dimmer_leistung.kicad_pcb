@@ -1044,7 +1044,7 @@
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp 529ab705-4beb-47a8-bc54-0ee9c916521b)
     )
-    (fp_text value "ISO6762 (ISO7762)" (at 0 8.75 -90) (layer "F.Fab")
+    (fp_text value "ISO6762F (ISO7762F)" (at 0 8.75 -90) (layer "F.Fab")
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp ac856e94-fdeb-4e7a-84f9-c6c520a30069)
     )
