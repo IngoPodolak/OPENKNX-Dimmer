@@ -30,7 +30,7 @@ Ohne Stützmaterial; nur kurze Brücken (Hutschienennut, Riegelführung).
 
 - **Material:** PETG oder ASA, bei 230-V-Geräten besser PC-FR (UL 94 V-0). Kein PLA.
 - **Lage:** Kappe und Blenden mit der Sichtseite auf dem Bett (die Dateien liegen schon richtig), Unterteil mit dem Rücken, Riegel flach, Tasten stehend.
-- **Schrift:** 0,6 mm tief eingelegt (3 Schichten à 0,2 mm) und in derselben Datei enthalten: jede 3MF-Datei ist **ein** Objekt aus Grundkörper (schwarz), Schrift (weiß) und Akzenten (rot), Farben vorbelegt – im Slicer nur noch den Teilen die Filamente zuordnen. Ohne Mehrfarbdrucker alle Teile schwarz drucken und die Vertiefungen mit weißem Lackstift füllen.
+- **Schrift:** 0,6 mm tief eingelegt (3 Schichten à 0,2 mm) und in derselben Datei enthalten: jede 3MF-Datei ist **ein** Objekt aus Grundkörper (Filament 1, schwarz), Schrift (Filament 2, weiß) und Akzenten (Filament 3, rot) – in Bambu Studio und OrcaSlicer schon zugeordnet, nur die Filamente 1–3 entsprechend belegen. Ohne Mehrfarbdrucker alle Teile schwarz drucken und die Vertiefungen mit weißem Lackstift füllen.
 - Schicht 0,2 mm, 3 Wände, 20 % Füllung; Riegel und Rastarme mit 100 % Füllung. Druckdateien als 3MF (für Bambu Studio, PrusaSlicer, OrcaSlicer, Cura).
 
 | Datei | Teil | Teile | Größe in mm |
