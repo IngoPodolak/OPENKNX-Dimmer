@@ -2,7 +2,7 @@
 
 ## Funktion
 
-- 12 Kanäle Low-Side-PWM für 24-V-LED-Streifen (Constant Voltage), gemeinsames +24 V.
+- 12 Kanäle Low-Side-PWM für 12- oder 24-V-LED-Streifen (Constant Voltage), gemeinsames + (12–24 V).
 - Kanäle frei gruppierbar: einfarbig, CCT, RGB, RGBW, RGBCCT. An den Abgängen gibt es ein + je zwei Kanäle.
 - PWM erzeugt ein **eigener Controller auf der Basis** (STM32G0B1): 16 bit, Frequenz aus der ETS (200–1200 Hz), ein zusammenhängender Impuls je Periode. Das ist die Voraussetzung für flackerfreies Dimmen bis 0,1 %: der kürzeste Impuls ist dann 0,8–5 µs lang und kommt auch über einige Meter Leitung am Streifen an.
 - Die Kanäle schalten **zeitlich versetzt** (sieben Zeitgeber, je 1/7 Periode auseinander, die zwei Kanäle eines Zeitgebers gegenläufig). Das Netzteil sieht keinen gemeinsamen Stromsprung, die Kanäle stören sich nicht gegenseitig.
@@ -16,7 +16,7 @@ Die Controllerfront (RP2040) macht KNX, alle Funktionen und die Bedienung. Die B
 |---|---|---|
 | KNX, ETS, Szenen, Kurven, Schutzfunktionen | ja | – |
 | PWM erzeugen | – | 12 Zeitgeberkanäle, Takt 64 MHz |
-| Strom, 24 V, 12 V, Temperatur messen | rechnet in A/V/°C um | 15 ADC-Eingänge, Mittelwert über 12,5 ms |
+| Strom, Versorgungsspannung (12–24 V), Treiberspannung, Temperatur messen | rechnet in A/V/°C um | 15 ADC-Eingänge, Mittelwert über 12,5 ms |
 | Sicherungen | meldet | liest 12 Eingänge, schaltet den Kanal ab |
 | Überstromabschaltung | setzt zurück | reine Hardware (INA381), Controller gibt nur den Rücksetzimpuls |
 
@@ -56,7 +56,7 @@ Handbetrieb gibt es nur mit Busspannung (Richtlinie). Die Front wird ausschließ
 - **Überstrom:** Der Komparator des INA381 zieht EN des Treibers sofort auf Low, ohne Firmware. Die Abschaltung ist **verriegelt** (OC_RESET liegt über einen Pull-up auf High), auch ohne Firmware. Zurücksetzen: der Basis-Controller legt OC_RESET kurz auf Low, danach wieder High.
 - **Sicherung:** Sie sitzt im **Massezweig hinter dem Shunt** (CH → MOSFET → Shunt → Sicherung → GND). Bei einem Kurzschluss der Last (Abgang an +24 V) schützt sie genauso wie vor dem MOSFET. Ihre zweite Seite ist GND, deshalb liegen alle Sicherungen unten in einer Reihe neben der Einspeisung, ohne lange Rückleitungen.
 - **Erkennung, unabhängig vom Kanalzustand:** Ein Pull-up (10 kΩ an +12 V) liegt am Knoten zwischen Shunt und Sicherung. Sicherung in Ordnung → der Knoten liegt über die Sicherung auf GND (Eingang low). Sicherung ausgelöst oder nicht gesteckt → der Knoten steigt auf 12 V (Kanal aus) bzw. ca. 9 V (Kanal an, der MOSFET sperrt dann von selbst). Ein Teiler 100 kΩ / 47 kΩ macht daraus 2,8–3,6 V am Eingang des Basis-Controllers. Der schaltet den Kanal ab und meldet es der Front.
-- **Strommessung:** 2 mΩ × Verstärkung 100 → 0,2 V/A, ADC des Basis-Controllers mit Referenz 2,5 V (REF3025) → bis 12,5 A. Vor dem Wandler sitzt je Kanal ein Tiefpass (10 kΩ / 1 µF, 10 ms): gemessen wird der **Mittelwert** über die PWM, Leistung = Mittelwert × 24 V. Der Überstromvergleicher sieht das ungefilterte Signal.
+- **Strommessung:** 2 mΩ × Verstärkung 100 → 0,2 V/A, ADC des Basis-Controllers mit Referenz 2,5 V (REF3025) → bis 12,5 A. Vor dem Wandler sitzt je Kanal ein Tiefpass (10 kΩ / 1 µF, 10 ms): gemessen wird der **Mittelwert** über die PWM. Die Front rechnet daraus die **Leistung je Kanal = Mittelwert × gemessene Versorgungsspannung** (12 oder 24 V, keine Einstellung nötig) und sendet sie in W („Einzelkanal 1: Name Leistung“), dazu Gesamtleistung, Gesamtstrom und Netzteilspannung. Der Überstromvergleicher sieht das ungefilterte Signal.
 
 ## Anzeige
 
@@ -68,8 +68,8 @@ Handbetrieb gibt es nur mit Busspannung (Richtlinie). Die Front wird ausschließ
 | Kanal rot, schnell blinkend | Überstromabschaltung (Überlast oder Kurzschluss) |
 | Kanal rot, langsam blinkend | eingeschaltet, aber kein Strom (keine Last) |
 | Kanal gelb | Handbetrieb |
-| NETZ grün | 24 V vorhanden und Basis antwortet |
-| NETZ rot blinkend | Basis antwortet nicht (keine 24 V) |
+| NETZ grün | Versorgung (ab 9 V) vorhanden und Basis antwortet |
+| NETZ rot blinkend | Basis antwortet nicht oder Versorgung unter 9 V |
 | NETZ blau blinkend | Firmware der Basis wird aufgespielt (ca. 2 s) |
 | HAND | Handbetrieb aktiv |
 | PROG (rot, diskret) | Programmiermodus |

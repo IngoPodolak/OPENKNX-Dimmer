@@ -18,7 +18,7 @@ Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen u
 | Verpolschutz | N-MOSFET BSC010N04LS im Minuspfad, Z-Diode 12 V | |
 | Kanal (12×) | MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ → Mini-Flachsicherung (ATM, 10 A für bis 7,5 A Dauerstrom, 15 A für 10 A Dauerstrom) in 2 Clips Keystone 3557 → GND | Freilaufdiode LMBR360FT1G je Kanal |
 | Strommessung | INA381A3 je Kanal (Komparator 12 A) | |
-| Gate-Treiber | UCC27523 × 6 (invertierend) an 12 V (L78L12) | IN ohne Ansteuerung high → Kanal aus |
+| Gate-Treiber | UCC27523 × 6 (invertierend) an 12 V (L78L12) | IN ohne Ansteuerung high → Kanal aus. Bei 12-V-Versorgung liefert der L78L12 nur etwa 10 V; das reicht für die MOSFETs (für 10 V Gate-Spannung spezifiziert) |
 | Basis-Controller | STM32G0B1RET6 (LQFP-64): 12 × PWM, 15 × ADC, 12 Sicherungseingänge, SPI zur Front | PWM-Ausgang low = Kanal an, Pull-up 10 kΩ je Leitung hält den Kanal im Reset aus |
 | Pull-ups PWM | RPU1–8, RPU12: 10 kΩ nach +3,3 V. **RPU9–11: 10 kΩ nach GND** an einem Via der Leitung | Die drei Plätze in der Pull-up-Reihe waren auf der Platine nicht anschließbar. Aus bleibt der Kanal durch DRV_EN (470 Ω nach GND sperrt alle Treiber, solange der Controller nicht läuft); der Widerstand begrenzt die Spannung am hochohmigen Pin |
 | Referenz | REF3025 (2,5 V) an VREF+ | |
@@ -55,3 +55,9 @@ Die Bahnen Shunt → Sicherung (SF1–SF12) liegen in In2 und In3 parallel (je 1
 
 - **3,3-V-Regler AMS1117:** Am Ausgang sitzen Keramikkondensatoren. Der Regler ist für Tantal ausgelegt; mit Keramik läuft er meist stabil, das ist aber nicht garantiert. Am Muster die 3,3 V mit dem Oszilloskop ansehen (Schwingen im Bereich 10 kHz … 1 MHz). Schwingt er, 1 Ω in Reihe zum 22-µF-Ausgangskondensator oder einen Tantal 22 µF bestücken.
 - Bestand und Ersatztypen: [lieferbarkeit.md](lieferbarkeit.md).
+
+## Betrieb mit 12 V
+
+Das Gerät ist für 12- und 24-V-Streifen ausgelegt (Versorgung 12–24 V DC, höchstens 25 V). Bei 12 V am Muster prüfen:
+- **Treiberspannung** (Seite „Diagnose“): erwartet etwa 10 V statt 12 V.
+- **Sicherungserkennung:** Der Pull-up der Erkennung hängt an der Treiberspannung. Bei 10 V liegen am Eingang des Basis-Controllers 3,2 V (Kanal aus) bzw. etwa 2,4 V (Kanal an) – knapp über der Schaltschwelle von 2,3 V. Sicherung bei 12 V einmal ziehen und die Meldung prüfen.

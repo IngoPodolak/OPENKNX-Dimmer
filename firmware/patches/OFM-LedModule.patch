@@ -717,7 +717,7 @@ index 0000000..5ec98b2
 +                _programFailures++; // the firmware runs, but its boot loader cannot be reached
 +            else if (!_offlineLogged)
 +            {
-+                logInfoP("Base does not answer (no 24 V?)");
++                logInfoP("Base does not answer (no supply?)");
 +                _offlineLogged = true;
 +            }
 +            setState(BaseState::Pause);
@@ -1119,8 +1119,8 @@ index 0000000..5ec98b2
 +    }
 +    else
 +    {
-+        // supply: green = base answers and 24 V present, blue = firmware of the base is written, red blinking otherwise
-+        bool supplyOk = _baseOnline && _v24 > 18.0f;
++        // supply: green = base answers and supply (12-24 V) present, blue = firmware of the base is written, red blinking otherwise
++        bool supplyOk = _baseOnline && _v24 > 9.0f; // 12-24 V supply
 +        if (_state == BaseState::Verify || _state == BaseState::Erase || _state == BaseState::Program || _state == BaseState::WaitStart)
 +            setPixel(0, 0, 0, blink ? B : B / 4);
 +        else if (supplyOk)
@@ -1167,7 +1167,7 @@ index 0000000..5ec98b2
 +
 +void HWDimmerBaseMCU::printState()
 +{
-+    logInfoP("Base: %s, firmware %u.%u, PWM %u Hz, 24 V: %.2f V, 12 V: %.2f V, temperature: %.1f C", _baseOnline ? "online" : "OFFLINE", _status.firmwareVersion >> 8, _status.firmwareVersion & 0xFF, _status.pwmFrequency, _v24, _v12, _temperature);
++    logInfoP("Base: %s, firmware %u.%u, PWM %u Hz, supply: %.2f V, driver: %.2f V, temperature: %.1f C", _baseOnline ? "online" : "OFFLINE", _status.firmwareVersion >> 8, _status.firmwareVersion & 0xFF, _status.pwmFrequency, _v24, _v12, _temperature);
 +    logInfoP("Fuses open: 0x%03X, no current: 0x%03X, of these overcurrent: 0x%03X", _fuseOpen, _noLoad, _overcurrent);
 +    for (uint8_t i = 0; i < numChannels && i < CHANNELS; i++)
 +        logInfoP("CH%02u: pwm %5u  raw %5u  offset %6.1f  %.3f A%s", i + 1, _hwLevel[i], _status.adc[i], _adcOffset[i], _current[i], _currentManualMode[i] ? "  (manual)" : "");
@@ -1284,7 +1284,7 @@ index 0000000..d7500bd
 +        Program,
 +        WaitStart, // firmware was started by the boot loader
 +        Run,
-+        Pause // nothing answers (no 24 V?), try again later
++        Pause // nothing answers (no supply?), try again later
 +    };
 +
 +    void serviceBase();

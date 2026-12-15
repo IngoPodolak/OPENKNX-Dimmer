@@ -37,7 +37,7 @@
             </ParameterRefs>
 
             <ComObjectTable>
-              <ComObject Id="%AID%_O-%TT%00001" Name="BaseOnline"       Text="Basis bereit (24 V vorhanden)"        Number="0" FunctionText="Basis: Status"  ObjectSize="1 Bit"   ReadFlag="Enabled"  WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled"  UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-2" />
+              <ComObject Id="%AID%_O-%TT%00001" Name="BaseOnline"       Text="Basis bereit (Versorgung vorhanden)"        Number="0" FunctionText="Basis: Status"  ObjectSize="1 Bit"   ReadFlag="Enabled"  WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled"  UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-2" />
               <ComObject Id="%AID%_O-%TT%00002" Name="FuseAlarm"        Text="Sammelalarm Sicherung"                Number="1" FunctionText="Basis: Alarm"   ObjectSize="1 Bit"   ReadFlag="Enabled"  WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled"  UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
               <ComObject Id="%AID%_O-%TT%00003" Name="NoCurrentAlarm"   Text="Sammelalarm kein Strom / Überstrom"   Number="2" FunctionText="Basis: Alarm"   ObjectSize="1 Bit"   ReadFlag="Enabled"  WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled"  UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
               <ComObject Id="%AID%_O-%TT%00004" Name="OvercurrentReset" Text="Überstromabschaltung zurücksetzen"    Number="3" FunctionText="Basis: Eingang" ObjectSize="1 Bit"   ReadFlag="Disabled" WriteFlag="Enabled"  CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-17" />
@@ -116,7 +116,7 @@
 
               <ParameterBlock Id="%AID%_PB-nnn" Name="BaseDiagnose" Text="Diagnose" Icon="wrench-cog" ShowInComObjectTree="true">
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Treiberspannung" UIHint="Headline" />
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Basis erzeugt aus den 24 V eine Hilfsspannung von etwa 12 V für die Ansteuerung der Leistungstransistoren. Sinkt sie deutlich, schalten die Transistoren nicht mehr voll durch. Nur zur Fehlersuche nötig." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Basis erzeugt aus der Versorgung (12–24 V) eine Hilfsspannung von etwa 12 V für die Ansteuerung der Leistungstransistoren, bei 12-V-Versorgung etwa 10 V. Sinkt sie deutlich darunter, schalten die Transistoren nicht mehr voll durch. Nur zur Fehlersuche nötig." UIHint="Information" />
                 <ParameterRefRef RefId="%AID%_UP-%TT%00003_R-%TT%0000301" />
                 <choose ParamRefId="%AID%_UP-%TT%00003_R-%TT%0000301">
                   <when test="1">

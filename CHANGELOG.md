@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-15 (Applikation 0.6: Leistung, 12–24 V)
+- **Hardware-Variante fest** auf „Const. Voltage, REG, 12-fach mit Strommessung“ (in der ETS nur lesbar). Bisher stand sie ab Werk auf „UP, 6-fach“; dann blendete die ETS die Messungen aus und zeigte nur 6 Kanäle.
+- **Leistung je Kanal in W** (OFM-LedModule, Seite „Messungen & Schutzfunktionen“): Strom × gemessene Versorgungsspannung, dazu Gesamtleistung, Gesamtstrom und Netzteilspannung. Die Spannung misst die Basis, eine Einstellung 12/24 V ist nicht nötig.
+- Mess- und Schutzobjekte benannt wie die übrigen Objekte: „Einzelkanal 1: Flur Leistung“, „TW 2: Esstisch Strom“.
+- **12–24 V:** NETZ-Leuchte grün ab 9 V Versorgung (bisher 18 V), Texte „Basis bereit (Versorgung vorhanden)“, Hinweis zur Treiberspannung bei 12 V; README und Doku auf 12–24 V, Prüfpunkte für 12 V in `docs/hardware.md`.
+- Release `firmware/release/DIM-12-LED-Dimmer-0.6.0.zip` und `.uf2` (ersetzt 0.5). Nicht am Gerät erprobt.
+
 ## 2026-12-14 (Gehäuse, KNX-Klemme gedreht)
 - Druckdateien als 3MF in `gehaeuse/druck/` (je Teil eine Datei, Schrift und Akzente als Teile im selben Objekt, Farben vorbelegt) statt einzelner STL; neues Werkzeug `common/werkzeuge/druck3mf.py`.
 - „KNX“ in der Reihe der Gruppentitel, „HAND“ über der Leuchte in der Flucht von „NETZ“.

@@ -77,7 +77,7 @@ if [ "${1:-}" != "ab" ]; then
     sed -i 's/^  BL0942$/  BL0942\n  OFM-BinaryInput\n  OFM-VirtualButton\n  OFM-SensorModule\n  OGM-SensorDevices/' OAM-LedDimmer-AB/platformio.custom.ini
 else
   git -C OAM-LedDimmer-AB checkout -q -- include/knxprod.h
-  git -C OFM-LedModule checkout -q -- src/Single.templ.xml src/TW.templ.xml src/RGB.templ.xml src/RGBW.templ.xml src/RGBTW.templ.xml src/CentralObject.templ.xml
+  git -C OFM-LedModule checkout -q -- src/Single.templ.xml src/TW.templ.xml src/RGB.templ.xml src/RGBW.templ.xml src/RGBTW.templ.xml src/CentralObject.templ.xml src/MeasureAndProtection.part.xml src/LedModule.share.xml
   rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/DimmerHclModule.*
   sed -i '/^  OFM-BinaryInput$/d; /^  OFM-VirtualButton$/d; /^  OFM-SensorModule$/d; /^  OGM-SensorDevices$/d' OAM-LedDimmer-AB/platformio.custom.ini
   echo "ok  Applikation von OAM-LedDimmer-AB"

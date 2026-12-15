@@ -21,6 +21,6 @@
   <op:config name="%FCB_VerifyVersion%" value="0.10" />
   <op:config name="%LMG_VerifyVersion%" value="0.5" />
 
-  <op:config name="%LED_ApplicationVersion%" value="0.5" />
-  <op:config name="%LED_ReplacesVersions%" value="0.4 0.3 0.2 0.1" />
+  <op:config name="%LED_ApplicationVersion%" value="0.6" />
+  <op:config name="%LED_ReplacesVersions%" value="0.5 0.4 0.3 0.2 0.1" />
 </KNX>

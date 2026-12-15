@@ -1,6 +1,6 @@
 # Sicherheit
 
-Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (24 V DC SELV) und KNX (SELV). Es enthält keine 230-V-Teile. Das 24-V-Netzteil muss SELV-zertifiziert sein (z. B. Mean Well HLG-…-24).
+Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (12 oder 24 V DC SELV, höchstens 25 V) und KNX (SELV). Es enthält keine 230-V-Teile. Das Netzteil muss SELV-zertifiziert sein (z. B. Mean Well HLG-…-12 oder HLG-…-24).
 
 ## Absicherung
 

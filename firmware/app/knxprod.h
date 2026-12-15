@@ -20,7 +20,7 @@
 #define MAIN_FirmwareName "LED-Dimmer DIM-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 44
-#define MAIN_ApplicationVersion 5
+#define MAIN_ApplicationVersion 6
 #define MAIN_FirmwareRevision 0
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 20837
@@ -8066,7 +8066,7 @@
 #define DBM_KoEnergyKWh 36
 #define DBM_KoEnergyReset 37
 
-// Basis bereit (24 V vorhanden)
+// Basis bereit (Versorgung vorhanden)
 #define KoDBM_BaseOnline                          (knx.getGroupObject(DBM_KoBaseOnline))
 // Sammelalarm Sicherung
 #define KoDBM_FuseAlarm                           (knx.getGroupObject(DBM_KoFuseAlarm))

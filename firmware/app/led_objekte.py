@@ -5,6 +5,9 @@
   (Art, Kanalnummer, Name, Objekt), Spalte Funktion "TW 1".
 - Unsichtbares Reserve-Objekt am Blockende: Lichtkanäle 50 Objekte je Kanal, Lichtmanager 100.
   Die Nummern selbst stehen in LedDimmerCV12.xml (KoOffset).
+- Mess- und Schutzobjekte der Kanäle (Leistung, Strom, Geräte-/Leuchtmittelschutz) genauso benannt.
+- Hardware-Variante fest auf „Const. Voltage, REG, 12-fach mit Strommessung“ (in der ETS nur lesbar),
+  damit Messungen, 12 Kanäle, Netzteilspannung und Temperatur ohne Einstellung zur Verfügung stehen.
 Aufruf (setup.sh):  python3 led_objekte.py <build-Ordner>
 """
 import re
@@ -45,3 +48,32 @@ for path, old, new, last in FILES:
          'UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />' + s[i:])
     path.write_text(s, encoding="utf-8")
     print(f"ok  {path.name}: {n} Objekte benannt, Block {last + 1}")
+
+
+# Mess- und Schutzobjekte (gemeinsamer Teil aller Kanalarten): "TW 1: Esstisch Leistung"
+NAMEN = {"EK": "Einzelkanal", "TW": "TW", "RGB": "RGB", "RGBW": "RGBW", "RGBTW": "RGBTW"}
+part = build / "OFM-LedModule/src/MeasureAndProtection.part.xml"
+s = part.read_text(encoding="utf-8")
+if MARK not in s:
+    n = len(re.findall(r'Text="\{\{0:LED-%NAME% %C%\}\}:\s*', s))
+    s = re.sub(r'Text="\{\{0:LED-%NAME% %C%\}\}:\s*([^"]*)"', r'Text="%NAME% %C%: {{0:}} \1"', s)
+    s = re.sub(r'FunctionText="LED-%NAME% %C%: [^"]*"', 'FunctionText="%NAME% %C%"', s)
+    part.write_text(s + "\n" + MARK + "\n", encoding="utf-8")
+    print(f"ok  {part.name}: {n} Objekte benannt")
+for kurz, lang in NAMEN.items():
+    t = build / f"OFM-LedModule/src/{'Single' if kurz == 'EK' else kurz}.templ.xml"
+    s = t.read_text(encoding="utf-8")
+    s2 = re.sub(r'<op:param name="%NAME%" values?="' + kurz + '" />', f'<op:param name="%NAME%" value="{lang}" />', s)
+    if s2 != s:
+        t.write_text(s2, encoding="utf-8")
+
+# Hardware-Variante fest: 6 = Const. Voltage, REG, 12-fach mit Strommessung
+share = build / "OFM-LedModule/src/LedModule.share.xml"
+s = share.read_text(encoding="utf-8")
+if MARK not in s:
+    s = re.sub(r'(<Parameter Id="%AID%_UP-%TT%00001" Name="HardwareVariant"[^>]*Value=")0(")', r"\g<1>6\2", s)
+    s = s.replace('<ParameterRef Id="%AID%_UP-%TT%00001_R-%TT%0000101" RefId="%AID%_UP-%TT%00001" />',
+                  '<ParameterRef Id="%AID%_UP-%TT%00001_R-%TT%0000101" RefId="%AID%_UP-%TT%00001" Access="Read" />')
+    assert 'Value="6"' in s and 'Access="Read" />' in s
+    share.write_text(s + "\n" + MARK + "\n", encoding="utf-8")
+    print("ok  LedModule.share.xml: Hardware-Variante fest 12-fach mit Strommessung")

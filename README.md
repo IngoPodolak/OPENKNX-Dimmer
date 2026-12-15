@@ -4,12 +4,12 @@
 
 <h1 align="center">OpenKNX LED-Dimmer DIM-12</h1>
 
-<p align="center"><b>KNX-LED-Dimmer 12-fach · 24 V Konstantspannung · 10 A je Kanal · Strommessung · Hutschiene 6 TE</b></p>
+<p align="center"><b>KNX-LED-Dimmer 12-fach · 12–24 V Konstantspannung · 10 A je Kanal · Strom- und Leistungsmessung · Hutschiene 6 TE</b></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Entwicklung-orange" alt="Status: Entwicklung">
   <img src="https://img.shields.io/badge/OpenKNX-RP2040%20%C2%B7%20NanoBCU-2ea44f" alt="OpenKNX">
-  <img src="https://img.shields.io/badge/ETS-DIM--12--LED--Dimmer%200.5-informational" alt="ETS-Applikation">
+  <img src="https://img.shields.io/badge/ETS-DIM--12--LED--Dimmer%200.6-informational" alt="ETS-Applikation">
   <img src="https://img.shields.io/badge/Hardware-CERN--OHL--S--2.0-blue" alt="Hardware-Lizenz">
   <img src="https://img.shields.io/badge/Software-GPL--3.0-blue" alt="Software-Lizenz">
 </p>
@@ -18,11 +18,11 @@
 
 ## Beschreibung
 
-Der **DIM-12** ist ein KNX-LED-Dimmer für 24-V-LED-Streifen (Konstantspannung) mit 12 Kanälen zu je 10 A in 6 TE. Ein eigener Controller auf der Basis erzeugt flackerfreies PWM bis 0,1 % und misst den Strom jedes Kanals; jeder Kanal hat seine eigene Sicherung. Die Kanäle lassen sich in der ETS frei zu Einzelkanälen, Tunable White, RGB, RGBW und RGBTW zusammenfassen, mit Human Centric Lighting über den OpenKNX-Lichtmanager.
+Der **DIM-12** ist ein KNX-LED-Dimmer für 12- und 24-V-LED-Streifen (Konstantspannung) mit 12 Kanälen zu je 10 A in 6 TE. Ein eigener Controller auf der Basis erzeugt flackerfreies PWM bis 0,1 % und misst den Strom jedes Kanals, daraus mit der gemessenen Versorgungsspannung die Leistung; jeder Kanal hat seine eigene Sicherung. Die Kanäle lassen sich in der ETS frei zu Einzelkanälen, Tunable White, RGB, RGBW und RGBTW zusammenfassen, mit Human Centric Lighting über den OpenKNX-Lichtmanager.
 
 - **12 Kanäle, je 10 A**, Low-Side-PWM 16 bit, 200–1200 Hz, Schaltzeitpunkte versetzt, Freilaufdiode je Kanal
 - **Dimmen bis 0,1 %** ohne Flackern: ein Impuls je Periode aus dem Controller der Basis (STM32G0B1)
-- **Strommessung je Kanal** mit Überstromabschaltung in Hardware, Energiezähler, Betriebsstunden
+- **Strom- und Leistungsmessung je Kanal** (Leistung in W aus Strom × gemessener Versorgungsspannung), Gesamtleistung, Netzteilspannung, Überstromabschaltung in Hardware, Energiezähler, Betriebsstunden
 - **Mini-Flachsicherung je Kanal**, von vorne ohne Abnehmen der Kappe wechselbar, mit Überwachung
 - **Lichtfunktionen aus OpenKNX:** Einzelkanal, TW, RGB, RGBW, RGBTW, Zentralobjekte, Szenen (OFM-LedModule)
 - **Human Centric Lighting** mit dem OpenKNX-Lichtmanager (OFM-LightManager): 3 Kurven aus Tabelle, Astro oder Außenfühler, Master/Slave über Gruppenadressen – auch zusammen mit DALI-Gateways
@@ -42,15 +42,15 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Merkmal | Wert |
 |---|---|
 | Bauform | Hutschiene **6 TE** (oder Aufputz) · Basis 101 × 86 mm, 6 Lagen · Controllerfront 101 × 36 mm |
-| Kanäle | 12 × Low-Side-PWM (60-V-MOSFET), gemeinsames +24 V |
-| Strom | 10 A je Kanal (dauerhaft 7,5 A mit 10-A-Sicherung, 10 A mit 15-A-Sicherung), Netzteil höchstens 25 V |
-| Messung | je Kanal 2 mΩ + INA381, Überstromabschaltung in Hardware; Einspeisespannung, Temperatur |
+| Kanäle | 12 × Low-Side-PWM (60-V-MOSFET), gemeinsames + (12–24 V) |
+| Strom | 10 A je Kanal (dauerhaft 7,5 A mit 10-A-Sicherung, 10 A mit 15-A-Sicherung), Netzteil 12 oder 24 V, höchstens 25 V |
+| Messung | je Kanal Strom (2 mΩ + INA381) und Leistung in W, Gesamtleistung, Einspeisespannung, Temperatur; Überstromabschaltung in Hardware |
 | Diagnose | Sicherung je Kanal, kein Strom / Überstrom, Basis bereit, Treiberspannung |
 | Anschlüsse | WAGO-Hebelklemmen · **oben:** Abgänge 1–12 · **unten:** KNX, Einspeisung + + − −, Sicherungen F1–F12 |
 | Bedienung | je Kanal Taster und RGB-Lichtpunkt, NETZ und HAND, PROG, USB-C vorne |
 | Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: STM32G0B1 für PWM und Messung (Firmware spielt die Front selbst auf) |
 | Trennung Basis ↔ KNX | ISO6762F/ISO7762F (verstärkt), 8 mm mit Frässchlitz |
-| Versorgung | 24 V DC mit Verpolschutz und TVS · Front aus dem KNX-Bus |
+| Versorgung | 12–24 V DC mit Verpolschutz und TVS · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front (KNX über OpenKNX-Toolbox vorbereitet) |
 | Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – Druckdateien (3MF) vorhanden |
 
@@ -86,8 +86,8 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | | |
 |---|---|
 | Produkt in der ETS | **LED-Dimmer DIM-12** |
-| Applikation | **DIM-12-LED-Dimmer**, Version 0.5 |
-| Download | [`DIM-12-LED-Dimmer-0.5.0.zip`](firmware/release/DIM-12-LED-Dimmer-0.5.0.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`DIM-12-LED-Dimmer-0.5.0.uf2`](firmware/release/DIM-12-LED-Dimmer-0.5.0.uf2) (nur Firmware) |
+| Applikation | **DIM-12-LED-Dimmer**, Version 0.6 |
+| Download | [`DIM-12-LED-Dimmer-0.6.0.zip`](firmware/release/DIM-12-LED-Dimmer-0.6.0.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`DIM-12-LED-Dimmer-0.6.0.uf2`](firmware/release/DIM-12-LED-Dimmer-0.6.0.uf2) (nur Firmware) |
 | Grundlage | OpenKNX **OAM-LedDimmer-AB** 0.13.2 mit OFM-LedModule (neue Hardwarevariante für die Basis), dazu OFM-LightManager, Logikmodul, Funktionsblöcke und die eigenen Module Basis und HCL-Zuordnung |
 | Objekte | „Art Nummer: Name Objekt“, z. B. „TW 1: Esstisch Helligkeit“ · feste Blöcke je Lichtkanal, Tabelle in [firmware/README.md](firmware/README.md#objektnummern-eigene-applikation-ab-04) |
 
@@ -129,7 +129,7 @@ lib/          Symbole und Footprints des Projekts
 | Gerät | Kurzbeschreibung | Breite | Repository |
 |---|---|---|---|
 | Schaltaktor SA-12 | 12 × 16 A, Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | [OPENKNX-Schaltaktor](../../../OPENKNX-Schaltaktor) |
-| **LED-Dimmer DIM-12** | 12 × 10 A, 24 V CV, Strommessung, HCL | 6 TE | dieses Repository |
+| **LED-Dimmer DIM-12** | 12 × 10 A, 12–24 V CV, Strom- und Leistungsmessung, HCL | 6 TE | dieses Repository |
 | Heizungsaktor HZA-12 | 12 × Triac 24/230 V AC, Raumregelung, 1-Wire, Abgleich | 6 TE | [OPENKNX-Heizungsaktor](../../../OPENKNX-Heizungsaktor) |
 
 ## Vorbild und Dank
