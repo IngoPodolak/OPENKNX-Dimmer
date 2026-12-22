@@ -45,6 +45,7 @@
 ## Hinweise zur Basis
 
 - Kleinste Leiterbahn 0,2 mm, kleinster Abstand 0,15 mm, Via 0,45/0,2 mm. Das ist bei 2 oz die Fertigungsgrenze von JLCPCB (0,15/0,15 mm), also bei der Bestellung nichts Feineres zulassen und die Rückfrage der Arbeitsvorbereitung abwarten.
-- Die Bahnen Shunt → Sicherung liegen als gefüllte Flächen (3,6 mm) auf In3. Signal-Vias sind dort freigestellt; die kleinste verbleibende Breite ist 2,2 mm (Kanal 8), sonst mindestens 2,4 mm (`gen/lanecheck.py`). Die Engstellen entstehen nur an einzelnen Vias und sind jeweils unter 1 mm lang; die Erwärmung bei 10 A ist am Prototyp zu messen.
+- Die Bahnen Shunt → Sicherung liegen als gefüllte Flächen (3,6 mm) auf In3. Signal-Vias sind dort freigestellt. In Summe bleiben mindestens 2,2 mm Kupfer (Kanal 8), wo Vias dicht nebeneinander liegen aber teils auf mehrere schmale Stege verteilt: Der breiteste zusammenhängende Steg misst bei Kanal 4 0,67 mm, bei Kanal 5 1,1 mm, bei Kanal 6 1,2 mm, sonst mindestens 1,4 mm. Die Stellen sind nur 1–2 mm lang, die rechnerische Zusatzerwärmung liegt bei etwa 1 K; am Prototyp bei 10 A nachmessen.
+- Alle 100-nF-Kondensatoren der Basis sind 50-V-Typen (C307331). C2 liegt direkt an der 24-V-Versorgung; hier kein 16-V-Teil einsetzen, auch nicht als Ersatzvorschlag von JLCPCB.
 - Selbst einzulöten: X1, WAGO-Klemmen (falls nicht über Global Sourcing), KNX-Stifte, 24 Sicherungsclips Keystone 3557, falls JLCPCB sie nicht bestückt.
 

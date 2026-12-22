@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-22 (Prüfung vor der Bestellung)
+- **Falsches Bauteil berichtigt:** C2 (100 nF) liegt an der 24-V-Versorgung, bestellt worden wäre ein 16-V-Typ. Alle 100 nF der Basis sind jetzt 50-V-Typen (C307331). Leiterbild unverändert.
+- **Front, USB-C-Buchse:** Das Langloch 0,72 × 0,52 mm für den Führungszapfen lag unter der Fertigungsgrenze von JLCPCB (nicht metallisierte Langlöcher ab 1,0 mm). Jetzt zwei runde Löcher 0,6 und 0,75 mm; Leiterbahnen unverändert.
+- Angabe zur kleinsten Breite der Strombahnen auf In3 berichtigt.
+
 ## 2026-12-22 (Firmware 0.6.3, Probelauf auf dem Rechner)
 Der Code des OpenKNX-LED-Moduls, des Basis-Treibers, der eigenen Module und der Basis-Firmware lief erstmals vollständig in einer Nachbildung (`firmware/test/test_dimmer.cpp`, `test_basis.cpp`). Dabei gefunden und behoben; ETS-Applikation unverändert 0.6, nicht am Gerät erprobt:
 - **RGBW: Weiß wurde nie angesteuert.** Jetzt übernimmt der Weiß-Ausgang den gemeinsamen Weißanteil von Rot, Grün und Blau. Grün der Leuchten 2–4 lag auf dem falschen Ausgang, Szenen kamen aus dem Speicher der RGB-Leuchte.
