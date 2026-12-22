@@ -178,7 +178,7 @@ void DimmerHclModule::processInputKo(GroupObject &ko)
     const bool tw = isTw(r);
 
     // Einschalten: sofort die aktuelle HCL-Farbtemperatur (und ggf. Helligkeit) nehmen
-    const bool switchKo = tw ? (rel == LED_TW_KoChSwitch || rel == LED_TW_KoChSwitchNoDim) : (rel == LED_RGBTW_KoChSwitch);
+    const bool switchKo = tw ? (rel == LED_TW_KoChSwitch || rel == LED_TW_KoChSwitchNoDim) : (rel == LED_RGBTW_KoChSwitch || rel == LED_RGBTW_KoChSwitchNoDim);
     if (switchKo)
     {
         if ((bool)ko.value(DPT_Switch))
@@ -187,6 +187,14 @@ void DimmerHclModule::processInputKo(GroupObject &ko)
                 setPaused(r, false, "eingeschaltet");
             apply(r, true, true);
         }
+        return;
+    }
+
+    // Tag/Nacht setzt den RGBTW-Kanal auf die Farbe aus der ETS: danach wieder den Wert der Kurve nehmen
+    if (!tw && rel == LED_RGBTW_KoChNight)
+    {
+        row.sentKelvin = 0;
+        apply(r, false, false);
         return;
     }
 

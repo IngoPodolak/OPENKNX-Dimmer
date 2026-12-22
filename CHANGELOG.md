@@ -1,5 +1,19 @@
 # Änderungen
 
+## 2026-12-22 (Firmware 0.6.3, Probelauf auf dem Rechner)
+Der Code des OpenKNX-LED-Moduls, des Basis-Treibers, der eigenen Module und der Basis-Firmware lief erstmals vollständig in einer Nachbildung (`firmware/test/test_dimmer.cpp`, `test_basis.cpp`). Dabei gefunden und behoben; ETS-Applikation unverändert 0.6, nicht am Gerät erprobt:
+- **RGBW: Weiß wurde nie angesteuert.** Jetzt übernimmt der Weiß-Ausgang den gemeinsamen Weißanteil von Rot, Grün und Blau. Grün der Leuchten 2–4 lag auf dem falschen Ausgang, Szenen kamen aus dem Speicher der RGB-Leuchte.
+- **RGBTW: Warm- und Kaltweiß bekamen die Werte von Rot und Grün.** Jetzt mischt eine Farbtemperatur (auch von HCL) nur Warm- und Kaltweiß, 2700–6500 K; bei Farben übernimmt Kaltweiß den Weißanteil.
+- **Kurzschlusserkennung:** Die Prüfung setzte ihr eigenes Ergebnis zurück und schaltete einen kurzgeschlossenen Kanal alle 1,7 s statt alle 10 s wieder ein; die Anzeige „Überstrom“ erschien nur kurz.
+- **Geräte- und Leuchtmittelschutz:** Die Abschaltung startete sich in jedem Durchlauf neu, die Leuchte ging nur zufällig verzögert aus. Die eingestellte Überlast in % wirkt jetzt auch bei kleinen Strömen.
+- **Tunable White, „Boost“** schaltete beide Ausgänge aus statt auf voll.
+- **Leistung je Leuchte** war um den Faktor 1000 zu klein; Strom und Leistung zählen bei RGBW und RGBTW jetzt alle Ausgänge.
+- **„Sperren Status“** wurde bei keiner Leuchtenart gesendet.
+- **Startverhalten „letzter Wert“:** Ein zweites AUS löschte den Wert, danach blieb die Leuchte beim Einschalten dunkel.
+- **Farbe Tag/Nacht „Custom“ und „Farbtemperatur“** waren ohne Wirkung. RGB-Status bei den fest hinterlegten Farben berichtigt.
+- Zentralobjekt „Schalten sofort“ wirkt bei Tunable White ohne Übergang. HCL bei RGBTW: gilt auch bei „Schalten sofort“ und nach Tag/Nacht.
+- Firmware für die Applikation von AB-SmartHouse (Weg B) mit denselben Korrekturen neu gebaut, dort jetzt auch mit der Begrenzung auf 40 A.
+
 ## 2026-12-22 (Firmware 0.6.2, zweite Prüfung)
 - **Seite „Netzteilschutz“ der ETS wirkt jetzt.** Parameter und Objekte stammen aus dem OpenKNX-Modul, dort gibt es noch keinen Code dazu. Über der Dauerleistung kommt der Alarm „Dauerlast“, nach der Überlastdauer oder sofort (1 s) über „Max. Überlast“ der Alarm „Maximallast“. Mit „Schutzabschaltung“ werden alle Kanäle gemeinsam bis zur Dauerleistung heruntergedimmt, nicht ausgeschaltet.
 - ETS-Applikation unverändert 0.6. Beschriftung der Front: „gesamt 40 A“.

@@ -1,3 +1,577 @@
+diff --git a/src/Channels/CentralObject.cpp b/src/Channels/CentralObject.cpp
+index 11e3fa3..d941937 100644
+--- a/src/Channels/CentralObject.cpp
++++ b/src/Channels/CentralObject.cpp
+@@ -200,7 +200,7 @@ void COChannel::setSwitchNoDim(bool switchOn)
+         }
+         if (ch < LED_TW_ChannelCount && openknxLedModule._CO_Active_TW[ch][CO_Number])
+         {
+-            openknxLedModule._twChannels[ch]->setSwitch(switchOn);
++            openknxLedModule._twChannels[ch]->setSwitchNoDim(switchOn);
+         }
+         if (ch < LED_RGB_ChannelCount && openknxLedModule._CO_Active_RGB[ch][CO_Number])
+         {
+diff --git a/src/Channels/LightChannel.cpp b/src/Channels/LightChannel.cpp
+index 0c800da..f0a3ea3 100644
+--- a/src/Channels/LightChannel.cpp
++++ b/src/Channels/LightChannel.cpp
+@@ -77,7 +77,7 @@ void LightChannel::processDeviceProtection(GroupObject& koConstCurrent, GroupObj
+             koConstCurrent.value(true, DPT_Switch);
+ 
+         bool shouldCutOff = false;
+-        if (current > constCurrent * (100 + overloadPercent) / 100)
++        if (current > constCurrent * (100 + overloadPercent) / 100.0f)
+         {
+             shouldCutOff = true;
+ 
+@@ -92,7 +92,8 @@ void LightChannel::processDeviceProtection(GroupObject& koConstCurrent, GroupObj
+                 shouldCutOff = true;
+         }
+ 
+-        if (cutOff && shouldCutOff)
++        // only once: a repeated call would restart the fade in every loop and the light would never reach 0
++        if (cutOff && shouldCutOff && _brightness.target() > 0)
+             setSwitchNoDim(false);
+     }
+ }
+@@ -143,7 +144,7 @@ void LightChannel::processLampProtection(GroupObject& koConstCurrent, GroupObjec
+             koConstCurrent.value(true, DPT_Switch);
+ 
+         bool shouldCutOff = false;
+-        if (power > constPower * (100 + overloadPercent) / 100)
++        if (power > constPower * (100 + overloadPercent) / 100.0f)
+         {
+             shouldCutOff = true;
+ 
+@@ -158,7 +159,8 @@ void LightChannel::processLampProtection(GroupObject& koConstCurrent, GroupObjec
+                 shouldCutOff = true;
+         }
+ 
+-        if (cutOff && shouldCutOff)
++        // only once: a repeated call would restart the fade in every loop and the light would never reach 0
++        if (cutOff && shouldCutOff && _brightness.target() > 0)
+             setSwitchNoDim(false);
+     }
+ }
+\ No newline at end of file
+diff --git a/src/Channels/LightChannel.h b/src/Channels/LightChannel.h
+index 238020f..6dfa662 100644
+--- a/src/Channels/LightChannel.h
++++ b/src/Channels/LightChannel.h
+@@ -27,7 +27,12 @@ class LightChannel : public OpenKNX::Channel
+     unsigned long getStairTime() { return _stairTime; }
+     void setStairTrigger(bool trigger) { _stairTrigger = trigger; }
+     bool getStairTrigger() { return _stairTrigger; }
+-    void setLastOnValue(int32_t lastOnVal) { _lastOnValue = lastOnVal; }
++    // a second "off" (or one during the fade to off) must not replace the last value by 0 or a part of it
++    void setLastOnValue(int32_t lastOnVal)
++    {
++        if (lastOnVal > 0 && _brightness.target() > 0)
++            _lastOnValue = lastOnVal;
++    }
+     int32_t getLastOnValue() { return _lastOnValue; }
+     int32_t getCurrentBrightnessValue() { return _brightness.value(); }
+     virtual void setSwitch(bool switchOn) = 0;
+diff --git a/src/Channels/RGBChannel.cpp b/src/Channels/RGBChannel.cpp
+index de42ba2..bfcaf58 100644
+--- a/src/Channels/RGBChannel.cpp
++++ b/src/Channels/RGBChannel.cpp
+@@ -106,7 +106,7 @@ void RGBChannel::update()
+     float voltage0 = _pDimmer->getVoltage(_pHWChannels[0]);
+     float voltage1 = _pDimmer->getVoltage(_pHWChannels[1]);
+     float voltage2 = _pDimmer->getVoltage(_pHWChannels[2]);
+-    float power = (voltage0 * current0 + voltage1 * current1 + voltage2 * current2) / 1000.0f;
++    float power = voltage0 * current0 + voltage1 * current1 + voltage2 * current2;
+     StatusOutput::sendValue<float>(KoLED_RGB_ChPower, DPT_Value_Power, ParamLED_RGB_ChPowerSend, false, power, _statusPower, ParamLED_RGB_ChPowerSendCyclicTimeMS, ParamLED_RGB_ChPowerSendMinChangePercent, ParamLED_RGB_ChPowerSendMinChangeAbsolute, STATUS_SEND_RATE_MS);
+ 
+     processDeviceProtection(KoLED_RGB_ChDeviceProtConstCurrent, KoLED_RGB_ChDeviceProtOverload, ParamLED_RGB_ChDeviceProtActive, ParamLED_RGB_ChDeviceProtConstCurrent, ParamLED_RGB_ChDeviceProtOverloadPercent, ParamLED_RGB_ChDeviceProtOverloadTimeMS, _deviceProtOverloadTimer, ParamLED_RGB_ChDeviceProtCutOff, current);
+@@ -180,7 +180,10 @@ void RGBChannel::processInputKo(GroupObject& ko)
+         relKO = -1;
+ 
+     if (relKO == LED_RGB_KoChLocking)
++    {
+         _isLocked = ko.value(DPT_Switch);
++        KoLED_RGB_ChStateLocking.value(_isLocked, DPT_Switch);
++    }
+     else if (!_isLocked)
+     {
+         switch (relKO)
+@@ -733,27 +736,16 @@ void RGBChannel::RGBpicker(uint8_t selection)
+         case 16:
+             /* color  custom*/
+             logDebugP("color custom");
+-            _hue.setTargetValue(0, ParamLED_RGB_ChLightDimmDayOnTime);
+-            _saturation.setTargetValue(1024, ParamLED_RGB_ChLightDimmDayOnTime);
++            {
++                Colors::HSV hsv = Colors::rgb2hsv(Colors::RGB((uint32_t)(getNight() ? ParamLED_RGB_ChColorNightPicker : ParamLED_RGB_ChColorDayPicker)));
++                _hue.setTargetValue(hsv._hue, ParamLED_RGB_ChLightDimmDayOnTime);
++                _saturation.setTargetValue(hsv._sat, ParamLED_RGB_ChLightDimmDayOnTime);
++            }
+             break;
+         case 17:
+             /* color temperature */
+             logDebugP("color temperature");
+-            /*
+-                  Colors::HSV hsv;
+-                  if ( !RGB_night() )
+-                        {
+-                        hsv = Colors::rgb2hsv( Colors::temp2rgb(ParamLED_RGB_ChColorDay) );
+-                        _hue.setTargetValue( hsv._hue  , ParamLED_RGB_ChLightDimmDayOnTime);
+-                        _saturation.setTargetValue( hsv._sat  , ParamLED_RGB_ChLightDimmDayOnTime);
+-                        }
+-                  if (  RGB_night() )
+-                        {
+-                        hsv = Colors::rgb2hsv( Colors::temp2rgb(ParamLED_RGB_ChColorNight) );
+-                        _hue.setTargetValue( hsv._hue  , ParamLED_RGB_ChLightDimmTimeNightON);
+-                        _saturation.setTargetValue( hsv._sat  , ParamLED_RGB_ChLightDimmTimeNightON);
+-                        }
+-            */
++            setColorTemperature(getNight() ? ParamLED_RGB_ChColorNightTemp : ParamLED_RGB_ChColorDayTemp);
+             break;
+ 
+         default:
+diff --git a/src/Channels/RGBTWChannel.cpp b/src/Channels/RGBTWChannel.cpp
+index fa663c7..4ed8bb2 100644
+--- a/src/Channels/RGBTWChannel.cpp
++++ b/src/Channels/RGBTWChannel.cpp
+@@ -50,7 +50,14 @@ void RGBTWChannel::update()
+     bool hueSatInTransition = _hue.dimming() || _saturation.dimming() || _relColorTempActive;
+     if (_lastHueValue != tmpHue || _lastSatValue != tmpSat)
+         _colorTempDirty = true;
+-    if (ParamLED_RGBTW_ChStatusTempSend && _colorTempDirty && (!hueSatInTransition || delayCheckMillis(_colorTempCalcTimer, STATUS_SEND_RATE_MS)))
++    if (_ctMode)
++    {
++        // colour temperature mode: the lamp shows exactly this value, nothing to derive
++        hueSatInTransition = hueSatInTransition || _ctKelvin.dimming();
++        tmpColor = _ctKelvin.value();
++        _colorTempDirty = true; // derive it again as soon as a colour is shown
++    }
++    else if (ParamLED_RGBTW_ChStatusTempSend && _colorTempDirty && (!hueSatInTransition || delayCheckMillis(_colorTempCalcTimer, STATUS_SEND_RATE_MS)))
+     {
+         // derived from the colour at full brightness, as dimmed RGB values would distort the result
+         tmpColor = Colors::rgb2temp(Colors::hsv2rgb(Colors::HSV(tmpHue, tmpSat, VALUE_KNX_COUNT - 1)).toUint32());
+@@ -100,13 +107,15 @@ void RGBTWChannel::update()
+     float current0 = _pDimmer->getCurrent(_pHWChannels[0]);
+     float current1 = _pDimmer->getCurrent(_pHWChannels[1]);
+     float current2 = _pDimmer->getCurrent(_pHWChannels[2]);
+-    float current = current0 + current1 + current2;
++    float current3 = _pDimmer->getCurrent(_pHWChannels[3]);
++    float current4 = _pDimmer->getCurrent(_pHWChannels[4]);
++    float current = current0 + current1 + current2 + current3 + current4;
+     StatusOutput::sendValue<float>(KoLED_RGBTW_ChCurrent, DPT_Value_Electric_Current, ParamLED_RGBTW_ChCurrentSend, false, current, _statusCurrent, ParamLED_RGBTW_ChCurrentSendCyclicTimeMS, ParamLED_RGBTW_ChCurrentSendMinChangePercent, ParamLED_RGBTW_ChCurrentSendMinChangeAbsolute, STATUS_SEND_RATE_MS, true, 1000.0f);
+ 
+     float voltage0 = _pDimmer->getVoltage(_pHWChannels[0]);
+     float voltage1 = _pDimmer->getVoltage(_pHWChannels[1]);
+     float voltage2 = _pDimmer->getVoltage(_pHWChannels[2]);
+-    float power = (voltage0 * current0 + voltage1 * current1 + voltage2 * current2) / 1000.0f;
++    float power = voltage0 * current0 + voltage1 * current1 + voltage2 * current2 + _pDimmer->getVoltage(_pHWChannels[3]) * current3 + _pDimmer->getVoltage(_pHWChannels[4]) * current4;
+     StatusOutput::sendValue<float>(KoLED_RGBTW_ChPower, DPT_Value_Power, ParamLED_RGBTW_ChPowerSend, false, power, _statusPower, ParamLED_RGBTW_ChPowerSendCyclicTimeMS, ParamLED_RGBTW_ChPowerSendMinChangePercent, ParamLED_RGBTW_ChPowerSendMinChangeAbsolute, STATUS_SEND_RATE_MS);
+ 
+     processDeviceProtection(KoLED_RGBTW_ChDeviceProtConstCurrent, KoLED_RGBTW_ChDeviceProtOverload, ParamLED_RGBTW_ChDeviceProtActive, ParamLED_RGBTW_ChDeviceProtConstCurrent, ParamLED_RGBTW_ChDeviceProtOverloadPercent, ParamLED_RGBTW_ChDeviceProtOverloadTimeMS, _deviceProtOverloadTimer, ParamLED_RGBTW_ChDeviceProtCutOff, current);
+@@ -137,6 +146,24 @@ void RGBTWChannel::loop()
+ 
+         Colors::RGB rgb = Colors::hsv2rgb(Colors::HSV(_hue.step(_lastDimTimestamp), _saturation.step(_lastDimTimestamp), ((uint16_t)_brightness.step(_lastDimTimestamp))));
+ 
++        // White LEDs: a colour temperature is mixed from warm and cold white only (like a TW channel). In a colour the
++        // white part comes from the cold white LEDs, which match the white of RGB.
++        uint16_t warm = 0, cold = 0;
++        if (_ctMode)
++        {
++            uint16_t kelvin = _ctKelvin.step(_lastDimTimestamp);
++            if (kelvin < LEDMODULE_RGBTW_KELVIN_WARM)
++                kelvin = LEDMODULE_RGBTW_KELVIN_WARM;
++            if (kelvin > LEDMODULE_RGBTW_KELVIN_COLD)
++                kelvin = LEDMODULE_RGBTW_KELVIN_COLD;
++            const uint32_t bright = _pDimmer->scale(_brightness.value(), (HWDimmer::DimLUTType)ParamLED_RGBTW_ChDimCurve);
++            cold = bright * (kelvin - LEDMODULE_RGBTW_KELVIN_WARM) / (LEDMODULE_RGBTW_KELVIN_COLD - LEDMODULE_RGBTW_KELVIN_WARM);
++            warm = bright - cold;
++            rgb = Colors::RGB(0, 0, 0);
++        }
++        else
++            cold = _pDimmer->scale(rgb.takeWhite(), (HWDimmer::DimLUTType)ParamLED_RGBTW_ChDimCurve);
++
+         if (_pHWChannels[0] < LED_ChannelCount)
+             _pDimmer->setLevel(_pDimmer->scale(rgb.Red(), (HWDimmer::DimLUTType)ParamLED_RGBTW_ChDimCurve), _pHWChannels[0]);
+         if (_pHWChannels[1] < LED_ChannelCount)
+@@ -144,9 +171,9 @@ void RGBTWChannel::loop()
+         if (_pHWChannels[2] < LED_ChannelCount)
+             _pDimmer->setLevel(_pDimmer->scale(rgb.Blue(), (HWDimmer::DimLUTType)ParamLED_RGBTW_ChDimCurve), _pHWChannels[2]);
+         if (_pHWChannels[3] < LED_ChannelCount)
+-            _pDimmer->setLevel(_pDimmer->scale(rgb.WarmWhite(), (HWDimmer::DimLUTType)ParamLED_RGBTW_ChDimCurve), _pHWChannels[3]);
++            _pDimmer->setLevel(warm, _pHWChannels[3]);
+         if (_pHWChannels[4] < LED_ChannelCount)
+-            _pDimmer->setLevel(_pDimmer->scale(rgb.ColdWhite(), (HWDimmer::DimLUTType)ParamLED_RGBTW_ChDimCurve), _pHWChannels[4]);
++            _pDimmer->setLevel(cold, _pHWChannels[4]);
+ 
+     }
+ 
+@@ -176,7 +203,10 @@ void RGBTWChannel::processInputKo(GroupObject& ko)
+         relKO = -1;
+ 
+     if (relKO == LED_RGBTW_KoChLocking)
++    {
+         _isLocked = ko.value(DPT_Switch);
++        KoLED_RGBTW_ChStateLocking.value(_isLocked, DPT_Switch);
++    }
+     else if (!_isLocked)
+     {
+         switch (relKO)
+@@ -294,6 +324,9 @@ void RGBTWChannel::handleScene(uint8_t sceneNr)
+                     if (_scenes[i].valueType == ValueType::BRIGHTNESS)
+                         _brightness.setTargetValue(checkMinMaxBrightness(_scenes[i].Brightness() * VALUE_KNX_MULTIPLY), dimmingTime(1));
+ 
++                    if (_scenes[i].valueType != ValueType::BRIGHTNESS)
++                        _ctMode = false;
++
+                     if (_scenes[i].valueType == ValueType::COLOR)
+                     {
+                         Colors::HSV tmpHSV = _scenes[i].HSV();
+@@ -374,6 +407,11 @@ void RGBTWChannel::setStartupColor()
+     {
+         setHue(getLastOnValueHue());
+         setSaturation(getLastOnValueSat());
++        if (_lastOnCtMode)
++        {
++            _ctMode = true;
++            _ctKelvin.setTargetValue(_lastOnCtKelvin, 0);
++        }
+     }
+     else
+         RGBpicker(getDefaultColor());
+@@ -425,6 +463,8 @@ void RGBTWChannel::setSwitch(bool switchOn)
+             setLastOnValue(_brightness.value());
+             setLastOnValueHue(_hue.value());
+             setLastOnValueSat(_saturation.value());
++            _lastOnCtMode = _ctMode;
++            _lastOnCtKelvin = _ctKelvin.target();
+ 
+             _brightness.setTargetValue(dimmingValTarget(switchOn), dimmingTime(switchOn));
+         }
+@@ -447,6 +487,8 @@ void RGBTWChannel::setSwitchNoDim(bool switchOn)
+     else
+     {
+         logDebugP("switchNoDim_OFF");
++        _lastOnCtMode = _ctMode;
++        _lastOnCtKelvin = _ctKelvin.target();
+         setLastOnValue(_brightness.value());
+         setLastOnValueHue(_hue.value());
+         setLastOnValueSat(_saturation.value());
+@@ -459,6 +501,7 @@ void RGBTWChannel::setHue(uint16_t hue)
+ {
+     _sceneNumberActive = 0;
+     logDebugP("setHue: %3X", hue);
++    _ctMode = false;
+     // hue max 16384
+     _hue.setTargetValue(hue, dimmingTimeON());
+     markBudgetRequest(dimmingTimeON());
+@@ -468,6 +511,7 @@ void RGBTWChannel::setSaturation(uint16_t saturation)
+ {
+     _sceneNumberActive = 0;
+     logDebugP("setSaturation: %3X", saturation);
++    _ctMode = false;
+     // saturation max 1024
+     _saturation.setTargetValue(saturation, dimmingTimeON());
+     markBudgetRequest(dimmingTimeON());
+@@ -538,9 +582,15 @@ void RGBTWChannel::setColorTemperature(uint16_t colorTemp)
+     // only change the colour (like TW channels): brightness stays as it is, so the light is not switched
+     // on while off and a running brightness fade is not interrupted
+     Colors::HSV hsv = Colors::rgb2hsv(Colors::RGB(Colors::temp2rgb(colorTemp)));
++    const bool wasCtMode = _ctMode; // setHue() leaves the mode
+     setHue(hsv._hue);
+     setSaturation(hsv._sat);
+ 
++    // shown with the white LEDs; hue and saturation above only follow for the RGB/HSV status and later colour commands.
++    // From a colour it switches directly, between two colour temperatures it fades.
++    _ctKelvin.setTargetValue(colorTemp, wasCtMode ? dimmingTimeON() : 0);
++    _ctMode = true;
++
+     // Colour-temperature status is emitted from update() once the hue/saturation fade settles
+     // (the derived value that the lamp actually shows), so it is no longer sent directly here.
+ }
+@@ -571,7 +621,7 @@ void RGBTWChannel::relDimColorTemp(bool up, uint8_t stepCode)
+     // continue from the colour temperature being dimmed, otherwise start from the one closest to the current colour
+     if (!_relColorTempActive)
+     {
+-        _relColorTemp = DimmableValue<uint16_t>(Colors::rgb2temp(Colors::hsv2rgb(Colors::HSV(_hue.value(), _saturation.value(), VALUE_KNX_COUNT - 1)).toUint32()));
++        _relColorTemp = DimmableValue<uint16_t>(_ctMode ? _ctKelvin.value() : Colors::rgb2temp(Colors::hsv2rgb(Colors::HSV(_hue.value(), _saturation.value(), VALUE_KNX_COUNT - 1)).toUint32()));
+         _relColorTempHue = _hue.target();
+         _relColorTempSat = _saturation.target();
+         _relColorTempActive = true;
+@@ -593,6 +643,8 @@ void RGBTWChannel::stepRelColorTemp(uint32_t timestamp)
+     }
+ 
+     Colors::HSV hsv = Colors::rgb2hsv(Colors::RGB(Colors::temp2rgb(_relColorTemp.step(timestamp))));
++    _ctKelvin.setTargetValue(_relColorTemp.value(), 0);
++    _ctMode = true;
+     _relColorTempHue = hsv._hue;
+     _relColorTempSat = hsv._sat;
+     _hue.setTargetValue(hsv._hue, 0);
+@@ -632,6 +684,7 @@ void RGBTWChannel::setRGB(uint32_t RGBvalue)
+ void RGBTWChannel::RGBpicker(uint8_t selection)
+ {
+     logDebugP("color selection:%3X%", selection);
++    _ctMode = false;
+     logDebugP("Color DAY: %3X", ParamLED_RGBTW_ChColorDay);
+     logDebugP("Color NIGHT: %3X", ParamLED_RGBTW_ChColorNight);
+     switch (selection)
+@@ -729,27 +782,16 @@ void RGBTWChannel::RGBpicker(uint8_t selection)
+         case 16:
+             /* color  custom*/
+             logDebugP("color custom");
+-            _hue.setTargetValue(0, ParamLED_RGBTW_ChLightDimmDayOnTime);
+-            _saturation.setTargetValue(1024, ParamLED_RGBTW_ChLightDimmDayOnTime);
++            {
++                Colors::HSV hsv = Colors::rgb2hsv(Colors::RGB((uint32_t)(getNight() ? ParamLED_RGBTW_ChColorNightPicker : ParamLED_RGBTW_ChColorDayPicker)));
++                _hue.setTargetValue(hsv._hue, ParamLED_RGBTW_ChLightDimmDayOnTime);
++                _saturation.setTargetValue(hsv._sat, ParamLED_RGBTW_ChLightDimmDayOnTime);
++            }
+             break;
+         case 17:
+             /* color temperature */
+             logDebugP("color temperature");
+-            /*
+-                  Colors::HSV hsv;
+-                  if ( !RGB_night() )
+-                        {
+-                        hsv = Colors::rgb2hsv( Colors::temp2rgb(ParamLED_RGB_ChColorDay) );
+-                        _hue.setTargetValue( hsv._hue  , ParamLED_RGB_ChLightDimmDayOnTime);
+-                        _saturation.setTargetValue( hsv._sat  , ParamLED_RGB_ChLightDimmDayOnTime);
+-                        }
+-                  if (  RGB_night() )
+-                        {
+-                        hsv = Colors::rgb2hsv( Colors::temp2rgb(ParamLED_RGB_ChColorNight) );
+-                        _hue.setTargetValue( hsv._hue  , ParamLED_RGB_ChLightDimmTimeNightON);
+-                        _saturation.setTargetValue( hsv._sat  , ParamLED_RGB_ChLightDimmTimeNightON);
+-                        }
+-            */
++            setColorTemperature(getNight() ? ParamLED_RGBTW_ChColorNightTemp : ParamLED_RGBTW_ChColorDayTemp);
+             break;
+ 
+         default:
+diff --git a/src/Channels/RGBTWChannel.h b/src/Channels/RGBTWChannel.h
+index e24dc58..6039a1e 100644
+--- a/src/Channels/RGBTWChannel.h
++++ b/src/Channels/RGBTWChannel.h
+@@ -6,6 +6,14 @@
+ #include "OpenKNX.h"
+ #include <Arduino.h>
+ 
++// colour temperatures of the warm and cold white LEDs (the application has no parameter for them)
++#ifndef LEDMODULE_RGBTW_KELVIN_WARM
++    #define LEDMODULE_RGBTW_KELVIN_WARM 2700
++#endif
++#ifndef LEDMODULE_RGBTW_KELVIN_COLD
++    #define LEDMODULE_RGBTW_KELVIN_COLD 6500
++#endif
++
+ class RGBTWChannel : public LightChannel
+ {
+   public:
+@@ -87,6 +95,12 @@ class RGBTWChannel : public LightChannel
+     uint16_t _relColorTempHue = 0;
+     uint16_t _relColorTempSat = 0;
+ 
++    // colour temperature mode: warm and cold white LEDs instead of red, green and blue (see loop())
++    bool _ctMode = false;
++    DimmableValue<uint16_t> _ctKelvin = DimmableValue<uint16_t>(4000);
++    bool _lastOnCtMode = false;
++    uint16_t _lastOnCtKelvin = 4000;
++
+     void relDimColorTemp(bool up, uint8_t stepCode);
+     void stepRelColorTemp(uint32_t timestamp);
+ 
+diff --git a/src/Channels/RGBWChannel.cpp b/src/Channels/RGBWChannel.cpp
+index 8fe99f1..5af1346 100644
+--- a/src/Channels/RGBWChannel.cpp
++++ b/src/Channels/RGBWChannel.cpp
+@@ -5,9 +5,9 @@ RGBWChannel::RGBWChannel(uint8_t index, HWDimmer* pDimmer, uint8_t hwChannels[4]
+     : LightChannel(index, pDimmer, hwChannels, 4), _hue(0, 0, H_PART - 1), _saturation(0, 0, VAL_RANGE)
+ {
+     logInfoP("Trying to read Config from KNX...");
+-    logHexInfoP((uint8_t*)knx.paramData(LED_RGB_ParamCalcIndex(LED_RGBW_ChSceneA_Type)), 8);
++    logHexInfoP((uint8_t*)knx.paramData(LED_RGBW_ParamCalcIndex(LED_RGBW_ChSceneA_Type)), 8);
+     _scenes = new SceneConfig[N_SCENES];
+-    memcpy(_scenes, knx.paramData(LED_RGB_ParamCalcIndex(LED_RGB_ChSceneA_Type)), N_SCENES * sizeof(SceneConfig));
++    memcpy(_scenes, knx.paramData(LED_RGBW_ParamCalcIndex(LED_RGBW_ChSceneA_Type)), N_SCENES * sizeof(SceneConfig));
+ 
+     _channelActive = hwChannels[0] != LED_INVALID_HW_CHANNEL && hwChannels[1] != LED_INVALID_HW_CHANNEL && hwChannels[2] != LED_INVALID_HW_CHANNEL;
+ 
+@@ -99,13 +99,14 @@ void RGBWChannel::update()
+     float current0 = _pDimmer->getCurrent(_pHWChannels[0]);
+     float current1 = _pDimmer->getCurrent(_pHWChannels[1]);
+     float current2 = _pDimmer->getCurrent(_pHWChannels[2]);
+-    float current = current0 + current1 + current2;
++    float current3 = _pDimmer->getCurrent(_pHWChannels[3]);
++    float current = current0 + current1 + current2 + current3;
+     StatusOutput::sendValue<float>(KoLED_RGBW_ChCurrent, DPT_Value_Electric_Current, ParamLED_RGBW_ChCurrentSend, false, current, _statusCurrent, ParamLED_RGBW_ChCurrentSendCyclicTimeMS, ParamLED_RGBW_ChCurrentSendMinChangePercent, ParamLED_RGBW_ChCurrentSendMinChangeAbsolute, STATUS_SEND_RATE_MS, true, 1000.0f);
+ 
+     float voltage0 = _pDimmer->getVoltage(_pHWChannels[0]);
+     float voltage1 = _pDimmer->getVoltage(_pHWChannels[1]);
+     float voltage2 = _pDimmer->getVoltage(_pHWChannels[2]);
+-    float power = (voltage0 * current0 + voltage1 * current1 + voltage2 * current2) / 1000.0f;
++    float power = voltage0 * current0 + voltage1 * current1 + voltage2 * current2 + _pDimmer->getVoltage(_pHWChannels[3]) * current3;
+     StatusOutput::sendValue<float>(KoLED_RGBW_ChPower, DPT_Value_Power, ParamLED_RGBW_ChPowerSend, false, power, _statusPower, ParamLED_RGBW_ChPowerSendCyclicTimeMS, ParamLED_RGBW_ChPowerSendMinChangePercent, ParamLED_RGBW_ChPowerSendMinChangeAbsolute, STATUS_SEND_RATE_MS);
+ 
+     processDeviceProtection(KoLED_RGBW_ChDeviceProtConstCurrent, KoLED_RGBW_ChDeviceProtOverload, ParamLED_RGBW_ChDeviceProtActive, ParamLED_RGBW_ChDeviceProtConstCurrent, ParamLED_RGBW_ChDeviceProtOverloadPercent, ParamLED_RGBW_ChDeviceProtOverloadTimeMS, _deviceProtOverloadTimer, ParamLED_RGBW_ChDeviceProtCutOff, current);
+@@ -136,6 +137,13 @@ void RGBWChannel::loop()
+ 
+         Colors::RGB rgb = Colors::hsv2rgb(Colors::HSV(_hue.step(_lastDimTimestamp), _saturation.step(_lastDimTimestamp), ((uint16_t)_brightness.step(_lastDimTimestamp))));
+ 
++        // the white part of the colour comes from the white LEDs instead of red, green and blue
++        if (_pHWChannels[3] < LED_ChannelCount)
++        {
++            const uint16_t white = rgb.takeWhite();
++            _pDimmer->setLevel(_pDimmer->scale(white, (HWDimmer::DimLUTType)ParamLED_RGBW_ChDimCurve), _pHWChannels[3]);
++        }
++
+         if (_pHWChannels[0] < LED_ChannelCount)
+             _pDimmer->setLevel(_pDimmer->scale(rgb.Red(), (HWDimmer::DimLUTType)ParamLED_RGBW_ChDimCurve), _pHWChannels[0]);
+         if (_pHWChannels[1] < LED_ChannelCount)
+@@ -178,7 +186,10 @@ void RGBWChannel::processInputKo(GroupObject& ko)
+         relKO = -1;
+ 
+     if (relKO == LED_RGBW_KoChLocking)
++    {
+         _isLocked = ko.value(DPT_Switch);
++        KoLED_RGBW_ChStateLocking.value(_isLocked, DPT_Switch);
++    }
+     else if (!_isLocked)
+     {
+         switch (relKO)
+@@ -488,7 +499,7 @@ void RGBWChannel::setNight(bool night)
+     if (ParamLED_RGBW_ChScenesDisableNightSw || (!ParamLED_RGBW_ChScenesDisableNightSw && _sceneNumberActive == 0))
+     {
+         _isNight = night;
+-        _brightness.setRange(ParamLED_RGB_ChBrightnessMin, dimmingValMax());
++        _brightness.setRange(ParamLED_RGBW_ChBrightnessMin, dimmingValMax());
+ 
+         if (!getNight())
+         {
+@@ -729,27 +740,16 @@ void RGBWChannel::RGBpicker(uint8_t selection)
+         case 16:
+             /* color  custom*/
+             logDebugP("color custom");
+-            _hue.setTargetValue(0, ParamLED_RGBW_ChLightDimmDayOnTime);
+-            _saturation.setTargetValue(1024, ParamLED_RGBW_ChLightDimmDayOnTime);
++            {
++                Colors::HSV hsv = Colors::rgb2hsv(Colors::RGB((uint32_t)(getNight() ? ParamLED_RGBW_ChColorNightPicker : ParamLED_RGBW_ChColorDayPicker)));
++                _hue.setTargetValue(hsv._hue, ParamLED_RGBW_ChLightDimmDayOnTime);
++                _saturation.setTargetValue(hsv._sat, ParamLED_RGBW_ChLightDimmDayOnTime);
++            }
+             break;
+         case 17:
+             /* color temperature */
+             logDebugP("color temperature");
+-            /*
+-                  Colors::HSV hsv;
+-                  if ( !RGB_night() )
+-                        {
+-                        hsv = Colors::rgb2hsv( Colors::temp2rgb(ParamLED_RGB_ChColorDay) );
+-                        _hue.setTargetValue( hsv._hue  , ParamLED_RGB_ChLightDimmDayOnTime);
+-                        _saturation.setTargetValue( hsv._sat  , ParamLED_RGB_ChLightDimmDayOnTime);
+-                        }
+-                  if (  RGB_night() )
+-                        {
+-                        hsv = Colors::rgb2hsv( Colors::temp2rgb(ParamLED_RGB_ChColorNight) );
+-                        _hue.setTargetValue( hsv._hue  , ParamLED_RGB_ChLightDimmTimeNightON);
+-                        _saturation.setTargetValue( hsv._sat  , ParamLED_RGB_ChLightDimmTimeNightON);
+-                        }
+-            */
++            setColorTemperature(getNight() ? ParamLED_RGBW_ChColorNightTemp : ParamLED_RGBW_ChColorDayTemp);
+             break;
+ 
+         default:
+diff --git a/src/Channels/SingleChannel.cpp b/src/Channels/SingleChannel.cpp
+index 64233f2..a7f1f47 100644
+--- a/src/Channels/SingleChannel.cpp
++++ b/src/Channels/SingleChannel.cpp
+@@ -52,7 +52,7 @@ void SingleChannel::update()
+     StatusOutput::sendValue<float>(KoLED_SC_ChCurrent, DPT_Value_Electric_Current, ParamLED_SC_ChCurrentSend, false, current, _statusCurrent, ParamLED_SC_ChCurrentSendCyclicTimeMS, ParamLED_SC_ChCurrentSendMinChangePercent, ParamLED_SC_ChCurrentSendMinChangeAbsolute, STATUS_SEND_RATE_MS, true, 1000.0f);
+ 
+     float voltage = _pDimmer->getVoltage(_pHWChannels[0]);
+-    float power = (voltage * current) / 1000.0f;
++    float power = voltage * current;
+     StatusOutput::sendValue<float>(KoLED_SC_ChPower, DPT_Value_Power, ParamLED_SC_ChPowerSend, false, power, _statusPower, ParamLED_SC_ChPowerSendCyclicTimeMS, ParamLED_SC_ChPowerSendMinChangePercent, ParamLED_SC_ChPowerSendMinChangeAbsolute, STATUS_SEND_RATE_MS);
+ 
+     processDeviceProtection(KoLED_SC_ChDeviceProtConstCurrent, KoLED_SC_ChDeviceProtOverload, ParamLED_SC_ChDeviceProtActive, ParamLED_SC_ChDeviceProtConstCurrent, ParamLED_SC_ChDeviceProtOverloadPercent, ParamLED_SC_ChDeviceProtOverloadTimeMS, _deviceProtOverloadTimer, ParamLED_SC_ChDeviceProtCutOff, current);
+@@ -103,7 +103,10 @@ void SingleChannel::processInputKo(GroupObject& ko)
+         relKO = -1;
+ 
+     if (relKO == LED_SC_KoChLocking)
++    {
+         _isLocked = ko.value(DPT_Switch);
++        KoLED_SC_ChStateLocking.value(_isLocked, DPT_Switch);
++    }
+     else if (!_isLocked)
+     {
+         switch (relKO)
+diff --git a/src/Channels/TWChannel.cpp b/src/Channels/TWChannel.cpp
+index 65cf723..28ee64f 100644
+--- a/src/Channels/TWChannel.cpp
++++ b/src/Channels/TWChannel.cpp
+@@ -63,7 +63,7 @@ void TWChannel::update()
+ 
+     float voltage0 = _pDimmer->getVoltage(_pHWChannels[0]);
+     float voltage1 = _pDimmer->getVoltage(_pHWChannels[1]);
+-    float power = (voltage0 * current0 + voltage1 * current1) / 1000.0f;
++    float power = voltage0 * current0 + voltage1 * current1;
+     StatusOutput::sendValue<float>(KoLED_TW_ChPower, DPT_Value_Power, ParamLED_TW_ChPowerSend, false, power, _statusPower, ParamLED_TW_ChPowerSendCyclicTimeMS, ParamLED_TW_ChPowerSendMinChangePercent, ParamLED_TW_ChPowerSendMinChangeAbsolute, STATUS_SEND_RATE_MS);
+ 
+     processDeviceProtection(KoLED_TW_ChDeviceProtConstCurrent, KoLED_TW_ChDeviceProtOverload, ParamLED_TW_ChDeviceProtActive, ParamLED_TW_ChDeviceProtConstCurrent, ParamLED_TW_ChDeviceProtOverloadPercent, ParamLED_TW_ChDeviceProtOverloadTimeMS, _deviceProtOverloadTimer, ParamLED_TW_ChDeviceProtCutOff, current);
+@@ -134,7 +134,10 @@ void TWChannel::processInputKo(GroupObject& ko)
+         relKO = -1;
+ 
+     if (relKO == LED_TW_KoChLocking)
++    {
+         _isLocked = ko.value(DPT_Switch);
++        KoLED_TW_ChStateLocking.value(_isLocked, DPT_Switch);
++    }
+     else if (!_isLocked)
+     {
+         switch (relKO)
+@@ -397,7 +400,7 @@ void TWChannel::setBoost(bool switchOn)
+         _boost = true;
+         // Snap boost to full; the loop drives both pins from _boostLevel so the budget
+         // arbiter can scale it (both pins drop equally) without losing the boost character.
+-        _boostLevel.setTargetValue(VALUE_KNX_COUNT, 1);
++        _boostLevel.setTargetValue(VALUE_KNX_COUNT - 1, 1); // highest entry of the dimming table
+         markBudgetRequest(dimmingTimeON());
+     }
+     else
+diff --git a/src/Colors.cpp b/src/Colors.cpp
+index 160bea0..8146448 100644
+--- a/src/Colors.cpp
++++ b/src/Colors.cpp
+@@ -4,6 +4,8 @@
+ Colors::RGB Colors::hsv2rgb(HSV hsv)
+ {
+     uint32_t r = 0, g = 0, b = 0;
++    if (hsv._sat > VAL_RANGE) // the colour selection uses 1024: the calculation below would wrap around
++        hsv._sat = VAL_RANGE;
+     // Map HUE range to 6 times range of single RGB color. This simplifies the math needed for conversion.
+     uint32_t hue = (((uint32_t)hsv._hue) * 6 * VAL_RANGE + H_PART / 2) >> 14; // div by max HUE
+ 
+diff --git a/src/Colors.h b/src/Colors.h
+index 40e5fca..c6849e0 100644
+--- a/src/Colors.h
++++ b/src/Colors.h
+@@ -54,6 +54,16 @@ class Colors
+         // uint16_t Blue() { return _UFP16_TO_U8(_blue, 2); }
+         uint16_t Blue() { return _blue; }
+ 
++        // removes the white part that red, green and blue have in common and returns it
++        uint16_t takeWhite()
++        {
++            const uint16_t white = _red < _green ? (_red < _blue ? _red : _blue) : (_green < _blue ? _green : _blue);
++            _red -= white;
++            _green -= white;
++            _blue -= white;
++            return white;
++        }
++
+         uint16_t WarmWhite() { return _red; }
+         uint16_t ColdWhite() { return _green; }
+         uint16_t White() { return _red; }
 diff --git a/src/HWDimmer/BaseBoardProtocol.h b/src/HWDimmer/BaseBoardProtocol.h
 new file mode 100644
 index 0000000..79a7350
@@ -397,10 +971,10 @@ index fa219ef..d1b9823 100644
      StatusValueState _statusVoltage;
 diff --git a/src/HWDimmer/HWDimmerBaseMCU.cpp b/src/HWDimmer/HWDimmerBaseMCU.cpp
 new file mode 100644
-index 0000000..b5e7fff
+index 0000000..35b3244
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.cpp
-@@ -0,0 +1,861 @@
+@@ -0,0 +1,874 @@
 +#include "HWDimmerBaseMCU.h"
 +#include "BasisFirmware.h"
 +
@@ -431,6 +1005,7 @@ index 0000000..b5e7fff
 +    #define OC_RETRY_INTERVAL 10000   // ms between automatic resets of the overcurrent latch
 +    #define PROBE_LEVEL 655           // 1 %: duty while examining a channel without current
 +    #define PROBE_TIME 80             // ms
++    #define PROBE_SETTLE 60           // ms after the examination until the averaged values are free of it
 +    #define PROBE_AMP 0.02f           // mean current at 1 % duty that proves a load (2 A at full duty)
 +
 +static const SPISettings spiSettings(LEDMODULE_BASE_SPI_CLOCK, MSBFIRST, SPI_MODE0);
@@ -532,6 +1107,7 @@ index 0000000..b5e7fff
 +    _overcurrent = 0;
 +    _classified = 0;
 +    _probeMask = 0;
++    _probeSettle = 0;
 +    _totalScale = 1.0f;
 +    for (uint8_t i = 0; i < CHANNELS; i++)
 +        _current[i] = 0.0f;
@@ -587,6 +1163,11 @@ index 0000000..b5e7fff
 +    }
 +    else
 +        _offSince[channel] = 0;
++
++    // The current during an examination is only judged there. In the filtered value it would look like a working
++    // load, end the "no current" state and start the next examination too early.
++    if (((_probeMask | _probeSettle) >> channel) & 1)
++        return;
 +
 +    float amp = countsToAmp((float)value - _adcOffset[channel]);
 +    if (_hwLevel[channel] == 0 || amp < 0.006f)
@@ -923,6 +1504,9 @@ index 0000000..b5e7fff
 +        return;
 +    }
 +
++    if (_probeSettle && millis() - _probeEnd > PROBE_SETTLE)
++        _probeSettle = 0;
++
 +    // Examination running: the overcurrent latch is released and the channels in question run at 1 % duty. A channel
 +    // that carries current now was switched off by the overcurrent protection, the others have no load.
 +    if (_probeMask)
@@ -943,6 +1527,8 @@ index 0000000..b5e7fff
 +                logInfoP("CH%02u: switched on, but no current (no load connected?)", i + 1);
 +        }
 +        _classified |= _probeMask;
++        _probeSettle = _probeMask;
++        _probeEnd = millis();
 +        _probeMask = 0;
 +        _ocResetRequest = true; // lock the protection again in a defined state
 +        _frameDirty = true;
@@ -1237,6 +1823,7 @@ index 0000000..b5e7fff
 +    logIndentUp();
 +    uint16_t saved[CHANNELS];
 +    memcpy(saved, _hwLevel, sizeof(saved));
++    _probeMask = 0; // the overcurrent protection must be locked during the test
 +    for (uint8_t ch = 0; ch < numChannels && ch < CHANNELS; ch++)
 +    {
 +        for (uint8_t i = 0; i < CHANNELS; i++)
@@ -1264,10 +1851,10 @@ index 0000000..b5e7fff
 +#endif // LEDMODULE_DIMMER_BASEMCU
 diff --git a/src/HWDimmer/HWDimmerBaseMCU.h b/src/HWDimmer/HWDimmerBaseMCU.h
 new file mode 100644
-index 0000000..96b2150
+index 0000000..b849e1c
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.h
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,154 @@
 +#pragma once
 +// Hardware driver for the dimmer base with its own controller (STM32G0B1) behind an isolator on the SPI of the
 +// controller front. The base generates the PWM (16 bit, selectable frequency, staggered edges), measures current,
@@ -1408,6 +1995,8 @@ index 0000000..96b2150
 +    uint32_t _noLoadSince[BaseBoard::CHANNELS] = {0};
 +    uint16_t _probeMask = 0; // channels examined right now (latch released, 1 % duty)
 +    uint32_t _probeSince = 0;
++    uint16_t _probeSettle = 0; // channels examined just now: their measured values still contain the examination
++    uint32_t _probeEnd = 0;
 +
 +    // front
 +    Adafruit_NeoPixel _pixels;
@@ -1421,7 +2010,7 @@ index 0000000..96b2150
 +    bool _handKey = false;
 +};
 diff --git a/src/LedModule.cpp b/src/LedModule.cpp
-index c55b9ab..bf3c0be 100644
+index c55b9ab..c78e732 100644
 --- a/src/LedModule.cpp
 +++ b/src/LedModule.cpp
 @@ -18,7 +18,10 @@ void LedModule::setup(bool configured)
@@ -1436,6 +2025,15 @@ index c55b9ab..bf3c0be 100644
      logInfoP("LEDMODULE_DIMMER_PCA9685");
      _pDimmer = new HWDimmerPCA(HWDimmerPCA::PCAType::PCA9685, LEDMODULE_PCA_ADDR,
                                 LEDMODULE_PCA_PWMFREQUENCY);
+@@ -101,7 +104,7 @@ void LedModule::setupChannels()
+                 if (ParamLED_CH_RGBW_Function == 1)
+                     _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][0] = _channelIndex;
+                 else if (ParamLED_CH_RGBW_Function == 2)
+-                    _RGBW_HWChannels[ParamLED_CH_RGB_Light - 1][1] = _channelIndex;
++                    _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][1] = _channelIndex;
+                 else if (ParamLED_CH_RGBW_Function == 3)
+                     _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][2] = _channelIndex;
+                 else if (ParamLED_CH_RGBW_Function == 4)
 @@ -301,7 +304,7 @@ void LedModule::loop(bool configured)
          float temperature = TEMPERATURE_INVALID;
  #ifdef OPENKNX_LED_TEMPSENS_ADDR
