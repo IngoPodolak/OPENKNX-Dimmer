@@ -1,5 +1,19 @@
 # Änderungen
 
+## 2026-12-22 (Firmware 0.6.1, Bestückung, Gehäuse)
+- **Summenstrom auf 40 A begrenzt:** Übersteigt der gemessene Strom aller Kanäle 40 A, dimmt die Front alle gemeinsam herunter. Die Begrenzung war dokumentiert, aber nicht umgesetzt; die Einspeiseklemmen tragen nicht mehr. ETS-Applikation unverändert 0.6. Nicht am Gerät erprobt.
+- **Bestückungsliste:** Isolator U20 und Strommessverstärker UA1–UA12 standen um 90° verdreht darin; berichtigt.
+- Lieferbare Typen: STM32G0B1RCT6 (C3034735), SMBJ30A (C113998). Sicherungsclips Keystone 3557 selbst kaufen und einlöten.
+- Leiterbild der Grundplatine unverändert.
+- **Gehäuse (gemeinsamer Generator):**
+  - Die Rastarme der Frontkappe hingen lose im Modell und wären beim Druck abgefallen; jetzt fest mit der Kappe verbunden und so versetzt, dass sie neben der Buchse X1 Federweg haben.
+  - Die Frontplatine wird in der Kappe gehalten (vorher nur von X1; am rechten Rand hätte sie bei Tastendruck nachgegeben).
+  - Rundum 0,35 mm Luft für die Basisplatine (vorher 0). Tasten 0,5 mm länger, passend zu den 1,5 mm hohen Tastern.
+  - Lichtpunkte als geschlossene weiße Fenster mit Lichtschacht statt offener Löcher, neues Fenster für die PROG-LED, größere USB-C-Öffnung.
+  - Tasten mit der Sichtseite aufs Bett, Auflageleisten angeschrägt, Lüftungsschlitze unten und oben, Schrift durchgehend fett.
+- **Gemeinsame Controllerfront:** Lichtpunkte WS2812B-2020-V6 (C52917434) statt des nicht mehr lagernden Typs. Leiterbild unverändert, Front in allen drei Repositories identisch.
+- **Neues Werkzeug `common/werkzeuge/cpl_pruefen.py`:** gleicht Drehung und Lage aller Teile mit der Bauteil-Bibliothek von JLCPCB ab und meldet Teile, die nicht auf ihr Lötbild passen.
+
 ## 2026-12-15 (Applikation 0.6: Leistung, 12–24 V)
 - **Hardware-Variante fest** auf „Const. Voltage, REG, 12-fach mit Strommessung“ (in der ETS nur lesbar). Bisher stand sie ab Werk auf „UP, 6-fach“; dann blendete die ETS die Messungen aus und zeigte nur 6 Kanäle.
 - **Leistung je Kanal in W** (OFM-LedModule, Seite „Messungen & Schutzfunktionen“): Strom × gemessene Versorgungsspannung, dazu Gesamtleistung, Gesamtstrom und Netzteilspannung. Die Spannung misst die Basis, eine Einstellung 12/24 V ist nicht nötig.

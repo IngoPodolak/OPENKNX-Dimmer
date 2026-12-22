@@ -14,18 +14,20 @@
 | Bestückung | beidseitig (Standard PCBA) | beidseitig |
 | Menge | 5 (Prototyp) | 5 |
 
+> **6 Lagen mit 2 oz innen:** Ob JLCPCB diese Kombination für die Grundplatine anbietet, zeigt erst der Bestelldialog. Ohne 2 oz innen die Platine nicht bestellen, die Kanalbahnen auf In3 brauchen das Kupfer.
+
 ## Bestückung
 
 - `export_jlc.py` erzeugt das Gerber-ZIP, die BOM (gruppiert nach LCSC-Nummer) und die Bestückungsliste (CPL).
 - Nach dem Hochladen in der **3D-Vorschau von JLCPCB** die Drehung aller ICs, Dioden und Elkos prüfen.
 - **WAGO 2604-1109** (9-polig) ist nicht im LCSC-Lager: über „Global Sourcing“ bestellen oder selbst einlöten.
 - **NanoBCU V2** (VCC2 = 5 V) wird bei OpenKNX/Ing-Dom bestellt und auf der Unterseite der Front gesteckt bzw. eingelötet.
-- **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 24 mm, dazu 2 Abstandshülsen 24 mm (Druckteil `Abstandshuelse_24mm.stl`) und M2.5 × 30.
-- **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten oder über JLC mitbestellen. Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
+- **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 24 mm, die Front wird in der Frontkappe gehalten.
+- **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten (bei JLCPCB zurzeit nicht lagernd). Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
 - **X1 auf der Basis:** Stiftleiste 2 × 7 mit **langen Stiften** selbst einlöten (Stiftende 19–22 mm über der Platine). Front und Basis haben 24 mm Abstand; eine gewöhnliche Stiftleiste (11,5 mm) erreicht die 8,5-mm-Buchse der Front nicht.
 - **Isolator:** ISO6762**F**DWR (LCSC C5216396) steht in der BOM. Falls nicht lieferbar: ISO7762**F**DWR (C5216457). Nicht den Typ ohne F nehmen.
-- **Drehwinkel Rückseite:** Seit 14.12.2026 sind die Winkel der Bauteile auf der Rückseite in der Bestückungsliste gespiegelt (180° − Winkel), wie JLCPCB es erwartet. Betroffen sind u. a. die Freilaufdioden DF1–DF12, der Verpolschutz QV1 und die Strommessverstärker UA1–UA12. In der Vorschau prüfen: Kathodenstrich der Dioden und Pin-1-Punkt der ICs müssen zum Bestückungsdruck passen.
-- **STM32G0B1RET6** (LCSC C2829307, LQFP-64) ist ein „Extended“-Teil; Lagerbestand vor der Bestellung prüfen. In der Bestückungsliste ist seine Drehung um 270° korrigiert (KiCad-Footprint → JLC-Bibliothek); in der 3D-Vorschau muss Pin 1 (Punkt) **links unten** liegen, wenn die Abgangsklemmen oben sind.
+- **Drehung und Lage:** Seit 22.12.2026 kommen sie aus der Bauteil-Bibliothek von JLCPCB (`common/werkzeuge/cpl_pruefen.py`, läuft bei `export_jlc.py` mit). Vorher standen der Isolator U20 und die Strommessverstärker UA1–UA12 um 90° verdreht in der Liste. Beim Bestellen trotzdem **„Confirm Parts Placement“** wählen und die Vorschau ansehen.
+- **STM32G0B1RCT6** (LCSC C3034735, LQFP-64): In der 3D-Vorschau muss Pin 1 (Punkt) **links unten** liegen, wenn die Abgangsklemmen oben sind.
 - Der Controller wird **leer** bestückt. Die Front spielt seine Firmware beim ersten Einschalten selbst auf (siehe unten).
 
 ## Erstes Einschalten

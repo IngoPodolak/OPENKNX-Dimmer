@@ -14,12 +14,12 @@ Alle Anschlüsse sitzen in der Basis (nahe Hutschiene). Die Sicherungen stehen u
 
 | Block | Bauteile | Hinweis |
 |---|---|---|
-| Einspeisung | WAGO 2604-1104 (+ + − −), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer | je Pol zwei Klemmen zum Durchbrücken |
+| Einspeisung | WAGO 2604-1104 (+ + − −), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer | je Pol zwei Klemmen. Zusammen tragen sie höchstens 40 A, deshalb begrenzt die Front-Firmware den Summenstrom (siehe sicherheit.md) |
 | Verpolschutz | N-MOSFET BSC010N04LS im Minuspfad, Z-Diode 12 V | |
 | Kanal (12×) | MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ → Mini-Flachsicherung (ATM, 10 A für bis 7,5 A Dauerstrom, 15 A für 10 A Dauerstrom) in 2 Clips Keystone 3557 → GND | Freilaufdiode LMBR360FT1G je Kanal |
 | Strommessung | INA381A3 je Kanal (Komparator 12 A) | |
 | Gate-Treiber | UCC27523 × 6 (invertierend) an 12 V (L78L12) | IN ohne Ansteuerung high → Kanal aus. Bei 12-V-Versorgung liefert der L78L12 nur etwa 10 V; das reicht für die MOSFETs (für 10 V Gate-Spannung spezifiziert) |
-| Basis-Controller | STM32G0B1RET6 (LQFP-64): 12 × PWM, 15 × ADC, 12 Sicherungseingänge, SPI zur Front | PWM-Ausgang low = Kanal an, Pull-up 10 kΩ je Leitung hält den Kanal im Reset aus |
+| Basis-Controller | STM32G0B1RCT6 (LQFP-64, ebenso RBT6/RET6): 12 × PWM, 15 × ADC, 12 Sicherungseingänge, SPI zur Front | PWM-Ausgang low = Kanal an, Pull-up 10 kΩ je Leitung hält den Kanal im Reset aus |
 | Pull-ups PWM | RPU1–8, RPU12: 10 kΩ nach +3,3 V. **RPU9–11: 10 kΩ nach GND** an einem Via der Leitung | Die drei Plätze in der Pull-up-Reihe waren auf der Platine nicht anschließbar. Aus bleibt der Kanal durch DRV_EN (470 Ω nach GND sperrt alle Treiber, solange der Controller nicht läuft); der Widerstand begrenzt die Spannung am hochohmigen Pin |
 | Referenz | REF3025 (2,5 V) an VREF+ | |
 | Sicherungserkennung | je Kanal 10 kΩ an +12 V, Teiler 100 kΩ / 47 kΩ, 100 nF | |

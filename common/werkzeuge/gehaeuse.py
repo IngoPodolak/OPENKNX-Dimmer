@@ -316,11 +316,11 @@ def main():
         X, Y = fx(front[ref]["pos"][0]), fy(front[ref]["pos"][1])
         cap_cuts.append(f"translate([{n(X)},{n(Y)},{ZF - 3}]) cylinder(d=1.6,h=4,$fn=24);")
         red = rot and lab == "RESET"
-        cap_labels.append(txt(lab, 1.8, LX, Y, ZF, halign="left", col=C_RED if red else C_TXT))
+        cap_labels.append(txt(lab, 1.6, LX, Y + (0.35 if lab == "RESET" else 0), ZF, halign="left", col=C_RED if red else C_TXT))
         if red:
             cap_labels.append(f"color([{C_RED[0]},{C_RED[1]},{C_RED[2]}]) translate([{n(X)},{n(Y)},{ZF - INLAY}]) difference() {{ cylinder(d=2.8,h={INLAY + 0.02},$fn=40); translate([0,0,-1]) cylinder(d=1.7,h=3,$fn=32); }}")
-    cap_labels.append(txt("USB", 1.8, LX, uy, ZF, halign="left"))
-    cap_labels.append(txt("PROG", 1.8, LX, py - 4.3, ZF, halign="left"))
+    cap_labels.append(txt("USB", 1.6, LX, uy, ZF, halign="left"))
+    cap_labels.append(txt("PROG", 1.6, LX, py - 4.3, ZF, halign="left"))
     # Kanalnummern, NETZ, HAND
     for i in range(12):
         x, y = leds[f"LED{3 + i}"]
@@ -343,8 +343,8 @@ def main():
         tx0 = fx(16.0)
         ty = fy(26.5)
     k = t.get("groesse", 1.0)
-    cap_labels.append(txt("OpenKNX", 3.4 * k, tx0, ty + 1.0 * k, ZF, halign="left", font=FONTB))
-    cap_labels.append(txt(t["kuerzel"], 3.4 * k, tx0 + 24.0 * k, ty + 1.0 * k, ZF, halign="left", font=FONTB, col=C_RED if rot else C_TXT))
+    cap_labels.append(txt("OpenKNX", 3.4 * k, tx0, ty - 0.7 * k, ZF, halign="left", valign="baseline", font=FONTB))
+    cap_labels.append(txt(t["kuerzel"], 3.4 * k, tx0 + 24.0 * k, ty - 0.7 * k, ZF, halign="left", valign="baseline", font=FONTB, col=C_RED if rot else C_TXT))
     cap_labels.append(txt(t["zeile"], 2.1 * k, tx0, ty - 4.0 * k, ZF, halign="left"))
 
     teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts, cap_labels, keys, fx, fy, rot, schacht, fh)

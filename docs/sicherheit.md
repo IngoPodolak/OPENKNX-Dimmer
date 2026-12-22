@@ -8,6 +8,7 @@ Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (12 oder 24 V DC SEL
 |---|---|
 | Einspeisung | Absicherung vor dem Gerät (Netzteil mit Strombegrenzung bzw. LS), Leitungsquerschnitt passend. **Wichtig:** Die Kanalsicherungen sitzen im Minuszweig. Ein Schluss der gemeinsamen Plus-Leitung eines Abgangs gegen Minus fließt an ihnen vorbei und wird nur durch diese Absicherung vor dem Gerät begrenzt – sie muss zum kleinsten Leitungsquerschnitt der Abgänge passen. Netzteil auf höchstens 25 V einstellen. |
 | je Kanal | Mini-Flachsicherung (steckbar, unten; eine 10-A-Sicherung trägt dauerhaft ca. 7,5 A), Überstromabschaltung bei 12 A in Hardware, verriegelt auch ohne Firmware |
+| Summenstrom | Die Einspeiseklemmen tragen zusammen 40 A, 12 Kanäle × 10 A wären 120 A. Ab Firmware 0.6.1 dimmt die Front alle Kanäle gemeinsam herunter, sobald der gemessene Summenstrom 40 A übersteigt, und regelt langsam wieder hoch. Das ist eine Funktion der Firmware und ersetzt nicht die Absicherung vor dem Gerät |
 | Befestigung | Schrauben/Hülsen zwischen Basis und Front aus Kunststoff; um die Bohrungen ist das Kupfer freigestellt |
 | Verpolung | N-MOSFET im Minuspfad |
 | Überspannung | TVS SMBJ30A, MOSFETs 60 V |

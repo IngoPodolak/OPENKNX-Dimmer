@@ -1,12 +1,21 @@
 # Lieferbarkeit der Bauteile
 
-> Stand 14.12.2026. Die Zahlen stammen von den LCSC-Produktseiten; die abgerufenen Seiten waren teils einige Tage bis Wochen alt.
-> **Vor der Bestellung im JLCPCB-Bestückungsassistenten den Bestand ansehen** – fehlt ein Teil, dort „Pre-order“/„Global Sourcing“ wählen oder den Ersatztyp aus der Tabelle eintragen.
+> Stand 22.12.2026, Bestände direkt aus dem Teilekatalog von JLCPCB. Geprüft für 5 Geräte: **Alle Teile der Stückliste sind lagernd.**
+> Bestände ändern sich – vor der Bestellung im Bestückungsdialog noch einmal ansehen.
 
-| Bauteil | LCSC | Bestand zuletzt | Ersatz / Hinweis |
+| Bauteil | LCSC | Bestand | Ersatz / Hinweis |
 |---|---|---|---|
-| Isolator ISO6762FDWR | C5216396 | **17** (24.11.) | Chipanalog **CA-IS3762LW** (C528660, ca. 1.200, gleiche Pinbelegung, Ruhepegel low) oder TI ISO7762FDWR (C5216457, ca. 67). Nie den Typ ohne F/L nehmen |
-| Controller STM32G0B1RET6 | C2829307 | **16** (11.12.) | Kein pinkompatibler Ersatz mit gleicher Firmware. Bei fehlendem Bestand „Pre-order“ |
-| WAGO 2604-1109 | – | nicht im LCSC-Lager | über „Global Sourcing“ oder selbst einlöten |
+| Strommessverstärker INA381A3IDGSR (12 Stück) | C1849466 | **114** | reicht für 9 Geräte; knappstes Teil, zuerst ansehen |
+| Controller STM32G0B1RCT6 | C3034735 | 180 | ersetzt STM32G0B1RET6 (kein Bestand). Auch STM32G0B1RBT6 (C5143679, 980) passt; Programm und Anschlüsse sind gleich |
+| Gate-Treiber UCC27523D (6 Stück) | C206023 | 490 | UCC27523DR (C465772, 2.260) |
+| Isolator ISO6762FDWR | C5216396 | 2.000 | CA-IS3762LW (C528660) oder ISO7762FDWR (C5216457). Nie den Typ ohne F/L nehmen |
+| TVS SMBJ30A | C113998 | 129.000 | ersetzt C3720247 (kein Bestand) |
 
-Die übrigen Teile (MOSFETs, Gate-Treiber, INA381, Regler) wurden am 14.12.2026 nicht einzeln nachgesehen; ihre LCSC-Nummern stehen in `fertigung/leistung/Leistungsplatine_BOM.csv`.
+## Selbst kaufen und einlöten
+
+| Teil | Menge | Hinweis |
+|---|---|---|
+| WAGO 2604-1109 | 2 | bei JLCPCB nicht lagernd |
+| Sicherungsclip Keystone 3557 | 24 | bei JLCPCB zurzeit ohne Bestand, beim Distributor (z. B. Farnell 2292902) |
+| Stiftleiste für X1, lang | 1 | PZ254V-22-14-A70-2600 (C56446369): 2 × 7, Stiftende 23 mm über der Platine; oberen Kunststoffkörper vorher 1–2 mm nach unten schieben |
+| Mini-Flachsicherungen (ATM) 10 A, KNX-Klemme WAGO 243-211 | 12 / 1 | |

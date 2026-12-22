@@ -6,7 +6,7 @@
 - Kanäle frei gruppierbar: einfarbig, CCT, RGB, RGBW, RGBCCT. An den Abgängen gibt es ein + je zwei Kanäle.
 - PWM erzeugt ein **eigener Controller auf der Basis** (STM32G0B1): 16 bit, Frequenz aus der ETS (200–1200 Hz), ein zusammenhängender Impuls je Periode. Das ist die Voraussetzung für flackerfreies Dimmen bis 0,1 %: der kürzeste Impuls ist dann 0,8–5 µs lang und kommt auch über einige Meter Leitung am Streifen an.
 - Die Kanäle schalten **zeitlich versetzt** (sieben Zeitgeber, je 1/7 Periode auseinander, die zwei Kanäle eines Zeitgebers gegenläufig). Das Netzteil sieht keinen gemeinsamen Stromsprung, die Kanäle stören sich nicht gegenseitig.
-- Summenstrombegrenzung in der Firmware der Front (Netzteilgrenze als Parameter).
+- Summenstrombegrenzung in der Firmware der Front (fest 40 A, ab 0.6.1).
 
 ## Zwei Controller, getrennt durch den Isolator
 
