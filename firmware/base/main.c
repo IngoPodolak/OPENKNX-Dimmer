@@ -1,4 +1,4 @@
-// Firmware des Basis-Controllers (STM32G0B1RET6) im LED-Dimmer 12-fach.
+// Firmware des Basis-Controllers (STM32G0B1RCT6, ebenso RBT6 und RET6) im LED-Dimmer 12-fach.
 // Aufgaben: 12 x PWM mit 16 bit, wählbarer Frequenz und versetzten Schaltzeitpunkten, Messung über den ADC,
 // Sicherungseingänge, Abschalten ohne gültige Rahmen von der Front. Kein Betriebssystem, nur CMSIS-Register.
 //

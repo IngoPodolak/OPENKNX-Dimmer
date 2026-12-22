@@ -6,10 +6,11 @@ Aufbau (von der Hutschiene nach vorne, z):
                              nach unten ziehen, ohne Werkzeug – nach dem Vorbild Hager); Auflageleisten für die Basis
   Klemmenblenden 42 … 44 mm  oben und unten, rasten seitlich ein und halten die Basis; offen nur über den Hebeln,
                              dem KNX-Stecker (von vorne steckbar, Schlitz zum Abhebeln) und den Sicherungen
-  Frontkappe     42 … 60,8 mm Wanne über der Controllerfront, rastet seitlich ein; Lichtfenster, runde Tasten,
-                             Servicefeld (USB-C, BOOT, RESET)
-Druck: Kappe und Blenden mit der Sichtseite auf dem Bett, Unterteil mit dem Rücken, Schrift 0,6 mm eingelegt als
-zweite Farbe (weiß, Akzente rot). Kanten 45° gefast.
+  Frontkappe     42 … 60,8 mm Wanne über der Controllerfront, rastet seitlich ein. Die Frontplatine wird von hinten in
+                             die Kappe geklickt (Anschlag vorne, Rastnasen hinten): Tastendruck geht in die Kappe.
+                             Lichtpunkte sind weiß eingelegte, geschlossene Fenster mit Lichtschacht bis zur LED
+Druck: Kappe, Blenden und Tasten mit der Sichtseite auf dem Bett, Unterteil mit dem Rücken, Schrift und Lichtfenster
+0,6 mm eingelegt als zweite Farbe (weiß, Akzente rot). Kanten 45° gefast, alles ohne Stützen.
 
 Koordinaten: x nach rechts, y nach oben (0 = Unterkante), z nach vorne. Lagen der Klemmen, Sicherungen und
 der Frontbauteile kommen direkt aus den KiCad-Platinen.
@@ -37,7 +38,11 @@ STACK = 24.0      # Stapelabstand Basis -> Front
 ZS = 44.0         # Klemmenblende (Schulter)
 ZF = 60.8         # Frontfläche
 WALL = 2.0
-FONT = "Inter:style=SemiBold"
+KW = 1.6          # Wand und Frontfläche der Kappe
+TAST_H = 1.5      # Höhe der Taster über der Platine (XKB TS-1187A-B-A-B, C318884)
+FP0 = ZB + PT + STACK     # Rückseite der Frontplatine
+FP1 = FP0 + PT            # Vorderseite der Frontplatine
+FONT = "Inter:style=Bold"   # überall fett: die Striche müssen mit 0,4-mm-Düse druckbar sein
 FONTB = "Inter:style=Bold"
 
 C_BODY = [0.11, 0.115, 0.12]
@@ -225,7 +230,7 @@ def main():
                     if typ != "knx":
                         strip[side] = p["ly"]
                 if not p["paare"] and typ != "knx":
-                    labels.append(txt(p["lab"], 2.1 if len(p["lab"]) <= 3 else 1.8, p["lx"], p["ly"], ZS, halign=p["ha"],
+                    labels.append(txt(p["lab"], 2.2 if len(p["lab"]) <= 3 else 2.0, p["lx"], p["ly"], ZS, halign=p["ha"],
                                       font=FONTB, col=C_RED if (rot and p["rot"]) else C_TXT))
         # Polpaare (z. B. Ventil + N): eine Nummer mittig, darüber ein Steg über beide Pole
         for gid in {p["gid"] for p in poles if p["paare"]}:
@@ -233,10 +238,10 @@ def main():
             for a, b in zip(pp[0::2], pp[1::2]):
                 ly = a["ly"] - (0.4 if side == "oben" else -0.4)
                 # Kanalnummer über dem Ventil-Pol, „N“ über dem Neutralleiter-Pol
-                labels.append(txt(a["lab"], 2.0 if len(a["lab"]) < 2 else 1.7, hx(a["x"]), ly, ZS, font=FONTB))
-                labels.append(txt(b["lab"], 1.5, hx(b["x"]), ly, ZS))
-                yb = ly + (1.5 if side == "oben" else -1.5)
-                labels.append(box(hx(a["x"]) - 1.0, yb - 0.15, ZS - INLAY, hx(b["x"]) + 1.0, yb + 0.15, ZS + 0.02, C_TXT))
+                labels.append(txt(a["lab"], 2.1 if len(a["lab"]) < 2 else 1.9, hx(a["x"]), ly, ZS, font=FONTB))
+                labels.append(txt(b["lab"], 1.8, hx(b["x"]), ly, ZS))
+                yb = ly + (1.6 if side == "oben" else -1.6)
+                labels.append(box(hx(a["x"]) - 1.0, yb - 0.21, ZS - INLAY, hx(b["x"]) + 1.0, yb + 0.21, ZS + 0.02, C_TXT))
     # Sicherungsöffnung und Beschriftung (Innenkante auf der gemeinsamen Linie)
     if fus:
         fx0 = min(f[0] for f in fus) - 3.4
@@ -247,7 +252,7 @@ def main():
         for x, y0, y1, sd in fus:
             parts.append(box(x - 1.9, y0 + 0.5, 30.0, x + 1.9, y1 - 0.5, 40.8, sd.get("farbe", [0.85, 0.15, 0.15])))
             parts.append(box(x - 1.9, y1 - 2.6, 40.8, x + 1.9, y1 - 0.5, 41.6, [0.9, 0.2, 0.2]))
-            labels.append(txt(sd["text"], 1.8, x, fy1 + 1.7, ZS))
+            labels.append(txt(sd["text"], 2.0 if len(sd["text"]) < 3 else 1.9, x, fy1 + 1.7, ZS))
     title_y = {}
     # KNX-Titel zuletzt: auf die Höhe der übrigen Gruppentitel derselben Seite
     titles.sort(key=lambda t: any(p["typ"] == "knx" for p in rows[t[0]] if hx(p["x"]) in t[2]))
@@ -264,25 +269,33 @@ def main():
         x0, x1 = min(xs), max(xs)
         if pol[0]["typ"] == "knx":                   # keine Polbeschriftung: Titel direkt an die Klemme
             # auf derselben Höhe wie die Polbeschriftung der anderen Klemmen
-            labels.append(txt(t, 2.0, (x0 + x1) / 2, title_y.get(side, strip.get(side, edge + sgn * 1.7)), ZS, font=FONTB, col=col))
+            labels.append(txt(t, 2.2, (x0 + x1) / 2, title_y.get(side, strip.get(side, edge + sgn * 1.7)), ZS, font=FONTB, col=col))
             continue
         near = edge if pol[0]["seitlich"] else pol[0]["ly"] + sgn * 1.05
         room = abs(capedge - near)
         if room >= 2.2:
             title_y.setdefault(side, (capedge + near) / 2)
-            labels.append(txt(t, 2.0 if room >= 3.4 else 1.6, (x0 + x1) / 2, title_y[side], ZS, font=FONTB, col=col))
+            labels.append(txt(t, 2.2 if room >= 3.6 else 1.8, (x0 + x1) / 2, title_y[side], ZS, font=FONTB, col=col))
         else:                                        # kein Platz im Streifen: auf den Rand der Frontkappe
-            cap_extra.append(txt(t, 1.6, (x0 + x1) / 2, capedge + sgn * 1.9, ZF, font=FONTB, col=col))
+            cap_extra.append(txt(t, 1.8, (x0 + x1) / 2, capedge + sgn * 1.9, ZF, font=FONTB, col=col))
     # ---------------------------------------------------------------- Frontkappe
     cap_cuts, cap_parts, cap_labels = [], [], list(cap_extra)
     leds = {f"LED{i}": front[f"LED{i}"]["pos"] for i in range(1, 15)}
     keys = {f"SW{i}": front[f"SW{i}"]["pos"] for i in range(3, 17)}
     lit = cfg.get("leuchten", {"LED1": [0.2, 0.9, 0.3]})
+    fenster, schacht = [], []       # eingelegte Fenster (weiß/rot), Lichtschächte hinter der Front
+    def licht(X, Y, d, wand, unten, col, ansicht):
+        """geschlossenes Fenster (0,6 mm eingelegt), dahinter ein Schacht bis knapp über die LED: kein Übersprechen"""
+        fenster.append(f"color([{col[0]},{col[1]},{col[2]}]) translate([{n(X)},{n(Y)},{ZF - INLAY}]) cylinder(d={d},h={INLAY + 0.02},$fn=48);")
+        cap_cuts.append(f"translate([{n(X)},{n(Y)},{ZF - KW - 0.5}]) cylinder(d={d},h={n(KW - INLAY + 0.51)},$fn=48);")
+        schacht.append(f"translate([{n(X)},{n(Y)},{n(unten)}]) difference() {{ cylinder(d={n(d + 0.6 + 2 * wand)},h={n(ZF - KW - unten + 0.1)},$fn=48); "
+                       f"translate([0,0,-1]) cylinder(d={n(d + 0.6)},h={n(ZF - KW - unten + 1)},$fn=48); }}")
+        cap_parts.append(f"color([{ansicht[0]},{ansicht[1]},{ansicht[2]}]) translate([{n(X)},{n(Y)},{ZF - 0.3}]) cylinder(d={d},h=0.34,$fn=48);")
     for ref, (x, y) in leds.items():
-        X, Y = fx(x), fy(y)
-        cap_cuts.append(f"translate([{n(X)},{n(Y)},{ZF - 3}]) cylinder(d=2.6,h=4,$fn=32);")
-        col = lit.get(ref, C_WIN)
-        cap_parts.append(f"color([{col[0]},{col[1]},{col[2]}]) translate([{n(X)},{n(Y)},{ZF - 3}]) cylinder(d=2.5,h=2.98,$fn=32);")
+        licht(fx(x), fy(y), 2.6, 0.9, FP1 + 1.5, C_TXT, lit.get(ref, C_WIN))
+    # PROG-LED (rot, diskret) zwischen RESET und PROG-Taste
+    x, y = front["D3"]["pos"]
+    licht(fx(x), fy(y), 1.8, 0.7, FP1 + 2.3, C_RED if rot else C_TXT, [0.95, 0.25, 0.2])
     for ref, (x, y) in keys.items():
         X, Y = fx(x), fy(y)
         cap_cuts.append(f"translate([{n(X)},{n(Y)},{ZF - 3}]) cylinder(d=4.9,h=4,$fn=40);")
@@ -291,9 +304,11 @@ def main():
                          f"hull() {{ cylinder(d=4.4,h=3.3,$fn=40); cylinder(d=3.8,h=3.6,$fn=40); }}")
     # Servicefeld: USB-C, BOOT, RESET (vertieft), PROG
     ux, uy = fx(front["J2"]["pos"][0]), fy(front["J2"]["pos"][1])
-    cap_cuts.append(f"translate([{n(ux)},{n(uy)},{ZF - 1.0}]) linear_extrude(2) offset(r=1.2) square([1.4,7.6],center=true);")
-    cap_cuts.append(f"translate([{n(ux)},{n(uy)},{ZF - 6}]) linear_extrude(7) offset(r=1.2) square([0.9,6.6],center=true);")
-    cap_parts.append(f"color([0.02,0.02,0.02]) translate([{n(ux)},{n(uy)},{ZF - 5.5}]) linear_extrude(4) offset(r=1.0) square([0.6,6.6],center=true);")
+    # Öffnung 6,3 x 12,2 mm für das Steckergehäuse des Kabels: die Buchse endet 2,8 mm unter der Front, der Stecker muss
+    # in die Öffnung eintauchen, sonst rastet er nicht ein
+    cap_cuts.append(f"translate([{n(ux)},{n(uy)},{ZF - 6}]) linear_extrude(7) offset(r=2.2,$fn=48) square([1.9,7.8],center=true);")
+    cap_parts.append(f"color([0.30,0.31,0.32]) translate([{n(ux)},{n(uy)},{FP1}]) linear_extrude(8.8) offset(r=1.55,$fn=32) difference() {{ square([0.2,6.0],center=true); }}")
+    cap_parts.append(f"color([0.02,0.02,0.02]) translate([{n(ux)},{n(uy)},{FP1 + 8.7}]) linear_extrude(0.2) offset(r=1.2,$fn=32) square([0.2,6.0],center=true);")
     # Servicefeld-Beschriftung: alle Texte linksbündig in einer Spalte, gleiche Größe
     px, py = fx(front["SW3"]["pos"][0]), fy(front["SW3"]["pos"][1])
     LX = px - 3.0
@@ -301,22 +316,24 @@ def main():
         X, Y = fx(front[ref]["pos"][0]), fy(front[ref]["pos"][1])
         cap_cuts.append(f"translate([{n(X)},{n(Y)},{ZF - 3}]) cylinder(d=1.6,h=4,$fn=24);")
         red = rot and lab == "RESET"
-        cap_labels.append(txt(lab, 1.5, LX, Y, ZF, halign="left", col=C_RED if red else C_TXT))
+        cap_labels.append(txt(lab, 1.8, LX, Y, ZF, halign="left", col=C_RED if red else C_TXT))
         if red:
             cap_labels.append(f"color([{C_RED[0]},{C_RED[1]},{C_RED[2]}]) translate([{n(X)},{n(Y)},{ZF - INLAY}]) difference() {{ cylinder(d=2.8,h={INLAY + 0.02},$fn=40); translate([0,0,-1]) cylinder(d=1.7,h=3,$fn=32); }}")
-    cap_labels.append(txt("USB", 1.5, LX, uy, ZF, halign="left"))
-    cap_labels.append(txt("PROG", 1.5, LX, py - 4.1, ZF, halign="left"))
+    cap_labels.append(txt("USB", 1.8, LX, uy, ZF, halign="left"))
+    cap_labels.append(txt("PROG", 1.8, LX, py - 4.3, ZF, halign="left"))
     # Kanalnummern, NETZ, HAND
     for i in range(12):
         x, y = leds[f"LED{3 + i}"]
-        cap_labels.append(txt(str(i + 1), 2.2, fx(x), fy(y) + 3.2, ZF, font=FONTB))
+        cap_labels.append(txt(str(i + 1), 2.3, fx(x), fy(y) + 3.3, ZF, font=FONTB))
     x, y = leds["LED1"]
-    cap_labels.append(txt("NETZ", 1.6, fx(x), fy(y) + 3.2, ZF))
+    cap_labels.append(txt("NETZ", 2.0, fx(x), fy(y) + 3.3, ZF))
     x, y = leds["LED2"]
-    cap_labels.append(txt("HAND", 1.6, fx(x), fy(y) + 3.2, ZF))   # über der Leuchte, in der Flucht von NETZ
+    cap_labels.append(txt("HAND", 2.0, fx(x), fy(y) + 3.3, ZF))   # über der Leuchte, in der Flucht von NETZ
     # Trennlinie Servicefeld
     sx = fx(13.6)
-    cap_labels.append(box(sx - 0.15, fy(34.5), ZF - INLAY, sx + 0.15, fy(1.5), ZF + 0.02, C_TXT))
+    for ya, yb in ((34.5, 27.2), (11.6, 1.5)):   # an der USB-Öffnung unterbrochen
+        cap_labels.append(box(sx - 0.21, fy(ya), ZF - INLAY, sx + 0.21, fy(yb), ZF + 0.02, C_TXT))
+    cap_labels += fenster
     # Titel
     t = cfg["titel"]
     if cfg.get("titel_x"):
@@ -328,9 +345,9 @@ def main():
     k = t.get("groesse", 1.0)
     cap_labels.append(txt("OpenKNX", 3.4 * k, tx0, ty + 1.0 * k, ZF, halign="left", font=FONTB))
     cap_labels.append(txt(t["kuerzel"], 3.4 * k, tx0 + 24.0 * k, ty + 1.0 * k, ZF, halign="left", font=FONTB, col=C_RED if rot else C_TXT))
-    cap_labels.append(txt(t["zeile"], 1.9 * k, tx0, ty - 4.0 * k, ZF, halign="left"))
+    cap_labels.append(txt(t["zeile"], 2.1 * k, tx0, ty - 4.0 * k, ZF, halign="left"))
 
-    teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts, cap_labels, keys, fx, fy, rot)
+    teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts, cap_labels, keys, fx, fy, rot, schacht, fh)
     if "--bilder" in sys.argv:
         bilder(repo / "gehaeuse", cfg["kuerzel"])
 
@@ -358,7 +375,7 @@ def bilder(gdir, k):
         print("Bild:", out / dst)
 
 
-def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts, cap_labels, keys, fx, fy, rot):
+def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts, cap_labels, keys, fx, fy, rot, schacht, fh):
     """Druckteile: Unterteil, Klemmenblende oben/unten, Frontkappe, Tasten, Riegel – dazu Schrift weiß/rot je Teil"""
     import re
     J = " ".join
@@ -366,6 +383,7 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
     RAIL = 7.6                                 # Tiefe der Schienennut = Oberkante Schiene
     ZT = 42.0                                  # Oberkante Unterteil = Unterseite Blenden
     WL = 2.0                                   # Wandstärke Unterteil
+    WO = 1.65                                  # Wand ab der Basisplatine aufwärts: 0,35 mm Luft rundum für die Platine
     latches = [W / 2] if W < 150 else [W / 4, 3 * W / 4]
 
     def ycoord(sx):
@@ -380,30 +398,52 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
     groups = {"kappe": cap_labels, "blende_oben": t_bo, "blende_unten": t_bu}
 
     def snap_arm(xside, yc, z0, z1, zc):
-        """Rastarm innen an der Seitenwand (x = WL), Nase nach außen in ein Fenster der Wand; Einführschräge unten"""
+        """Rastarm innen an der Seitenwand (x = WO), Nase nach außen in ein Fenster der Wand; Einführschräge unten"""
         if xside == 0:
-            arm = box(WL + 0.2, yc - 3, z0, WL + 1.4, yc + 3, z1)
-            nose = (f"hull() {{ translate([{n(WL + 0.2)},{n(yc - 3)},{n(zc - 2.4)}]) cube([0.01,6,0.01]); "
-                    f"translate([{n(WL - 0.7)},{n(yc - 3)},{n(zc)}]) cube([0.9,6,0.01]); translate([{n(WL + 0.2)},{n(yc - 3)},{n(zc)}]) cube([0.01,6,0.01]); }}")
+            arm = box(WO + 0.2, yc - 3, z0, WO + 1.4, yc + 3, z1)
+            nose = (f"hull() {{ translate([{n(WO + 0.2)},{n(yc - 3)},{n(zc - 2.4)}]) cube([0.01,6,0.01]); "
+                    f"translate([{n(WO - 0.7)},{n(yc - 3)},{n(zc)}]) cube([0.9,6,0.01]); translate([{n(WO + 0.2)},{n(yc - 3)},{n(zc)}]) cube([0.01,6,0.01]); }}")
         else:
-            arm = box(W - WL - 1.4, yc - 3, z0, W - WL - 0.2, yc + 3, z1)
-            nose = (f"hull() {{ translate([{n(W - WL - 0.21)},{n(yc - 3)},{n(zc - 2.4)}]) cube([0.01,6,0.01]); "
-                    f"translate([{n(W - WL - 0.2)},{n(yc - 3)},{n(zc)}]) cube([0.9,6,0.01]); translate([{n(W - WL - 0.21)},{n(yc - 3)},{n(zc)}]) cube([0.01,6,0.01]); }}")
-        win = box(-1 if xside == 0 else W - WL - 0.1, yc - 3.4, zc - 2.6, WL + 0.1 if xside == 0 else W + 1, yc + 3.4, zc + 0.2)
+            arm = box(W - WO - 1.4, yc - 3, z0, W - WO - 0.2, yc + 3, z1)
+            nose = (f"hull() {{ translate([{n(W - WO - 0.21)},{n(yc - 3)},{n(zc - 2.4)}]) cube([0.01,6,0.01]); "
+                    f"translate([{n(W - WO - 0.2)},{n(yc - 3)},{n(zc)}]) cube([0.9,6,0.01]); translate([{n(W - WO - 0.21)},{n(yc - 3)},{n(zc)}]) cube([0.01,6,0.01]); }}")
+        win = box(-1 if xside == 0 else W - WO - 0.1, yc - 3.4, zc - 2.6, WO + 0.1 if xside == 0 else W + 1, yc + 3.4, zc + 0.2)
         return arm + " " + nose, win
 
     # ------------------------------------------------ Frontkappe (Wanne, Front auf dem Druckbett)
-    kc = (cap_y0 + cap_y1) / 2
-    k_arms, k_wins = zip(*[snap_arm(xs, kc, 33.0, ZT + 0.5, 35.5) for xs in (0, 1)])
-    kappe = (f"union() {{ difference() {{ union() {{ {chamfer_box(0, cap_y0, ZT, W, cap_y1, ZF, 1.2, C_CAP)} }} "
-             f"translate([1.6,{n(cap_y0 + 1.6)},{ZT - 1}]) cube([{n(W - 3.2)},{n(cap_y1 - cap_y0 - 3.2)},{n(ZF - 1.6 - ZT + 1)}]); "
-             f"{J(cap_cuts)} {J(cap_labels)} }} {J(k_arms)} }}")
+    # Rastarme neben dem oberen Ende der Buchse X1 (links sitzt sie 3,5 mm von der Außenwand und liesse dem Arm keinen Federweg)
+    kc = fy(9.5)
+    k_arms, k_wins = zip(*[snap_arm(xs, kc, 33.0, ZT + 1.0, 35.5) for xs in (0, 1)])
+    # Arm mit der Kappenwand verbinden: Sockel unter der Frontplatine, zur Wand hin 45° angeschrägt (stützfrei)
+    k_fuss = []
+    for x0, sg in ((KW - 0.3, 1), (W - KW + 0.3, -1)):
+        x1 = WO + 1.4 if sg > 0 else W - WO - 1.4
+        a_, b_ = sorted((x0, x1))
+        c_, d_ = sorted((x0, x0 + sg * 0.35))
+        k_fuss.append(f"hull() {{ {box(a_, kc - 3, ZT + 0.01, b_, kc + 3, ZT + 3.2)} {box(c_, kc - 3, ZT, d_, kc + 3, ZT + 5.2)} }}")
+    # Halter für die Frontplatine an den langen Wänden: vorne Anschlag, hinten Rastnase mit 45°-Flanken
+    halter = []
+    for yp, sg in ((0.0, 1), (fh, -1)):               # Oberkante / Unterkante der Platine; sg zeigt in die Platine
+        Yw = cap_y1 - KW + 0.3 if sg > 0 else cap_y0 + KW - 0.3
+        yb = lambda d: fy(yp + sg * d)                 # d = Maß ab Platinenkante nach innen
+        for xp in cfg.get("halter", [22.0, 45.2, 70.5, 90.8]):
+            X = fx(xp)
+            def q(d, z0, z1, w=6.0):
+                ya, yc_ = sorted((Yw, yb(d)))
+                return box(X - w / 2, ya, z0, X + w / 2, yc_, z1)
+            halter.append(q(-0.2, FP0 - 3.2, ZF - KW + 0.1))
+            halter.append(q(0.7, FP1 + 0.1, ZF - KW + 0.1))
+            halter.append(f"hull() {{ {q(-0.2, FP0 - 2.6, FP0 + 0.1)} {q(0.45, FP0 - 0.9, FP0 - 0.55)} }}")
+    kappe = (f"union() {{ difference() {{ union() {{ difference() {{ {chamfer_box(0, cap_y0, ZT, W, cap_y1, ZF, 1.2, C_CAP)} "
+             f"translate([{KW},{n(cap_y0 + KW)},{ZT - 1}]) cube([{n(W - 2 * KW)},{n(cap_y1 - cap_y0 - 2 * KW)},{n(ZF - KW - ZT + 1)}]); }} {J(schacht)} }} "
+             f"{J(cap_cuts)} {J(cap_labels)} }} {J(k_arms)} {J(k_fuss)} {J(halter)} }}")
     # ------------------------------------------------ Klemmenblenden (Sichtseite auf dem Druckbett)
     def blende(y0, y1):
         yc = (y0 + y1) / 2
         arms, wins = zip(*[snap_arm(xs, yc, 34.0, ZT + 0.5, 36.5) for xs in (0, 1)])
         # Rand innen an den Seitenwänden, unten bis knapp über die Platine: hält die Basis
-        rims = [box(WL + 0.2, y0 + 1, ZB + PT + 0.2, WL + 2.0, y1 - 1, ZT), box(W - WL - 2.0, y0 + 1, ZB + PT + 0.2, W - WL - 0.2, y1 - 1, ZT)]
+        rims = [box(WO + 0.2, max(y0 + 1, WO + 0.3), ZB + PT + 0.2, WO + 1.5, min(y1 - 1, H - WO - 0.3), ZT + 0.5),
+                box(W - WO - 1.5, max(y0 + 1, WO + 0.3), ZB + PT + 0.2, W - WO - 0.2, min(y1 - 1, H - WO - 0.3), ZT + 0.5)]
         body = (f"difference() {{ intersection() {{ {chamfer_box(0, 0, ZT, W, H, ZS, 0.8, C_CAP)} {box(-1, y0, ZT - 30, W + 1, y1, ZS + 1)} }} }}")
         return body, arms, wins, rims
     bo = blende(cap_y1, H)
@@ -412,11 +452,13 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
         body, arms, wins, rims = b
         return f"difference() {{ union() {{ {body} {J(arms)} {J(rims)} }} {J(cuts)} {J(lab)} }}"
     # ------------------------------------------------ Unterteil (Rücken auf dem Druckbett)
-    wall = (f"difference() {{ {box(0, 0, 0, W, H, ZT)} {box(WL, WL, WL, W - WL, H - WL, ZT + 1)} }}")
+    wall = (f"difference() {{ {box(0, 0, 0, W, H, ZT)} {box(WL, WL, WL, W - WL, H - WL, ZT + 1)} {box(WO, WO, ZB, W - WO, H - WO, ZT + 1)} }}")
     rail = [box(0, G0 - 2, 0, W, G0, RAIL + 2), box(0, G1, 0, W, G1 + 2, RAIL + 2), box(0, G0, RAIL, W, G1, RAIL + 2)]
     # fester Haken oben: hält die obere Schienenkante, unten 35°-Schräge (stützfrei)
-    hook = (f"hull() {{ {box(0, G1 - 0.01, 2.0, W, G1, RAIL - 1.15)} {box(0, G1 - 2.4, RAIL - 2.15, W, G1, RAIL - 1.15)} }}")
-    ledges = [box(WL, WL, ZB - 2.4, WL + 2.5, H - WL, ZB), box(W - WL - 2.5, WL, ZB - 2.4, W - WL, H - WL, ZB)]
+    hook = (f"hull() {{ {box(0, G1 - 0.01, 2.0, W, G1, RAIL - 1.3)} {box(0, G1 - 2.4, RAIL - 2.3, W, G1, RAIL - 1.3)} }}")
+    # Auflageleisten für die Basis, unten 45° angeschrägt (stützfrei)
+    ledges = [f"hull() {{ {box(x0, WL, ZB - 0.8, x0 + 2.5, H - WL, ZB)} {box(xw, WL, ZB - 3.4, xw + 0.1, H - WL, ZB)} }}"
+              for x0, xw in ((WL, WL - 0.1), (W - WL - 2.5, W - WL))]
     lat_add, lat_cut, riegel = [], [], []
     for xc in latches:
         lat_add.append(box(xc - 12, WL, 0, xc + 12, G0, RAIL))
@@ -432,16 +474,27 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
             r.append(f"translate([{n(xc + sgn * 9.4)},6.2,2.3]) cylinder(d=1.6,h=3,$fn=16);")
         riegel.append(f"union() {{ {J(r)} }}")
     groove = box(-1, G0, -1, W + 1, G1, RAIL)
+    # Lüftungsschlitze unter der Basisplatine in der oberen und unteren Wand (1,6 mm breit, von vorne nicht sichtbar)
+    schlitze = []
+    if cfg.get("lueftung", True):
+        x = 9.0
+        while x < W - 8:
+            schlitze.append(box(x, H - WL - 1, 11.0, x + 1.6, H + 1, 17.5))
+            if all(abs(x + 0.8 - xc) > 14 for xc in latches):
+                schlitze.append(box(x, -1, 11.0, x + 1.6, WL + 1, 17.5))
+            x += 5.0
     unterteil = (f"union() {{ difference() {{ union() {{ {wall} {J(rail)} {J(lat_add)} {J(ledges)} }} {groove} {J(lat_cut)} {J(cuts)} "
-                 f"{J(k_wins)} {J(bo[2])} {J(bu[2])} }} {hook} }}")
+                 f"{J(k_wins)} {J(bo[2])} {J(bu[2])} {J(schlitze)} }} {hook} }}")
     # ------------------------------------------------ Tasten (Stößel), Unterkante auf dem Taster der Front
-    ZK0 = ZB + PT + STACK + PT + 2.0 + 0.2
+    ZK0 = FP1 + TAST_H + 0.2
+    ZKR = ZF - KW - 0.3          # Kragen beginnt 0,3 mm hinter der Front, vorne 45° (Druck mit der Sichtseite auf dem Bett)
     tasten = []
     for ref, (x, y) in keys.items():
         X, Y = fx(x), fy(y)
-        tasten.append((ref, f"translate([{n(X)},{n(Y)},{n(ZK0)}]) union() {{ cylinder(d=4.4,h={n(ZF + 0.5 - ZK0)},$fn=40); "
-                            f"translate([0,0,{n(ZF - 1.6 - 0.3 - 1.0 - ZK0 - 0.75)}]) cylinder(d1=4.4,d2=5.9,h=0.75,$fn=40); "
-                            f"translate([0,0,{n(ZF - 1.6 - 0.3 - 1.0 - ZK0)}]) cylinder(d=5.9,h=1.0,$fn=40); }}"))
+        tasten.append((ref, f"translate([{n(X)},{n(Y)},0]) union() {{ translate([0,0,{n(ZK0)}]) cylinder(d=4.4,h={n(ZF + 0.2 - ZK0)},$fn=48); "
+                            f"translate([0,0,{n(ZF + 0.19)}]) cylinder(d1=4.4,d2=3.8,h=0.31,$fn=48); "
+                            f"translate([0,0,{n(ZKR - 1.75)}]) cylinder(d=5.9,h=1.0,$fn=48); "
+                            f"translate([0,0,{n(ZKR - 0.76)}]) cylinder(d1=5.9,d2=4.4,h=0.76,$fn=48); }}"))
 
     k = cfg["kuerzel"]
     gdir = repo / "gehaeuse"
@@ -453,7 +506,7 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
     asm += [colw(r, C_BODY) for r in riegel]
     asm += parts + labels + cap_labels
     asm += [colw(t, C_RED if (rot and ref == "SW3") else C_KEY) for ref, t in tasten]
-    asm += [p for p in cap_parts if "cylinder(d=2.5" in p]   # Lichtpunkte
+    asm += [p for p in cap_parts if "h=0.34" in p or "linear_extrude" in p]   # Lichtpunkte, USB-Buchse
     (gdir / f"{k}_Gehaeuse.scad").write_text("\n".join(asm) + "\n", encoding="utf-8")
     # Explosionsdarstellung
     tb = [l for l in labels]
@@ -481,8 +534,8 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
         "blende_unten": f"{flipB} union() {{ {blende_scad(bu, t_bu)} }}",
         "blende_unten_weiss": f"{flipB} union() {{ {lab('blende_unten', False)} }}",
         "blende_unten_rot": f"{flipB} union() {{ {lab('blende_unten', True)} }}",
-        "tasten": f"translate([0,0,{-ZK0}]) union() {{ {J(t for r, t in tasten if r != 'SW3')} }}",
-        "taste_prog_rot": f"translate([0,0,{-ZK0}]) {[t for r, t in tasten if r == 'SW3'][0]}",
+        "tasten": f"translate([0,0,{n(ZF + 0.5)}]) rotate([180,0,0]) union() {{ {J(t for r, t in tasten if r != 'SW3')} }}",
+        "taste_prog_rot": f"translate([0,0,{n(ZF + 0.5)}]) rotate([180,0,0]) {[t for r, t in tasten if r == 'SW3'][0]}",
     }
     lines = ["// Druckteile – openscad -D 'teil=\"kappe\"' -o datei.stl … ; erzeugt von common/werkzeuge/gehaeuse.py", 'teil = "kappe";', "$fn=32;"]
     for name, geo in druck.items():

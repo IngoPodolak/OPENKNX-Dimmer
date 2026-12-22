@@ -1,9 +1,10 @@
-/* STM32G0B1RET6: 512 KB Flash, 144 KB RAM */
+/* STM32G0B1RxT6 (RB 128 KB, RC 256 KB, RE 512 KB Flash; alle 144 KB RAM). Grenze auf den kleinsten Typ gesetzt,
+   das Programm braucht rund 5 KB und läuft unverändert auf allen drei. */
 ENTRY(Reset_Handler)
 _estack = ORIGIN(RAM) + LENGTH(RAM);
 MEMORY
 {
-  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 512K
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 128K
   RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 144K
 }
 SECTIONS

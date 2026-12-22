@@ -172,7 +172,7 @@ def build():
             s.newrow()
         din, dout = "LED_D%d" % i, ("LED_D%d" % (i + 1)) if i < len(names) - 1 else None
         s.add("LED:WS2812B-2020", ref("LED"), "RGB %s" % nm, WS, {"1": dout, "2": GND, "3": din, "4": V5},
-              fields={"LCSC": "C965555", "Alternative": "XINGLIGHT XL-2020RGBC-WS2812B (C5349955), gleiche Pinfolge"})
+              fields={"LCSC": "C52917434", "Alternative": "XINGLIGHT XL-2020RGBC-WS2812B (C5349955), gleiche Pinfolge"})
         C(s, "100n", V5, GND)
     s.newrow()
     inputs = ["BTN_HAND"] + ["BTN_K%d" % i for i in range(1, NCH + 1)]

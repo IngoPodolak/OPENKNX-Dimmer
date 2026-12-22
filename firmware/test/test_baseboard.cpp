@@ -229,6 +229,28 @@ int main()
         CHECK(countsToCelsius(65520) < -500.0f && countsToCelsius(0) < -500.0f, "sensor fault");
     }
 
+    // ---- total current limit: 12 x 10 A load, currents filtered like in the driver (50 ms), check every 50 ms
+    {
+        float scale = 1.0f, measured = 0.0f, worst = 0.0f, lowest = 1000.0f;
+        for (int ms = 0; ms < 20000; ms += 5)
+        {
+            float real = 120.0f * scale;
+            measured += (real - measured) * 0.1f;
+            if (ms % 50 == 0)
+                scale = nextTotalScale(scale, measured, 40.0f);
+            if (ms > 1500 && real > worst)
+                worst = real;
+            if (ms > 8000 && real < lowest)
+                lowest = real;
+        }
+        CHECK(worst < 42.0f, "total current settles at %.1f A", worst);
+        CHECK(lowest > 34.0f, "limit does not dim too far: %.1f A", lowest);
+        for (int i = 0; i < 2000; i++) // load removed
+            scale = nextTotalScale(scale, 20.0f * scale, 40.0f);
+        CHECK(scale == 1.0f, "full brightness again: %.3f", scale);
+        CHECK(nextTotalScale(1.0f, 39.9f, 40.0f) == 1.0f, "nothing happens below the limit");
+    }
+
     // ---- firmware update of the base
     {
         CHECK(basisFirmwareSize > 1000 && (basisFirmwareSize % 2) == 0 && basisFirmwareSize == sizeof(basisFirmware), "image size %u", (unsigned)basisFirmwareSize);

@@ -1,9 +1,9 @@
 diff --git a/src/HWDimmer/BaseBoardProtocol.h b/src/HWDimmer/BaseBoardProtocol.h
 new file mode 100644
-index 0000000..529e797
+index 0000000..79a7350
 --- /dev/null
 +++ b/src/HWDimmer/BaseBoardProtocol.h
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,254 @@
 +#pragma once
 +// Interface between the controller front (RP2040) and the dimmer base with its own controller (STM32G0B1).
 +// Pure functions without Arduino dependencies, so they can be tested on a PC (firmware/test/test_baseboard.cpp).
@@ -35,6 +35,35 @@ index 0000000..529e797
 +    constexpr float NTC_SERIES = 10000.0f;
 +
 +    inline float countsToAmp(float counts) { return counts <= 0.0f ? 0.0f : counts * AMP_PER_COUNT; }
++
++    // Total current of all channels. The two input clamps per pole, the reverse polarity MOSFET and the copper of the
++    // base are made for this value; twelve channels at 10 A would be three times as much.
++    #ifndef LEDMODULE_TOTAL_CURRENT_LIMIT
++        #define LEDMODULE_TOTAL_CURRENT_LIMIT 40.0f
++    #endif
++
++    /**
++     * @brief Common dimming factor (0..1) that keeps the total current below the limit
++     * @param scale factor used while totalAmp was measured
++     * Above the limit it follows at once (the measured value lags, so at most 15 % per step); below it rises slowly
++     * and only as far as the expected current stays under 97 % of the limit.
++     */
++    inline float nextTotalScale(float scale, float totalAmp, float limitAmp)
++    {
++        if (totalAmp > limitAmp)
++        {
++            float f = limitAmp / totalAmp;
++            scale *= f < 0.85f ? 0.85f : f;
++            return scale < 0.02f ? 0.02f : scale;
++        }
++        if (scale < 1.0f && totalAmp * 1.002f < limitAmp * 0.97f)
++        {
++            scale *= 1.002f;
++            if (scale > 1.0f)
++                scale = 1.0f;
++        }
++        return scale;
++    }
 +
 +    inline float countsToV24(uint16_t counts)
 +    {
@@ -368,10 +397,10 @@ index fa219ef..d1b9823 100644
      StatusValueState _statusVoltage;
 diff --git a/src/HWDimmer/HWDimmerBaseMCU.cpp b/src/HWDimmer/HWDimmerBaseMCU.cpp
 new file mode 100644
-index 0000000..5ec98b2
+index 0000000..b5e7fff
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.cpp
-@@ -0,0 +1,837 @@
+@@ -0,0 +1,861 @@
 +#include "HWDimmerBaseMCU.h"
 +#include "BasisFirmware.h"
 +
@@ -503,6 +532,7 @@ index 0000000..5ec98b2
 +    _overcurrent = 0;
 +    _classified = 0;
 +    _probeMask = 0;
++    _totalScale = 1.0f;
 +    for (uint8_t i = 0; i < CHANNELS; i++)
 +        _current[i] = 0.0f;
 +    _v24 = 0.0f;
@@ -522,7 +552,7 @@ index 0000000..5ec98b2
 +    command.ocResetCounter = _ocResetCounter;
 +    command.pwmFrequency = _pwmFrequency;
 +    for (uint8_t i = 0; i < CHANNELS && i < numChannels; i++)
-+        command.level[i] = ((_probeMask >> i) & 1) ? PROBE_LEVEL : _hwLevel[i];
++        command.level[i] = ((_probeMask >> i) & 1) ? PROBE_LEVEL : (_totalScale < 1.0f ? (uint16_t)((float)_hwLevel[i] * _totalScale) : _hwLevel[i]);
 +    basisSealCommand(&command);
 +
 +    uint8_t buffer[BASIS_FRAME_BYTES];
@@ -593,9 +623,32 @@ index 0000000..5ec98b2
 +    _adcReady = true;
 +    for (uint8_t i = 0; i < CHANNELS; i++)
 +        storeCurrent(i, _status.adc[i]);
++    limitTotalCurrent();
 +    _v24 = countsToV24(_status.adc[BASIS_ADC_V24]);
 +    _v12 = countsToV12(_status.adc[BASIS_ADC_V12]);
 +    _temperature = countsToCelsius(_status.adc[BASIS_ADC_NTC]);
++}
++
++/**
++ * @brief Dim all channels together when the total current exceeds what the base can carry
++ *
++ * Runs every 50 ms with the filtered channel currents (time constant about 50 ms). Short circuits and overloads of
++ * single channels are handled by the comparators and fuses of the base, this only protects the common supply path.
++ */
++void HWDimmerBaseMCU::limitTotalCurrent()
++{
++    if (_probeMask || millis() - _lastTotalCheck < 50)
++        return;
++    _lastTotalCheck = millis();
++    float scale = nextTotalScale(_totalScale, getTotalCurrent(), LEDMODULE_TOTAL_CURRENT_LIMIT);
++    if (scale == _totalScale)
++        return;
++    if (_totalScale == 1.0f)
++        logErrorP("Total current above %.0f A: all channels are dimmed together", (float)LEDMODULE_TOTAL_CURRENT_LIMIT);
++    else if (scale == 1.0f)
++        logInfoP("Total current is within the limit again");
++    _totalScale = scale;
++    _frameDirty = true;
 +}
 +
 +/**
@@ -1211,10 +1264,10 @@ index 0000000..5ec98b2
 +#endif // LEDMODULE_DIMMER_BASEMCU
 diff --git a/src/HWDimmer/HWDimmerBaseMCU.h b/src/HWDimmer/HWDimmerBaseMCU.h
 new file mode 100644
-index 0000000..d7500bd
+index 0000000..96b2150
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.h
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,148 @@
 +#pragma once
 +// Hardware driver for the dimmer base with its own controller (STM32G0B1) behind an isolator on the SPI of the
 +// controller front. The base generates the PWM (16 bit, selectable frequency, staggered edges), measures current,
@@ -1290,6 +1343,7 @@ index 0000000..d7500bd
 +    void serviceBase();
 +    bool exchangeFrame(bool enable);
 +    void processStatus();
++    void limitTotalCurrent();
 +    void resetBase(bool bootLoader);
 +    bool findLoader();
 +    void loaderFailed(const char *what);
@@ -1335,6 +1389,8 @@ index 0000000..d7500bd
 +    float _adcOffset[BaseBoard::CHANNELS] = {0};
 +    uint32_t _offSince[BaseBoard::CHANNELS] = {0};
 +    float _current[BaseBoard::CHANNELS] = {0};
++    float _totalScale = 1.0f; // common dimming factor of the total current limit
++    uint32_t _lastTotalCheck = 0;
 +    float _v24 = 0.0f;
 +    float _v12 = 0.0f;
 +    float _temperature = -1000.0f;

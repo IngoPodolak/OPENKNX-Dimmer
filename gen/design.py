@@ -70,7 +70,7 @@ for blk, ref in ((0, "J3"), (1, "J4")):
         note="bei JLC ggf. als Fremdteil (global sourcing)")
 
 # ---- Einspeisung, Verpolschutz, Puffer
-add("D1", P, "Diode_SMD:D_SMB", "SMBJ30A", {"1": "+24V", "2": "GND"}, mpn="SMBJ30A", lcsc="C3720247")
+add("D1", P, "Diode_SMD:D_SMB", "SMBJ30A", {"1": "+24V", "2": "GND"}, mpn="SMBJ30A", lcsc="C113998")
 add("CB1", P, L + "CAP-SMD_BD10.0-L10.3-W10.3-FD", "470u/35V Hybrid", {"1": "+24V", "2": "GND"},
     mpn="EEH-ZS1V471P", lcsc="C403803")
 add("CB2", P, L + "CAP-SMD_BD10.0-L10.3-W10.3-FD", "470u/35V Hybrid", {"1": "+24V", "2": "GND"},
@@ -153,7 +153,7 @@ for pad, ch in CHS_PINS.items():
     mcu[pad] = f"CHS{ch}"
 for ch, (pad, pin, tim) in PWM_PINS.items():
     mcu[pad] = f"PW{ch}"
-add("U30", P, "Package_QFP:LQFP-64_10x10mm_P0.5mm", "STM32G0B1RET6", mcu, mpn="STM32G0B1RET6", lcsc="C2829307",
+add("U30", P, "Package_QFP:LQFP-64_10x10mm_P0.5mm", "STM32G0B1RCT6", mcu, mpn="STM32G0B1RCT6", lcsc="C3034735",
     note="Basis-Controller: PWM, Messung, Sicherungen; Firmware kommt von der Front")
 C("C33", P, "100n", "+3V3", "GND")
 C("C34", P, "4u7", "+3V3", "GND", fp=C0603, lcsc="C19666", mpn="CL10A475KO8NNNC")
@@ -199,9 +199,9 @@ for k in range(6):
 for i in range(1, NCH + 1):
     # Mini-Flachsicherung 10 A (ATM) stehend in zwei Einzelclips, alle 12 in einer Reihe (Raster 5,4 mm)
     add(f"F{i}A", P, L + "CONN-TH_3557", f"F{i} Clip", {"1": f"SF{i}", "2": f"SF{i}"},
-        mpn="Keystone 3557", lcsc="C2680614", note="Sicherung ATM 10 A separat")
+        mpn="Keystone 3557", lcsc="", note="selbst einlöten (bei JLCPCB 12/2026 kein Bestand, sonst C2680614); Sicherung ATM 10 A separat")
     add(f"F{i}B", P, L + "CONN-TH_3557", f"F{i} Clip", {"1": "GND", "2": "GND"},
-        mpn="Keystone 3557", lcsc="C2680614")
+        mpn="Keystone 3557", lcsc="")
     add(f"Q{i}", P, L + "PG-TDSON-8-FL_L5.0-W6.0-P1.27-LS6.2-BL", "BSC016N06NS 60V",
         {"1": f"SH{i}", "2": f"SH{i}", "3": f"SH{i}", "4": f"G{i}", "5": f"CH{i}", "6": f"CH{i}",
          "7": f"CH{i}", "8": f"CH{i}"}, mpn="BSC016N06NS", lcsc="C454269")

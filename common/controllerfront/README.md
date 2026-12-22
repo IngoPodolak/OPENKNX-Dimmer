@@ -51,14 +51,14 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 - **Das Gehäuse passt sich an**, nicht die Platine: Beschriftung, Tastenkappen und Lichtfenster je Gerät. Im 12-TE-Gehäuse (Schaltaktor) sitzt die 6-TE-Front links über X1.
 - **Was die Basis braucht:** X1 an der festen Stelle (Abschnitt 8), Isolator ISO7762F, BASE_ID-Widerstand. Mehr legt die Front nicht fest.
 
-## 2b. Bauteile und Lieferbarkeit (geprüft 13.12.2026 bei LCSC)
+## 2b. Bauteile und Lieferbarkeit (geprüft 22.12.2026 bei JLCPCB)
 
 | Bauteil | Teil | LCSC | Ersatz |
 |---|---|---|---|
 | Controller | RP2040 | C2040 | – (rund 38 000 auf Lager) |
 | Flash | W25Q128JVSIQ | C97521 | – |
 | Quarz 12 MHz | X322512MSB4SI (20 pF Last → **2 × 33 pF**) | C9002 | ABM8-272-T3 (10 pF, dann 15 pF) |
-| RGB-Lichtpunkt | Worldsemi WS2812B-2020 | C965555 | **XINGLIGHT XL-2020RGBC-WS2812B** (C5349955, gleiche Pinfolge 1 DO / 2 GND / 3 DI / 4 VDD) – LCSC meldet beim Worldsemi-Teil widersprüchliche Bestände |
+| RGB-Lichtpunkt | Worldsemi WS2812B-2020-**V6** | C52917434 (rund 949 000 auf Lager) | XINGLIGHT XL-2020RGBC-WS2812B (C5349955). Der frühere Typ ohne „V6“ (C965555) hat keinen Bestand mehr. Gleiches Lötbild, gleiche Pinfolge 1 DO / 2 GND / 3 DI / 4 VDD, deutlich kleinerer Ruhestrom |
 | Pegelwandler | SN74AHCT1G125DBVR | C7484 | – |
 | Tasterregister | 74HC165D | C5613 | – |
 | 1-Wire | DS2484R+T | C124886 | – (rund 3 700 auf Lager) |
@@ -67,7 +67,7 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | USB-Schutz | USBLC6-2SC6 | C7519 | – |
 | Dioden | B5819W | C8598 | SS14 |
 | Taster | XKB TS-1187A-B-A-B 5,1 × 5,1 mm | C318884 | – |
-| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm. Auf der Basis dazu eine Stiftleiste mit **langen Stiften** (Stiftende 19–22 mm über der Platine, Stapelabstand 24 mm) – eine gewöhnliche Stiftleiste erreicht die Buchse nicht |
+| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm. Auf der Basis dazu eine Stiftleiste mit **langen Stiften** (Stiftende 19–22 mm über der Platine, Stapelabstand 24 mm) – z. B. **PZ254V-22-14-A70-2600** (LCSC C56446369, 2 × 7, 26 mm lang: 3 mm Lötseite, Stiftende 23 mm über der Platine; den oberen Kunststoffkörper vor dem Einlöten 1–2 mm nach unten schieben). Eine gewöhnliche Stiftleiste erreicht die Buchse nicht |
 | KNX | OpenKNX NanoBCU V2 (VCC2 5 V) | – | selbst bestücken (OpenKNX-Modul), mit gewinkelter Stiftleiste flach auf die Rückseite: Lötbild ist unverändert `NanoBCU_Soldered` aus der OpenKNX-KiCad-Bibliothek. Stift **KNX** ins eckige Lötauge (Beschriftung KNX … Vcc2 steht auf der Rückseite), das Modul liegt im aufgedruckten Rahmen Richtung Unterkante der Front |
 
 Vor jeder Bestellung den Bestand im JLCPCB-Bestückungsdialog noch einmal prüfen; die Ersatzteile passen ohne Platinenänderung.
@@ -77,7 +77,7 @@ Vor jeder Bestellung den Bestand im JLCPCB-Bestückungsdialog noch einmal prüfe
 | Verbraucher | 5 V | Bemerkung |
 |---|---|---|
 | RP2040 + Flash (über LDO) | ca. 30 mA | bei 125 MHz, beide Kerne |
-| 14 RGB-LEDs Ruhestrom | ca. 10–14 mA | 2 Geräte-LEDs + 12 Kanal-Lichtpunkte (Variante 1) |
+| 14 RGB-LEDs Ruhestrom | V6: unter 1 mA im Schlafzustand (früherer Typ: 10–14 mA) | 2 Geräte-LEDs + 12 Kanal-Lichtpunkte (Variante 1) |
 | 14 RGB-LEDs leuchtend | ca. 20–30 mA | Firmware begrenzt die Helligkeit (Standard 15 %, nachts dimmbar) |
 | 74HC165, DS2484, Isolator-Seite 1 | < 5 mA | |
 | **Summe** | **ca. 65–80 mA** | entspricht ca. 0,4 W → ca. 15–20 mA Busstrom (mit Wandlerverlusten) |
@@ -203,7 +203,8 @@ Die Front spielt die Firmware der Dimmer-Basis selbst auf (über den Startlader 
 ## 10. Vor der Bestellung prüfen
 
 1. DS2484-Pinbelegung gegen das Datenblatt: **geprüft** (1 SLPZ, 2 SDA, 3 SCL, 4 GND, 5 IO, 6 VCC).
-2. Bestand von WS2812B-2020 bei JLCPCB; sonst XL-2020RGBC-WS2812B (C5349955) eintragen.
+2. Bestand der Lichtpunkte WS2812B-2020-V6 (C52917434) bei JLCPCB; sonst XL-2020RGBC-WS2812B (C5349955) eintragen.
+   Drehung und Lage aller Teile in der CPL sind gegen die JLCPCB-Bibliothek geprüft (`werkzeuge/cpl_pruefen.py`, läuft bei jedem Export mit).
 3. LCSC-Nummer 33 pF/0402 (C1562) prüfen.
 4. Erstes Muster: Busstrom messen (Ziel < 25 mA bei 15 % LED-Helligkeit).
 5. Erstes Muster: Quarz. Der 12-MHz-Quarz (C9002) hat 20 pF Lastkapazität und ist mit 2 × 33 pF richtig beschaltet. Solche Quarze schwingen am RP2040 langsamer an als der von Raspberry Pi empfohlene Typ. Startet die Front nach dem Einschalten nicht zuverlässig, in der Firmware die Anlaufzeit verlängern (`PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64` im RP2040-Kern).

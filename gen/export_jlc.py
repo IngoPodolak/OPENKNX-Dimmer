@@ -82,5 +82,8 @@ if __name__ == "__main__":
     pcb, board, name, out = sys.argv[1:5]
     z, dnp = export(pcb, board, name, out)
     print(z)
+    # Drehung und Lage gegen die Bauteil-Bibliothek von JLCPCB prüfen und berichtigen
+    werkzeug = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common", "werkzeuge", "cpl_pruefen.py")
+    subprocess.run([sys.executable, werkzeug, pcb, os.path.join(out, f"{name}_BOM.csv"), os.path.join(out, f"{name}_CPL.csv")])
     for ref, p in dnp:
         print("ohne LCSC:", ref, p["value"], p["mpn"], p["note"])

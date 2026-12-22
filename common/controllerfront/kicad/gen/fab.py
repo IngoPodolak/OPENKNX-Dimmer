@@ -28,7 +28,7 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
 #    ermittelt aus den EasyEDA-Lötbildern der LCSC-Nummern). Nicht aufgeführte Teile brauchen keine Korrektur
 #    (geprüft: RP2040, WS2812B-2020, B5819W, LED 0603, Quarz, USB-C, Taster).
 #    Bewusst je LCSC-Nummer und nicht je Bauform: die üblichen Tabellen "je Bauform" (QFN 270, SOT-23 -90, LED +90)
-#    stimmen hier für drei Teile nicht mit dem JLC-Lötbild überein: RP2040 (C2040) und WS2812B-2020 (C965555) liegen im
+#    stimmen hier für drei Teile nicht mit dem JLC-Lötbild überein: RP2040 (C2040) und WS2812B-2020 (C52917434) liegen im
 #    JLC-Lötbild genauso wie in KiCad (keine Korrektur), der SN74AHCT1G125 (C7484) ist gegenüber den anderen SOT-23
 #    um weitere 90 Grad gedreht. Nachprüfen: easyeda2kicad --lcsc_id <Nr> --footprint, Lage von Pad 1 vergleichen.
 ROT_JLC = {
@@ -82,3 +82,6 @@ missing = [(fpn) for (fpn, l, tht), r in groups.items() if not l and not tht]
 print("ok", zp, "Positionen:", len(groups), "ohne LCSC-Nummer:", len(missing))
 for m in missing:
     print("   ", m)
+# Gegenprobe mit der Bauteil-Bibliothek von JLCPCB (Drehung, Lage, passt das Teil auf die Pads?)
+W = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "werkzeuge", "cpl_pruefen.py")
+subprocess.run([sys.executable, W, B, os.path.join(OUT, N + "_BOM_JLCPCB.csv"), os.path.join(OUT, N + "_CPL_JLCPCB.csv")])
