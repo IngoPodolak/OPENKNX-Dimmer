@@ -1,6 +1,7 @@
 #pragma once
 // Zusatzobjekte der Dimmer-Basis: Sicherungs- und Stromalarme, Strom je Kanal, Energiezähler, Betriebsstunden.
 // Gehört zur Applikation LedDimmerCV12 (Modul DBM in DimmerBase.share.xml / DimmerBase.templ.xml).
+#include "DimmerPowerGuard.h"
 #include "OpenKNX.h"
 #include "LedModule.h"
 
@@ -29,6 +30,7 @@ class DimmerBaseModule : public OpenKNX::Module
     void processAlarms(HWDimmerBaseMCU *hw, bool cyclic);
     void processChannels(HWDimmerBaseMCU *hw, uint32_t elapsedMs);
     void processEnergy(HWDimmerBaseMCU *hw, uint32_t elapsedMs);
+    void processPowerGuard(HWDimmerBaseMCU *hw);
 
     uint32_t _lastRun = 0;
     bool _started = false;
@@ -56,6 +58,9 @@ class DimmerBaseModule : public OpenKNX::Module
     float _energyRestWs = 0.0f;
     uint32_t _energyCyclicTimer = 0;
     bool _energyPrimed = false;
+
+    DimmerPowerGuard _guard;
+    int8_t _sentCont = -1, _sentOver = -1;
 
     float _sentDriverVoltage = -1.0f;
 };

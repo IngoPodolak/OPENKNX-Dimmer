@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-22 (Firmware 0.6.2, zweite Prüfung)
+- **Seite „Netzteilschutz“ der ETS wirkt jetzt.** Parameter und Objekte stammen aus dem OpenKNX-Modul, dort gibt es noch keinen Code dazu. Über der Dauerleistung kommt der Alarm „Dauerlast“, nach der Überlastdauer oder sofort (1 s) über „Max. Überlast“ der Alarm „Maximallast“. Mit „Schutzabschaltung“ werden alle Kanäle gemeinsam bis zur Dauerleistung heruntergedimmt, nicht ausgeschaltet.
+- ETS-Applikation unverändert 0.6. Beschriftung der Front: „gesamt 40 A“.
+
 ## 2026-12-22 (Firmware 0.6.1, Bestückung, Gehäuse)
 - **Summenstrom auf 40 A begrenzt:** Übersteigt der gemessene Strom aller Kanäle 40 A, dimmt die Front alle gemeinsam herunter. Die Begrenzung war dokumentiert, aber nicht umgesetzt; die Einspeiseklemmen tragen nicht mehr. ETS-Applikation unverändert 0.6. Nicht am Gerät erprobt.
 - **Bestückungsliste:** Isolator U20 und Strommessverstärker UA1–UA12 standen um 90° verdreht darin; berichtigt.

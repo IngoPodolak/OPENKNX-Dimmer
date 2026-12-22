@@ -67,7 +67,7 @@ cp "$HERE/base/basis_firmware.h" OFM-LedModule/src/HWDimmer/BasisFirmware.h
 
 # Eigene Applikation: XML, erzeugte knxprod.h und das Zusatzmodul in den Bau-Ordner legen
 if [ "${1:-}" != "ab" ]; then
-  cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp "$HERE"/app/DimmerHclModule.h "$HERE"/app/DimmerHclModule.cpp OAM-LedDimmer-AB/src/
+  cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp "$HERE"/app/DimmerPowerGuard.h "$HERE"/app/DimmerHclModule.h "$HERE"/app/DimmerHclModule.cpp OAM-LedDimmer-AB/src/
   cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
   echo "ok  eigene Applikation LedDimmerCV12"
   # Objekte der Lichtmodule benennen ("TW 1: Esstisch Helligkeit") und in feste Blöcke legen
@@ -78,7 +78,7 @@ if [ "${1:-}" != "ab" ]; then
 else
   git -C OAM-LedDimmer-AB checkout -q -- include/knxprod.h
   git -C OFM-LedModule checkout -q -- src/Single.templ.xml src/TW.templ.xml src/RGB.templ.xml src/RGBW.templ.xml src/RGBTW.templ.xml src/CentralObject.templ.xml src/MeasureAndProtection.part.xml src/LedModule.share.xml
-  rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/DimmerHclModule.*
+  rm -f OAM-LedDimmer-AB/src/DimmerBaseModule.h OAM-LedDimmer-AB/src/DimmerBaseModule.cpp OAM-LedDimmer-AB/src/DimmerHclModule.* OAM-LedDimmer-AB/src/DimmerPowerGuard.h
   sed -i '/^  OFM-BinaryInput$/d; /^  OFM-VirtualButton$/d; /^  OFM-SensorModule$/d; /^  OGM-SensorDevices$/d' OAM-LedDimmer-AB/platformio.custom.ini
   echo "ok  Applikation von OAM-LedDimmer-AB"
 fi

@@ -21,7 +21,8 @@ Die Basis-Firmware steckt **in der Front-Firmware** und wird von der Front selbs
 | `patches/OAM-LedDimmer-AB.patch` | Platine `BOARD_OPENKNX_DIM_CV_REG_12CH` (Pins), Build-Umgebungen, Einbindung des Zusatzmoduls |
 | `app/` | eigene Applikation **LedDimmerCV12**: XML, Zusatzmodule `DimmerBaseModule` (Basis) und `DimmerHclModule` (HCL-Zuordnung), `gen_hcl_zuordnung.py` (erzeugt `DimmerHcl.share.xml`) und die erzeugte `knxprod.h` |
 | `test/test_baseboard.cpp` | Rechnertest: Rahmen und Prüfsumme, PWM-Einteilung für 100–2000 Hz, Umrechnungen, Tastenbits, Aufspielen der Basis-Firmware |
-| `release/` | Release-Paket `DIM-12-LED-Dimmer-0.6.1.zip` im OpenKNX-Format (Firmware, ETS-Daten, `Build-knxprod.ps1`), dieselbe Firmware einzeln als `.uf2`, die Firmware für Weg B und die Basis-Firmware `DIM-12-Basis-Firmware-1.0.bin` |
+| `app/DimmerPowerGuard.h`, `test/test_powerguard.cpp` | Netzteilschutz (Seite „Netzteilschutz“ der ETS) und sein Rechnertest zusammen mit der gemeinsamen Begrenzung auf 40 A |
+| `release/` | Release-Paket `DIM-12-LED-Dimmer-0.6.2.zip` im OpenKNX-Format (Firmware, ETS-Daten, `Build-knxprod.ps1`), dieselbe Firmware einzeln als `.uf2`, die Firmware für Weg B und die Basis-Firmware `DIM-12-Basis-Firmware-1.0.bin` |
 
 ## ETS-Applikation (knxprod)
 
@@ -29,7 +30,7 @@ Es gibt zwei Wege, Firmware und knxprod müssen zusammenpassen:
 
 | | Firmware | knxprod |
 | --- | --- | --- |
-| **A – eigene Applikation** (empfohlen) | `release/DIM-12-LED-Dimmer-0.6.1.uf2` | aus `release/DIM-12-LED-Dimmer-0.6.1.zip` erzeugen (siehe unten) |
+| **A – eigene Applikation** (empfohlen) | `release/DIM-12-LED-Dimmer-0.6.2.uf2` | aus `release/DIM-12-LED-Dimmer-0.6.2.zip` erzeugen (siehe unten) |
 | **B – Applikation von AB-SmartHouse** | `release/DIM-12-LED-Dimmer-AB-Applikation-0.13.2.uf2` | Release 0.13.2 von `OpenKNX/OAM-LedDimmer-AB` |
 
 In beiden Fällen in der ETS als **Hardware-Variante „Const. Voltage, REG, 12-fach mit Strommessung“** wählen, dann sind Messung, Frontbedienung, Netzteilspannung und Temperatur sichtbar.
@@ -55,7 +56,7 @@ Energiezähler und Betriebsstunden werden beim Busspannungsausfall und beim Neus
 
 Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applikationsnummer 0x2C, Version 0.6 (ersetzt 0.5 bis 0.1); Produkt „LED-Dimmer DIM-12“, Applikation „DIM-12-LED-Dimmer“, Bestellnummer `DIM-12`. Ab 0.4 sind die Objektnummern neu geordnet (siehe unten); das Gerät danach in der ETS neu einfügen bzw. komplett programmieren. Ab 0.3 fehlen die Bereiche der Vorlage, für die der Dimmer keine Hardware hat (Binäreingänge, Schaltaktor-Relais, virtuelle Taster, Sensormodul); die Treiberspannung steht auf der Seite „Diagnose“. Ab 0.6 ist die Hardware-Variante fest eingestellt („Const. Voltage, REG, 12-fach mit Strommessung“, in der ETS nur lesbar): damit sind Strom- und Leistungsmessung je Kanal, Gesamtleistung, Netzteilspannung und Temperatur ohne weitere Einstellung verfügbar. Logik und Funktionsblöcke bleiben. Vor einer Veröffentlichung als OpenKNX-Gerät muss die Kennung mit dem OpenKNX-Projekt abgestimmt werden.
 
-**knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: mit den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases) `DIM-12-LED-Dimmer-0.6.1.zip` entpacken und im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
+**knxprod erzeugen (Weg A):** Die XML-Dateien sind fertig geprüft (alle Prüfungen des OpenKNXproducer ohne Fehler). Das Schreiben der `knxprod` selbst geht nur auf einem Windows-PC, auf dem die **ETS installiert** ist: mit den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases) `DIM-12-LED-Dimmer-0.6.2.zip` entpacken und im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen. Das Ergebnis `LedDimmerCV12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
 
 **PWM-Frequenz:** Der Parameter „PWM-Frequenz“ (200–1200 Hz) wirkt. Für sehr tiefes Dimmen (0,1 %) sind 400 oder 600 Hz die bessere Wahl: je niedriger die Frequenz, desto länger ist der kürzeste Lichtimpuls und desto weniger verfälscht ihn die Leitung zum LED-Streifen. Bei 600 Hz ist der Impuls bei 0,1 % etwa 1,7 µs lang, bei 1200 Hz nur 0,8 µs. Wer Kameras im Raum hat, nimmt eher 1000–1200 Hz.
 

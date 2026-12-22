@@ -42,6 +42,7 @@ void DimmerBaseModule::loop(bool configured)
     processAlarms(hw, cyclic);
     processChannels(hw, elapsed);
     processEnergy(hw, elapsed);
+    processPowerGuard(hw);
 
     if (ParamDBM_DriverVoltageSend && hw->measurementValid())
     {
@@ -151,6 +152,32 @@ void DimmerBaseModule::processEnergy(HWDimmerBaseMCU *hw, uint32_t elapsedMs)
         _energyCyclicTimer = delayTimerInit();
         KoDBM_EnergyWh.value((int32_t)(_energyWh > 0x7FFFFFFF ? 0x7FFFFFFF : _energyWh), DPT_ActiveEnergy);
         KoDBM_EnergyKWh.value((int32_t)(_energyWh / 1000), DPT_ActiveEnergy_kWh);
+    }
+}
+
+// Seite "Netzteilschutz" des LED-Moduls: dort sind Parameter und Objekte angelegt, die Funktion steht hier
+void DimmerBaseModule::processPowerGuard(HWDimmerBaseMCU *hw)
+{
+    if (!ParamLED_PowerSupplyProtActive || !hw->measurementValid())
+    {
+        hw->setCurrentLimit(0);
+        return;
+    }
+    const float watt = hw->getTotalPower(), amp = hw->getTotalCurrent();
+    const float limit = _guard.step(millis(), watt, hw->totalScale(), ParamLED_PowerSupplyProtContPower, ParamLED_PowerSupplyProtOverloadPercent,
+                                    ParamLED_PowerSupplyProtOverloadTimeMS, ParamLED_PowerSupplyProtCutOff);
+    hw->setCurrentLimit(limit > 0 && amp > 0 ? limit * amp / watt : 0);
+    if (_guard.cont != _sentCont)
+    {
+        _sentCont = _guard.cont;
+        KoLED_PowerSupplyProtContCurrent.value(_guard.cont, DPT_Alarm);
+    }
+    if (_guard.over != _sentOver)
+    {
+        _sentOver = _guard.over;
+        KoLED_PowerSupplyProtOverload.value(_guard.over, DPT_Alarm);
+        if (_guard.over)
+            logErrorP("Netzteilschutz: %.0f W ueber der Dauerleistung von %u W", watt, ParamLED_PowerSupplyProtContPower);
     }
 }
 

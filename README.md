@@ -87,7 +87,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 |---|---|
 | Produkt in der ETS | **LED-Dimmer DIM-12** |
 | Applikation | **DIM-12-LED-Dimmer**, Version 0.6 |
-| Download | [`DIM-12-LED-Dimmer-0.6.1.zip`](firmware/release/DIM-12-LED-Dimmer-0.6.1.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`DIM-12-LED-Dimmer-0.6.1.uf2`](firmware/release/DIM-12-LED-Dimmer-0.6.1.uf2) (nur Firmware) |
+| Download | [`DIM-12-LED-Dimmer-0.6.2.zip`](firmware/release/DIM-12-LED-Dimmer-0.6.2.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`DIM-12-LED-Dimmer-0.6.2.uf2`](firmware/release/DIM-12-LED-Dimmer-0.6.2.uf2) (nur Firmware) |
 | Grundlage | OpenKNX **OAM-LedDimmer-AB** 0.13.2 mit OFM-LedModule (neue Hardwarevariante für die Basis), dazu OFM-LightManager, Logikmodul, Funktionsblöcke und die eigenen Module Basis und HCL-Zuordnung |
 | Objekte | „Art Nummer: Name Objekt“, z. B. „TW 1: Esstisch Helligkeit“ · feste Blöcke je Lichtkanal, Tabelle in [firmware/README.md](firmware/README.md#objektnummern-eigene-applikation-ab-04) |
 
@@ -128,8 +128,8 @@ lib/          Symbole und Footprints des Projekts
 
 | Gerät | Kurzbeschreibung | Breite | Repository |
 |---|---|---|---|
-| Schaltaktor SA-12 | 12 × 16 A, Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | [OPENKNX-Schaltaktor](../../../OPENKNX-Schaltaktor) |
-| **LED-Dimmer DIM-12** | 12 × 10 A, 12–24 V CV, Strom- und Leistungsmessung, HCL | 6 TE | dieses Repository |
+| Schaltaktor SA-12 | 12 × 16 A (gesamt 120 A), Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | [OPENKNX-Schaltaktor](../../../OPENKNX-Schaltaktor) |
+| **LED-Dimmer DIM-12** | 12 × 10 A (gesamt 40 A), 12–24 V CV, Strom- und Leistungsmessung, HCL | 6 TE | dieses Repository |
 | Heizungsaktor HZA-12 | 12 × Triac 24/230 V AC, Raumregelung, 1-Wire, Abgleich | 6 TE | [OPENKNX-Heizungsaktor](../../../OPENKNX-Heizungsaktor) |
 
 ## Vorbild und Dank

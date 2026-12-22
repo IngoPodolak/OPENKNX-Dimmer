@@ -640,11 +640,11 @@ index 0000000..b5e7fff
 +    if (_probeMask || millis() - _lastTotalCheck < 50)
 +        return;
 +    _lastTotalCheck = millis();
-+    float scale = nextTotalScale(_totalScale, getTotalCurrent(), LEDMODULE_TOTAL_CURRENT_LIMIT);
++    float scale = nextTotalScale(_totalScale, getTotalCurrent(), _currentLimit);
 +    if (scale == _totalScale)
 +        return;
 +    if (_totalScale == 1.0f)
-+        logErrorP("Total current above %.0f A: all channels are dimmed together", (float)LEDMODULE_TOTAL_CURRENT_LIMIT);
++        logErrorP("Total current above %.0f A: all channels are dimmed together", _currentLimit);
 +    else if (scale == 1.0f)
 +        logInfoP("Total current is within the limit again");
 +    _totalScale = scale;
@@ -1267,7 +1267,7 @@ new file mode 100644
 index 0000000..96b2150
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.h
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,152 @@
 +#pragma once
 +// Hardware driver for the dimmer base with its own controller (STM32G0B1) behind an isolator on the SPI of the
 +// controller front. The base generates the PWM (16 bit, selectable frequency, staggered edges), measures current,
@@ -1287,6 +1287,9 @@ index 0000000..96b2150
 +class HWDimmerBaseMCU : public HWDimmer
 +{
 +  public:
++    // common limit in ampere, 0 = only the limit of the terminals
++    void setCurrentLimit(float amp) { _currentLimit = amp > 0 && amp < LEDMODULE_TOTAL_CURRENT_LIMIT ? amp : LEDMODULE_TOTAL_CURRENT_LIMIT; }
++    float totalScale() const { return _totalScale; }
 +    HWDimmerBaseMCU(uint8_t numChannels, uint16_t pwmFrequency);
 +
 +    void loop() override;
@@ -1390,6 +1393,7 @@ index 0000000..96b2150
 +    uint32_t _offSince[BaseBoard::CHANNELS] = {0};
 +    float _current[BaseBoard::CHANNELS] = {0};
 +    float _totalScale = 1.0f; // common dimming factor of the total current limit
++    float _currentLimit = LEDMODULE_TOTAL_CURRENT_LIMIT;
 +    uint32_t _lastTotalCheck = 0;
 +    float _v24 = 0.0f;
 +    float _v12 = 0.0f;
