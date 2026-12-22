@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-22 (Firmware 0.6.4, Probelauf der fertigen Firmware)
+- **KNX-Stack: Endlosschleife behoben.** Sendete ein Objekt ohne Gruppenadresse, dessen Nummer kleiner ist als die des ersten verknüpften Objekts, blieb das Gerät hängen und startete alle 16 s neu. Der Fehler steckt in den veröffentlichten Ständen von OpenKNX/knx und ist dort erst in einem Entwicklungszweig behoben (`knx.patch`). Solche Objekte senden außerdem nicht mehr an 0/0/0.
+- **Fehlalarm „Überstrom“ beim Einschalten:** Beim Einschalten ohne Rampe (z. B. Handbetrieb) startete die Prüfung auf fehlende Last oft sofort statt nach 1,5 s. Der Kanal lief 80 ms mit 1 % und meldete kurz Überstrom; behoben, neuer Test.
+- Auch die Firmware für die Applikation von AB-SmartHouse ist mit der Korrektur im KNX-Stack neu gebaut.
+- Geprüft mit der fertigen uf2 in einem RP2040-Emulator an einer Grundplatine nach der Netzliste der Platine: Start, KNX-Anmeldung, PROG-Taste, Programmierung über den Bus, Schalten und Dimmen, Rahmen zur Grundplatine, Fronttasten. Nicht am Gerät erprobt.
+- ETS-Applikation und Platinen unverändert.
+
 ## 2026-12-22 (Prüfung vor der Bestellung)
 - **Falsches Bauteil berichtigt:** C2 (100 nF) liegt an der 24-V-Versorgung, bestellt worden wäre ein 16-V-Typ. Alle 100 nF der Basis sind jetzt 50-V-Typen (C307331). Leiterbild unverändert.
 - **Front, USB-C-Buchse:** Das Langloch 0,72 × 0,52 mm für den Führungszapfen lag unter der Fertigungsgrenze von JLCPCB (nicht metallisierte Langlöcher ab 1,0 mm). Jetzt zwei runde Löcher 0,6 und 0,75 mm; Leiterbahnen unverändert.

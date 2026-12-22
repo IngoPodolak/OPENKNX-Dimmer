@@ -1157,7 +1157,7 @@ index 0000000..35b3244
 +    if (_hwLevel[channel] == 0 && !((_probeMask >> channel) & 1))
 +    {
 +        if (_offSince[channel] == 0)
-+            _offSince[channel] = millis() | 1;
++            _offSince[channel] = millis() ? millis() : 1;
 +        else if (millis() - _offSince[channel] > OFFSET_SETTLE && value < 1280)
 +            _adcOffset[channel] += ((float)value - _adcOffset[channel]) * 0.1f;
 +    }
@@ -1552,7 +1552,7 @@ index 0000000..35b3244
 +            continue;
 +        }
 +        if (_noLoadSince[i] == 0)
-+            _noLoadSince[i] = millis() | 1;
++            _noLoadSince[i] = millis() ? millis() : 1; // not "| 1": one ms ahead, the next check would underflow
 +        else if (millis() - _noLoadSince[i] > NOLOAD_TIME)
 +        {
 +            _noLoad |= (1 << i);

@@ -151,6 +151,8 @@ Ein Zyklus (typ. alle 10 ms, bei Nulldurchgangsschaltung synchron zur Netzfreque
 
 **Ausnahme Schaltaktor (BASE_ID 0 Ω) – unbedingt beachten:** Dort ist X1.10 **high-aktiv** (high = Messtakt an die 12 Messchips) und der Schiebetakt der Ausgaberegister ist nicht gesperrt. Nach jeder Messabfrage stehen beliebige Daten in den Registern. Die Firmware darf deshalb **keine LATCH-Flanke vor dem Schieben** geben (Schritt 1/2 oben entfällt) und muss vor jeder steigenden LATCH-Flanke alle Registerbytes neu schieben – sonst bekommen Relaisspulen ungewollte Impulse. Ablauf: `docs/hardware.md` im Schaltaktor-Repository.
 
+**USB und KNX nie gleichzeitig ohne USB-Isolator anschließen** (Vorgabe von OpenKNX): Die Masse der Front ist KNX-Minus. Zum Aufspielen über USB den Busstecker abziehen.
+
 **Firmware:** Es gibt nur die Front-Firmware. Update über ETS oder USB-C, die Basis braucht keins (Ausnahme Dimmer, siehe 6a).
 
 ## 6a. Abweichung beim LED-Dimmer

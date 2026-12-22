@@ -1,0 +1,50 @@
+diff --git a/src/knx/application_layer.cpp b/src/knx/application_layer.cpp
+index 21346a6..342ed08 100644
+--- a/src/knx/application_layer.cpp
++++ b/src/knx/application_layer.cpp
+@@ -985,8 +985,10 @@ void ApplicationLayer::groupValueSend(ApduType type, AckType ack, uint16_t asap,
+     {
+         memcpy(apdudata + 1, data, dataLength);
+     }
+-    // no need to check if there is a tsap. This is a response, so the read got through
+-    uint16_t tsap = (uint16_t)_assocTable->translateAsap(asap);
++    int32_t value = _assocTable->translateAsap(asap);
++    if (value < 0)
++        return; // no group address for this asap: would be sent to 0/0/0
++    uint16_t tsap = (uint16_t)value;
+     dataGroupRequest(ack, hopType, priority, tsap, apdu, secCtrl);
+     dataGroupIndication(hopType, priority, tsap, apdu, secCtrl);
+ }
+diff --git a/src/knx/association_table_object.cpp b/src/knx/association_table_object.cpp
+index ad1761c..1cb9808 100644
+--- a/src/knx/association_table_object.cpp
++++ b/src/knx/association_table_object.cpp
+@@ -82,6 +82,7 @@ void AssociationTableObject::prepareBinarySearch()
+                     lastASAP = currentASAP;
+                 else
+                 {
++                    if (idx == 0) break; // asap 0 (corrupt table): idx-- would wrap
+                     sortedEntryCount = idx; // last found index indicates end of sorted list
+                     idx--; // current item has to be handled as remaining ASAP
+                 }
+@@ -111,16 +112,16 @@ int32_t AssociationTableObject::translateAsap(uint16_t asap)
+     if (sortedEntryCount)
+     {
+         uint16_t low = 0;
+-        uint16_t high = sortedEntryCount - 1;
++        uint16_t high = sortedEntryCount; // half-open [low, high): high = i - 1 wrapped to 0xFFFF for an asap below the first entry
+ 
+-        while(low <= high)
++        while(low < high)
+         {
+-            uint16_t i = (low + high) / 2;
++            uint16_t i = low + (high - low) / 2;
+             uint16_t asap_i = getASAP(i);
+             if (asap_i == asap)
+                 return getTSAP(i);
+             if(asap_i > asap)
+-                high = i - 1;
++                high = i;
+             else
+                 low = i + 1 ;
+         }

@@ -28,6 +28,9 @@ tail -n +2 OAM-LedDimmer-AB/dependencies.txt | tr -d '\r' | while read -r hash b
   echo "ok  $name @ $hash"
 done
 
+# KNX-Stack: Endlosschleife und Neustartschleife, wenn das erste Objekt ohne Gruppenadresse sendet (in OpenKNX ab September 2026 behoben, noch nicht im Release)
+grep -q "half-open" knx/src/knx/association_table_object.cpp || git -C knx apply "$HERE/patches/knx.patch"
+
 # Human Centric Lighting: universeller Lichtmanager von OpenKNX (OFM-LightManager, Zweig v1dev).
 # Er braucht die Kanalauswahl aus OGM-Common 1.9 (Release-Zweig v1, 1.9.1).
 LMG_REV="d8fb37e"                # OFM-LightManager 0.5.3, derselbe Stand wie in OAM-NeoPixel
@@ -69,6 +72,7 @@ cp "$HERE/base/basis_firmware.h" OFM-LedModule/src/HWDimmer/BasisFirmware.h
 if [ "${1:-}" != "ab" ]; then
   cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp "$HERE"/app/DimmerPowerGuard.h "$HERE"/app/DimmerHclModule.h "$HERE"/app/DimmerHclModule.cpp OAM-LedDimmer-AB/src/
   cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
+  sed -i "s/^#define MAIN_FirmwareRevision .*/#define MAIN_FirmwareRevision 4/" OAM-LedDimmer-AB/include/knxprod.h # dritte Stelle der Version
   echo "ok  eigene Applikation LedDimmerCV12"
   # Objekte der Lichtmodule benennen ("TW 1: Esstisch Helligkeit") und in feste Blöcke legen
   python3 "$HERE/app/led_objekte.py" "$BUILD"
