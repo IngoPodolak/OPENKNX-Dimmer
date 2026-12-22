@@ -24,7 +24,7 @@
 - **NanoBCU V2** (VCC2 = 5 V) wird bei OpenKNX/Ing-Dom bestellt und auf der Unterseite der Front gesteckt bzw. eingelötet.
 - **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 24 mm, die Front wird in der Frontkappe gehalten.
 - **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten (bei JLCPCB zurzeit nicht lagernd). Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
-- **X1 auf der Basis:** Stiftleiste 2 × 7 mit **langen Stiften** selbst einlöten (Stiftende 19–22 mm über der Platine). Front und Basis haben 24 mm Abstand; eine gewöhnliche Stiftleiste (11,5 mm) erreicht die 8,5-mm-Buchse der Front nicht.
+- **X1 auf der Basis:** Stiftleiste 2 × 7 mit **langen Stiften** selbst einlöten (Stiftende 19–23 mm über der Platine). Front und Basis haben 24 mm Abstand; eine gewöhnliche Stiftleiste (11,5 mm) erreicht die 8,5-mm-Buchse der Front nicht.
 - **Isolator:** ISO6762**F**DWR (LCSC C5216396) steht in der BOM. Falls nicht lieferbar: ISO7762**F**DWR (C5216457). Nicht den Typ ohne F nehmen.
 - **Drehung und Lage:** Seit 22.12.2026 kommen sie aus der Bauteil-Bibliothek von JLCPCB (`common/werkzeuge/cpl_pruefen.py`, läuft bei `export_jlc.py` mit). Vorher standen der Isolator U20 und die Strommessverstärker UA1–UA12 um 90° verdreht in der Liste. Beim Bestellen trotzdem **„Confirm Parts Placement“** wählen und die Vorschau ansehen.
 - **STM32G0B1RCT6** (LCSC C3034735, LQFP-64): In der 3D-Vorschau muss Pin 1 (Punkt) **links unten** liegen, wenn die Abgangsklemmen oben sind.
