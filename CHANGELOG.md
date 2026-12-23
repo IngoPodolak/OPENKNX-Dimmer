@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-23 (Gehäuse)
+- **Gehäuse, Unterteil:** Die Auflageleiste ist dort ausgespart, wo Lötstellen oder Bauteile unter der Platine liegen; vorher hätte die Platine auf Lötstellen aufgelegen. Nur `druck/DIM-12_unterteil.3mf` neu.
+- Platine, Bestelldateien und Firmware unverändert.
+
 ## 2026-12-23 (Basis-Controller lieferbar)
 - **Basis-Controller jetzt STM32G0B1RBT6 (C5143679)** statt STM32G0B1RCT6: davon hat JLCPCB nur noch 1 Stück. Anschlüsse und Programm sind gleich, Platine und Gerber unverändert. **Stückliste (BOM) neu herunterladen.** Im Schaltplan-PDF steht noch der alte Typ.
 - Neues Prüfwerkzeug `common/werkzeuge/kollision.py`.

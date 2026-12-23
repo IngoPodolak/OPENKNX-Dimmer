@@ -55,6 +55,16 @@ C_GREY = [0.62, 0.64, 0.66]
 C_WIN = [0.80, 0.82, 0.83]
 
 
+def tief(f, ox, oy):
+    """Was unter die Platine ragt: Lötstellen bedrahteter Teile und Bauteile der Unterseite, als Rechtecke in Platinenmaßen"""
+    r = []
+    for p in f.Pads():
+        if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH or f.IsFlipped():
+            q = p.GetBoundingBox()
+            r.append((q.GetX() / 1e6 - ox, q.GetY() / 1e6 - oy, q.GetRight() / 1e6 - ox, q.GetBottom() / 1e6 - oy))
+    return r
+
+
 def load(path):
     b = pcbnew.LoadBoard(str(path))
     bb = b.GetBoardEdgesBoundingBox()
@@ -66,6 +76,7 @@ def load(path):
             "fp": str(f.GetFPID().GetLibItemName()),
             "pos": (f.GetPosition().x / 1e6 - ox, f.GetPosition().y / 1e6 - oy),
             "bb": (c.GetX() / 1e6 - ox, c.GetY() / 1e6 - oy, c.GetRight() / 1e6 - ox, c.GetBottom() / 1e6 - oy),
+            "tief": tief(f, ox, oy),
             "pads": [(p.GetNumber(), p.GetPosition().x / 1e6 - ox, p.GetPosition().y / 1e6 - oy, p.GetNetname()) for p in f.Pads()],
         }
     return fps, bb.GetWidth() / 1e6, bb.GetHeight() / 1e6
@@ -384,7 +395,8 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
     ZT = 42.0                                  # Oberkante Unterteil = Unterseite Blenden
     WL = 2.0                                   # Wandstärke Unterteil
     WO = 1.65                                  # Wand ab der Basisplatine aufwärts: 0,35 mm Luft rundum für die Platine
-    latches = [W / 2] if W < 150 else [W / 4, 3 * W / 4]
+    # Lage der Riegel; "riegel" in gehaeuse.json, wenn unter der Platine ein hohes Bauteil im Weg ist
+    latches = cfg.get("riegel") or ([W / 2] if W < 150 else [W / 4, 3 * W / 4])
 
     def ycoord(sx):
         m = re.search(r"translate\(\[([-\d.]+),([-\d.]+)", sx)
@@ -459,6 +471,16 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
     # Auflageleisten für die Basis, unten 45° angeschrägt (stützfrei)
     ledges = [f"hull() {{ {box(x0, WL, ZB - 0.8, x0 + 2.5, H - WL, ZB)} {box(xw, WL, ZB - 3.4, xw + 0.1, H - WL, ZB)} }}"
               for x0, xw in ((WL, WL - 0.1), (W - WL - 2.5, W - WL))]
+    # Auflageleisten dort aussparen, wo Lötstellen oder Bauteile unter der Platine liegen (sonst läge die Platine schief)
+    frei = []
+    base, bw, bh = load(repo / cfg["platine"])
+    XO, YO = (W - bw) / 2, (H - bh) / 2
+    for f in base.values():
+        for x0, y0, x1, y1 in f["tief"]:
+            a, b_ = XO + x0 - 0.4, XO + x1 + 0.4
+            if a < WL + 2.5 or b_ > W - WL - 2.5:
+                frei.append(box(max(a, WL), H - YO - y1 - 0.4, ZB - 3.5, min(b_, W - WL), H - YO - y0 + 0.4, ZB + 0.1))
+    ledges = [f"difference() {{ union() {{ {J(ledges)} }} {J(frei)} }}"]
     lat_add, lat_cut, riegel = [], [], []
     for xc in latches:
         lat_add.append(box(xc - 12, WL, 0, xc + 12, G0, RAIL))
