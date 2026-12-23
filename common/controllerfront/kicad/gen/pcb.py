@@ -123,7 +123,7 @@ place(pull("BTN_HAND"), X_DEV, 30.2, 0, bottom=True)
 place(val("rot PROG"), 6.0, 6.6, 180)
 place(val("PROG"), 5.05, 11.45, 90)
 place(val("RESET"), 10.45, 4.65, 90)
-place(val("USB-C stehend 8,8 mm"), 10.65, 19.4, 90)
+place(val("USB-C stehend 10,5 mm"), 10.65, 19.4, 90)
 place(val("BOOT"), 10.45, 29.6, 90)
 
 # --- Rückseite: feste Blöcke ---------------------------------------------------------

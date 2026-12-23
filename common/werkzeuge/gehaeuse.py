@@ -39,6 +39,7 @@ ZS = 44.0         # Klemmenblende (Schulter)
 ZF = 60.8         # Frontfläche
 WALL = 2.0
 KW = 1.6          # Wand und Frontfläche der Kappe
+USB_H = 10.5     # Höhe der USB-C-Buchse über der Platine (G-Switch GT-USB-7051A, C2843970)
 TAST_H = 1.5      # Höhe der Taster über der Platine (XKB TS-1187A-B-A-B, C318884)
 FP0 = ZB + PT + STACK     # Rückseite der Frontplatine
 FP1 = FP0 + PT            # Vorderseite der Frontplatine
@@ -315,14 +316,24 @@ def main():
                          f"hull() {{ cylinder(d=4.4,h=3.3,$fn=40); cylinder(d=3.8,h=3.6,$fn=40); }}")
     # Servicefeld: USB-C, BOOT, RESET (vertieft), PROG
     ux, uy = fx(front["J2"]["pos"][0]), fy(front["J2"]["pos"][1])
-    # Öffnung 6,3 x 12,2 mm für das Steckergehäuse des Kabels: die Buchse endet 2,8 mm unter der Front, der Stecker muss
-    # in die Öffnung eintauchen, sonst rastet er nicht ein
-    cap_cuts.append(f"translate([{n(ux)},{n(uy)},{ZF - 6}]) linear_extrude(7) offset(r=2.2,$fn=48) square([1.9,7.8],center=true);")
-    cap_parts.append(f"color([0.30,0.31,0.32]) translate([{n(ux)},{n(uy)},{FP1}]) linear_extrude(8.8) offset(r=1.55,$fn=32) difference() {{ square([0.2,6.0],center=true); }}")
-    cap_parts.append(f"color([0.02,0.02,0.02]) translate([{n(ux)},{n(uy)},{FP1 + 8.7}]) linear_extrude(0.2) offset(r=1.2,$fn=32) square([0.2,6.0],center=true);")
+    # Mulde 13,0 x 7,2 mm, 1,2 mm tief: die Buchse endet an ihrem Boden, das Steckergehäuse (nach USB-Norm bis 12,35 x 6,5 mm)
+    # taucht ganz ein. Der Durchbruch liegt mit 0,45 mm Luft um die Buchse (8,94 x 3,16 mm).
+    # Stützfrei mit der Front auf dem Bett: die erste Schicht des Bodens (0,2 mm) ist längs offen, sie wird als zwei gerade
+    # Streifen überbrückt, erst die nächste schließt die Enden. Maße passend zu 0,2-mm-Schichten.
+    MT = 1.2
+    umr = lambda b, l, d=0: f"offset(r={n(b / 2 + d)},$fn=64) square([0.01,{n(l - b)}],center=true);"
+    ort = lambda z: f"translate([{n(ux)},{n(uy)},{n(z)}])"
+    cap_cuts.append(f"{ort(ZF - MT)} linear_extrude({MT + 1}) {umr(7.2, 13.0)}")
+    cap_cuts.append(f"{ort(ZF - MT - 0.2)} linear_extrude(0.3) intersection() {{ {umr(7.2, 13.0)} square([4.06,20],center=true); }}")
+    cap_cuts.append(f"{ort(ZF - 6)} linear_extrude({n(6 - MT)}) {umr(4.06, 9.84)}")
+    # Verstärkung hinter dem Muldenboden, neben den Kragen der Tasten ausgespart
+    um_tasten = " ".join(f"translate([{n(fx(x))},{n(fy(y))},{ZF - 5}]) cylinder(d=6.5,h=5,$fn=48);" for x, y in keys.values())
+    schacht.append(f"difference() {{ {ort(ZF - 2.8)} linear_extrude({n(2.8 - KW + 0.1)}) {umr(7.2, 13.0, 0.8)} {um_tasten} }}")
+    cap_parts.append(f"color([0.30,0.31,0.32]) translate([{n(ux)},{n(uy)},{FP1}]) linear_extrude({USB_H}) offset(r=1.55,$fn=32) difference() {{ square([0.2,6.0],center=true); }}")
+    cap_parts.append(f"color([0.02,0.02,0.02]) translate([{n(ux)},{n(uy)},{n(FP1 + USB_H - 0.1)}]) linear_extrude(0.2) offset(r=1.2,$fn=32) square([0.2,6.0],center=true);")
     # Servicefeld-Beschriftung: alle Texte linksbündig in einer Spalte, gleiche Größe
     px, py = fx(front["SW3"]["pos"][0]), fy(front["SW3"]["pos"][1])
-    LX = px - 3.0
+    LX = px - 4.6          # endet vor der USB-Mulde
     for ref, lab in (("SW1", "BOOT"), ("SW2", "RESET")):
         X, Y = fx(front[ref]["pos"][0]), fy(front[ref]["pos"][1])
         cap_cuts.append(f"translate([{n(X)},{n(Y)},{ZF - 3}]) cylinder(d=1.6,h=4,$fn=24);")

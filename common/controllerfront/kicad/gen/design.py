@@ -114,10 +114,10 @@ def build():
     R(s, "10k", V5, "V5_ADC")
     R(s, "10k", "V5_ADC", GND)
     # USB-C
-    s.add("Connector:USB_C_Receptacle_USB2.0_16P", ref("J"), "USB-C stehend 8,8 mm", "ckf:USB_C_ShouHan_TYPE-C-16P-LTH8.8",
+    s.add("Connector:USB_C_Receptacle_USB2.0_16P", ref("J"), "USB-C stehend 10,5 mm", "ckf:USB_C_G-Switch_GT-USB-7051A",
           {"A1": GND, "A12": GND, "B1": GND, "B12": GND, "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS",
            "A5": "CC1", "B5": "CC2", "A6": "USB_CDP", "B6": "USB_CDP", "A7": "USB_CDM", "B7": "USB_CDM", "S1": GND},
-          fields={"LCSC": "C5187469", "Alternative": "GCT USB4115-03-C (gleiches Loetbild)"})
+          fields={"LCSC": "C2843970"})
     R(s, "5.1k", "CC1", GND)
     R(s, "5.1k", "CC2", GND)
     s.add("Power_Protection:USBLC6-2SC6", ref("U"), "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6",

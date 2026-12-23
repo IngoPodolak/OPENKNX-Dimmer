@@ -1,4 +1,4 @@
-# KiCad-Daten der Universal-Controllerfront v1.0
+# KiCad-Daten der Universal-Controllerfront v1.1
 
 > Stand 14.12.2026: **Schaltplan, Platzierung und Verdrahtung fertig.** DRC: 0 offene Verbindungen, 0 Abstandsfehler
 > (nur ein Hinweis „starved thermal“ am Schirmbein der USB-C-Buchse, unkritisch). Fertigungsdaten liegen in `front/fertigung/`.
@@ -13,7 +13,7 @@ Maße, Lage von X1 und Bauteilliste mit Ersatzteilen: [`../README.md`](../README
 | `front/front.kicad_pcb` | Platine 101 × 36 mm, 4 Lagen (In1 durchgehend GND, In2 Signale + 3,3-V-Fläche) |
 | `front/fertigung/` | `front_gerber.zip` (Gerber + Bohrdaten), `front_BOM_JLCPCB.csv`, `front_CPL_JLCPCB.csv` |
 | `front/ansicht_vorne_hinten.png` | Bestückung Vorder- und Rückseite |
-| `lib/` | eigene Symbole (NanoBCU2, DS2484, TS1187A) und Lötbilder (NanoBCU, USB-C 8,8 mm, Taster 5,1 mm) |
+| `lib/` | eigene Symbole (NanoBCU2, DS2484, TS1187A) und Lötbilder (NanoBCU, USB-C 10,5 mm, Taster 5,1 mm) |
 | `gen/` | Generator |
 
 ## Erzeugen

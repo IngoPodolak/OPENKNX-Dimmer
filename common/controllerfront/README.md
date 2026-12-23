@@ -63,7 +63,7 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | Tasterregister | 74HC165D | C5613 | – |
 | 1-Wire | DS2484R+T | C124886 | – (rund 3 700 auf Lager) |
 | LDO 3,3 V | ME6211C33M5G-N | C82942 | AP2112K-3.3TRG1 (C51118), gleiche Pinfolge |
-| USB-C stehend 8,8 mm | SHOU HAN TYPE-C 16P LTH8.8 | C5187469 | GCT USB4115-03-C (gleiches Lötbild) |
+| USB-C stehend 10,5 mm | G-Switch GT-USB-7051A | C2843970 | – (andere Lötbilder; die frühere 8,8-mm-Buchse passt nicht mehr) |
 | USB-Schutz | USBLC6-2SC6 | C7519 | – |
 | Dioden | B5819W | C8598 | SS14 |
 | Taster | XKB TS-1187A-B-A-B 5,1 × 5,1 mm | C318884 | – |
@@ -177,7 +177,7 @@ Die Front spielt die Firmware der Dimmer-Basis selbst auf (über den Startlader 
 | Wächter | 74LVC1G123 an LATCH → /OE der Ausgaberegister; Ausfallzustand je Gerät festlegen und in der README nennen |
 | Versorgung Basisseite | aus L+N (gekapseltes Netzteilmodul) bzw. aus 24 V; versorgt Seite 2 des Isolators und den Leistungsteil |
 
-## 8. Mechanik (Universal-Front v1.0)
+## 8. Mechanik (Universal-Front v1.1)
 
 | Maß (Ansicht von vorne, Ursprung oben links der Platine) | Wert |
 |---|---|

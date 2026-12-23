@@ -99,7 +99,7 @@ Gilt für alle Geräte der Familie. Alle Gehäuse erzeugt **ein** Generator, `co
 - **Beschriftung:** an den Klemmen auf der Blende, Gruppentitel (z. B. „AUSGÄNGE“, „NETZ“); bei Polpaaren (Ventil · N) Nummer und „N“ über den Polen. Auf der Kappe „OpenKNX <Kürzel>“ und eine Zeile mit den Eckdaten links; beim 12-TE-Gerät bleibt die rechte Hälfte frei.
 - **Frontplatine:** wird von hinten in die Kappe geklickt (je Längsseite vier Halter, Lage in PCB-x: 22 / 45,2 / 70,5 / 90,8). Dort müssen auf beiden Seiten der Front 0,7 mm am Rand frei bleiben.
 - **Lichtpunkte:** geschlossene, 0,6 mm eingelegte weiße Fenster mit Lichtschacht bis zur LED; PROG-LED rot.
-- **USB-C:** Öffnung 6,3 × 12,2 mm, damit das Steckergehäuse eintaucht und der Stecker einrastet.
+- **USB-C:** Buchse 10,5 mm hoch, endet am Boden einer 1,2 mm tiefen Mulde (13,0 × 7,2 mm) in der Front. Die Mulde ist größer als das größte erlaubte Steckergehäuse (12,35 × 6,5 mm), damit jeder Stecker ganz einrastet.
 - **Schrift:** überall fett, mindestens 1,6 mm hoch.
 - **Tasten:** runde Stößel Ø 4,4 mm mit Kragen Ø 5,9 mm, in der Kappe geführt, ohne Federzungen, ausgelegt auf 1,5 mm hohe Taster; PROG rot. BOOT und RESET versenkt (Stift).
 - **Hutschiene:** fester Haken oben, Riegel unten mit zwei Federarmen und Griff; zum Abnehmen den Riegel mit dem Finger nach unten ziehen, ohne Werkzeug (Vorbild Hager). Ab 150 mm Breite zwei Riegel.

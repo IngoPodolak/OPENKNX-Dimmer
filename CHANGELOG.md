@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-23 (Universal-Front v1.1: USB-C bündig)
+- **USB-C-Buchse 10,5 mm hoch** (G-Switch GT-USB-7051A, C2843970) statt 8,8 mm: Die alte lag 2,8 mm tief, Kabel mit dickem Steckergehäuse kamen nicht ganz hinein. Jetzt endet die Buchse am Boden einer 1,2 mm tiefen Mulde in der Frontkappe (13,0 × 7,2 mm, größer als jedes genormte Steckergehäuse). Die Frontplatine gilt weiter für alle drei Geräte; die 8,8-mm-Buchse passt nicht mehr darauf.
+- **Neue Bestelldateien** für die Frontplatine (Gerber und Stückliste). Schaltung und Firmware unverändert.
+- **Gehäuse:** Frontkappe neu (`druck/DIM-12_kappe.3mf`), weiter ohne Stützen druckbar.
+
 ## 2026-12-23 (Gehäuse)
 - **Gehäuse, Unterteil:** Die Auflageleiste ist dort ausgespart, wo Lötstellen oder Bauteile unter der Platine liegen; vorher hätte die Platine auf Lötstellen aufgelegen. Nur `druck/DIM-12_unterteil.3mf` neu.
 - Platine, Bestelldateien und Firmware unverändert.
