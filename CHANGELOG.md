@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-23 (Basis-Controller lieferbar)
+- **Basis-Controller jetzt STM32G0B1RBT6 (C5143679)** statt STM32G0B1RCT6: davon hat JLCPCB nur noch 1 Stück. Anschlüsse und Programm sind gleich, Platine und Gerber unverändert. **Stückliste (BOM) neu herunterladen.** Im Schaltplan-PDF steht noch der alte Typ.
+- Neues Prüfwerkzeug `common/werkzeuge/kollision.py`.
+
 ## 2026-12-22 (Firmware 0.6.4, Probelauf der fertigen Firmware)
 - **KNX-Stack: Endlosschleife behoben.** Sendete ein Objekt ohne Gruppenadresse, dessen Nummer kleiner ist als die des ersten verknüpften Objekts, blieb das Gerät hängen und startete alle 16 s neu. Der Fehler steckt in den veröffentlichten Ständen von OpenKNX/knx und ist dort erst in einem Entwicklungszweig behoben (`knx.patch`). Solche Objekte senden außerdem nicht mehr an 0/0/0.
 - **Fehlalarm „Überstrom“ beim Einschalten:** Beim Einschalten ohne Rampe (z. B. Handbetrieb) startete die Prüfung auf fehlende Last oft sofort statt nach 1,5 s. Der Kanal lief 80 ms mit 1 % und meldete kurz Überstrom; behoben, neuer Test.

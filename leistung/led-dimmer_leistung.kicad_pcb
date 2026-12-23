@@ -4256,7 +4256,7 @@
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp d53c183e-2cd4-49ef-8ee6-fd478286e189)
     )
-    (fp_text value "STM32G0B1RCT6" (at 0 7.4 90) (layer "F.Fab")
+    (fp_text value "STM32G0B1RBT6" (at 0 7.4 90) (layer "F.Fab")
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp 3d1936e6-01ef-4d13-b04d-03ca76640be4)
     )

@@ -6,7 +6,7 @@
 | Bauteil | LCSC | Bestand | Ersatz / Hinweis |
 |---|---|---|---|
 | Strommessverstärker INA381A3IDGSR (12 Stück) | C1849466 | **114** | reicht für 9 Geräte; knappstes Teil, zuerst ansehen |
-| Controller STM32G0B1RCT6 | C3034735 | 180 | ersetzt STM32G0B1RET6 (kein Bestand). Auch STM32G0B1RBT6 (C5143679, 980) passt; Programm und Anschlüsse sind gleich |
+| Controller STM32G0B1RBT6 | C5143679 | 973 (23.12.) | seit 23.12.2026 statt STM32G0B1RCT6 (C3034735, nur noch 1 Stück). RCT6 und RET6 passen ebenso; Programm und Anschlüsse sind gleich. Nicht die Typen mit N am Ende (RCT6N, RET6N) nehmen, sie haben eine andere Belegung |
 | Gate-Treiber UCC27523D (6 Stück) | C206023 | 490 | UCC27523DR (C465772, 2.260) |
 | Isolator ISO6762FDWR | C5216396 | 2.000 | CA-IS3762LW (C528660) oder ISO7762FDWR (C5216457). Nie den Typ ohne F/L nehmen |
 | TVS SMBJ30A | C113998 | 129.000 | ersetzt C3720247 (kein Bestand) |

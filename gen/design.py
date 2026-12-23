@@ -153,7 +153,7 @@ for pad, ch in CHS_PINS.items():
     mcu[pad] = f"CHS{ch}"
 for ch, (pad, pin, tim) in PWM_PINS.items():
     mcu[pad] = f"PW{ch}"
-add("U30", P, "Package_QFP:LQFP-64_10x10mm_P0.5mm", "STM32G0B1RCT6", mcu, mpn="STM32G0B1RCT6", lcsc="C3034735",
+add("U30", P, "Package_QFP:LQFP-64_10x10mm_P0.5mm", "STM32G0B1RBT6", mcu, mpn="STM32G0B1RBT6", lcsc="C5143679",
     note="Basis-Controller: PWM, Messung, Sicherungen; Firmware kommt von der Front")
 C("C33", P, "100n", "+3V3", "GND")
 C("C34", P, "4u7", "+3V3", "GND", fp=C0603, lcsc="C19666", mpn="CL10A475KO8NNNC")
