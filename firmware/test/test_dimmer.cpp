@@ -28,7 +28,9 @@ static struct Base { // Grundplatine
 uint8_t SpiMock::transfer(uint8_t) { return 0xFF; } void SpiMock::transfer(uint8_t *b, int n) { assert(n == 48); base.frame(b); }
 uint16_t hclKelvin = 0xFFFF; uint8_t hclBright = 0; bool hcl = false; LightManagerModule openknxLightManagerModule; namespace HCL { MasterManager masterManager; }
 static uint16_t keys = 0; static int bitNo; // Tastenkette: Bit 0 HAND, 1..12 Kanäle
-void pinMode(int, int) {} void digitalWrite(int p, int v) { if (p == 12 && !v) bitNo = 0; if (p == 11 && v) bitNo++; }
+static int idRaw = 1309; static bool latch = false; // Basis-Kennung X1.14 (ADC-Rohwert, 4,7 kOhm -> 1,05 V), LATCH (Reset der Basis)
+int analogRead(int p) { assert(p == 28); static unsigned r = 1; r = r * 1103515245 + 12345; return std::max(0, std::min(4095, idRaw + (int)(r >> 16) % 9 - 4)); }
+void pinMode(int, int) {} void digitalWrite(int p, int v) { if (p == 12 && !v) bitNo = 0; if (p == 11 && v) bitNo++; if (p == 15) latch = v; }
 int digitalRead(int p) { if (p != 13) return 1; const int i = bitNo; if (i < 8) return !(keys >> (7 - i) & 1); return i < 11 ? 1 : !(keys >> (8 + 15 - i) & 1); }
 static HWDimmerBaseMCU *hw() { return static_cast<HWDimmerBaseMCU *>(openknxLedModule.getDimmer()); }
 static void run(double s) { for (const uint32_t e = simMs + (uint32_t)(s * 1000); (int32_t)(simMs - e) < 0; simMs += simMs % 3 ? 1 : 2) { base.tick(); for (int k = 0; k < 3; k++) openknxLedModule.loop(true); openknxDimmerBaseModule.loop(true); openknxDimmerHclModule.loop(true); } }
@@ -45,6 +47,12 @@ static int sc(int l, int k) { return LED_SC_KoBlockOffset + l * LED_SC_KoBlockSi
 static void single() { for (int l = 0; l < 16; l++) { knx.par[P(SC, l, LED_SC_ChStatusOnOffSend)] |= LED_SC_ChStatusOnOffSendMask; knx.par[P(SC, l, LED_SC_ChDeviceProtConstCurrent)] = 10; } for (int c = 0; c < 12; c++) { chan(c, LED_CH_Lighttype, LedModule::Single); chan(c, LED_CH_SC_Light, c + 1); } }
 int main(int, char **a) {
   setvbuf(stdout, nullptr, _IONBF, 0); std::ifstream f(a[1], std::ios::binary); image.assign(std::istreambuf_iterator<char>(f), {}); assert(image.size() > 10000);
+  puts("0 Falsche Grundplatine (Kennung X1.14): Basis bleibt im Reset, kein SPI, Ausgaenge gesperrt, NETZ blinkt rot");
+  for (int raw : {0, 2048, 4095, 1690}) { // Schaltaktor 0 V, Heizungsaktor 1,65 V, keine Basis 3,3 V, Wert in der Luecke 1,36 V
+    idRaw = raw; start(single); bus(sc(0, LED_SC_KoChSwitch), 1); keys = 1; run(0.2); keys = 0; run(0.2); keys = 1 << 1; run(0.2); keys = 0; // Bus und Handbetrieb
+    bool rot = false, aus = false; for (int i = 0; i < 40; i++) { run(0.05); const uint32_t c0 = Adafruit_NeoPixel::last->c[0]; if (c0 >> 16 && !(c0 & 0xFFFF)) rot = true; if (!c0) aus = true; assert(!latch && base.frames == 0 && !hw()->baseOnline()); }
+    assert(rot && aus); }
+  idRaw = 1309; run(6); assert(latch && hw()->baseOnline()); puts("   richtige Kennung (1,05 V): freigegeben");
   puts("1 Zwoelf einzelne Kanaele: schalten, dimmen, Status");
   start(single); assert(hw()->baseOnline() && hw()->measurementValid() && base.sum() == 0);
   for (int c = 0; c < 12; c++) { bus(sc(c, LED_SC_KoChSwitch), 1); run(4); for (int i = 0; i < 12; i++) assert((base.lvl[i] > 0) == (i <= c)); assert(knx.go[sc(c, LED_SC_KoChStateOnOff)].v == 1); }

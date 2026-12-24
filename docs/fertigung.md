@@ -9,8 +9,10 @@
 | Lagen | 6 | 4 |
 | Kupfer außen | 2 oz | 1 oz |
 | Kupfer innen | 2 oz (Kanalbahnen) | Standard |
+| Dicke | 1,6 mm | 1,6 mm |
+| Kleinste Via-Bohrung | 0,2 mm | siehe Front-README |
 | Lötstopp | **schwarz** | **schwarz** |
-| Oberfläche | ENIG oder HASL bleifrei | ENIG |
+| Oberfläche | **ENIG** (bei 6 Lagen kein HASL) | ENIG |
 | Bestückung | beidseitig (Standard PCBA) | beidseitig |
 | Menge | 5 (Prototyp) | 5 |
 
@@ -23,7 +25,7 @@
 - `export_jlc.py` erzeugt das Gerber-ZIP, die BOM (gruppiert nach LCSC-Nummer) und die Bestückungsliste (CPL).
 - Nach dem Hochladen in der **3D-Vorschau von JLCPCB** die Drehung aller ICs, Dioden und Elkos prüfen.
 - **WAGO 2604-1109** (9-polig) ist nicht im LCSC-Lager: über „Global Sourcing“ bestellen oder selbst einlöten.
-- **NanoBCU V2** (VCC2 = 5 V) wird bei OpenKNX/Ing-Dom bestellt und auf der Unterseite der Front gesteckt bzw. eingelötet.
+- **NanoBCU V2** (VCC2 = 5 V) wird bei OpenKNX/Ing-Dom bestellt und mit einer **geraden** Stiftleiste auf der Unterseite der Front eingelötet: Modul parallel zur Front, etwa 6 mm Abstand, Stifte auf der Modulseite bündig kürzen.
 - **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 24 mm, die Front wird in der Frontkappe gehalten.
 - **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten (bei JLCPCB zurzeit nicht lagernd). Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
 - **X1 auf der Basis:** Stiftleiste 2 × 7 mit **langen Stiften** selbst einlöten (Stiftende 19–23 mm über der Platine). Front und Basis haben 24 mm Abstand; eine gewöhnliche Stiftleiste (11,5 mm) erreicht die 8,5-mm-Buchse der Front nicht.
@@ -35,9 +37,14 @@
 ## Erstes Einschalten
 
 1. Front-Firmware (`firmware/release/*.uf2`) über USB auf die Universal-Front (`common/controllerfront/kicad/`) spielen, Front aufstecken, KNX-Bus anschließen.
-2. 24 V einschalten (Labornetzteil, Strombegrenzung 0,5 A). NETZ blinkt ca. 2 s blau (Basis-Firmware wird geschrieben), danach grün.
+2. 24 V einschalten (Labornetzteil, Strombegrenzung 0,5 A; **Netzteil nie über 25 V** – auch kein 28-V-Netzteil, die Eingangsschutzdiode SMBJ30A leitet ab etwa 33 V). NETZ blinkt ca. 2 s blau (Basis-Firmware wird geschrieben), danach grün.
 3. Bleibt NETZ rot: 24 V kurz aus- und wieder einschalten. Ein fabrikneuer Controller wartet nur nach dem Einschalten der Versorgung in seinem Startlader.
 4. Hilft das nicht: `firmware/release/DIM-12-Basis-Firmware-1.0.bin` mit einem ST-Link über die Prüfpunkte TP1–TP5 (SWDIO, SWCLK, NRST, GND, 3V3) aufspielen.
+
+## Wärmetest
+
+- Beim ersten Belastungstest **Kanal 4 zuerst messen** (Wärmebild oder Thermoelement auf der Platine über der Bahn Shunt → Sicherung): Dort ist die engste Stelle der Kanalbahn auf In3, der breiteste zusammenhängende Steg misst nur 0,67 mm (siehe „Hinweise zur Basis“).
+- Danach Kanal 5 und 6 (1,1 und 1,2 mm), dann die übrigen.
 
 ## Nacharbeit
 

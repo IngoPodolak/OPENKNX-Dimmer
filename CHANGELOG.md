@@ -8,6 +8,13 @@
 - **Doku:** kleinster Kupferabstand 24 V ↔ KNX 7,05 mm (nicht 8 mm; 8 mm gilt am Isolator); vorläufige Grenze bis zur Wärmemessung 20 A gesamt / 5 A je Kanal, Gehäuse ASA oder PC-FR; Frontplatine mit „Panel by JLCPCB“ bestellen.
 - Neue Stückliste, Gerber und Schaltplan-PDF (zeigt jetzt auch den Basis-Controller STM32G0B1RBT6). Bestückungsliste unverändert.
 
+## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
+- **Firmware: falsche Grundplatine sperrt alles.** Bisher prüfte die Front die Kennung an X1.14 gar nicht und ließ den Reset der Basis sofort los. Jetzt bleibt LATCH low (Basis im Reset, alle Kanäle aus, kein SPI), bis 3 gleiche Messrunden (je 16 Messungen, Median) eine Dimmer-Basis zeigen (`common/firmware/BasisKennung.h`). Bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neuer Abschnitt 0 in `test/test_dimmer.cpp`. ETS-Objekte, Parameter und Speicher unverändert. Die UF2-Datei ist noch nicht neu übersetzt.
+- **Fertigung** (`docs/fertigung.md`): 6 Lagen nur mit ENIG (kein HASL), 1,6 mm, Kupfer außen und innen 2 oz, kleinste Via-Bohrung 0,2 mm; Netzteil beim ersten Einschalten nie über 25 V; neuer Abschnitt Wärmetest (Kanal 4 zuerst).
+- **Schaltplan-PDF:** Deckblatt nennt jetzt die verbauten Teile (STM32G0B1RBT6, INA381, UCC27523, ISO6762F, Universal-Front …) statt der alten (ADS7828, TCA9555, UCC27524, ISO7731F, STM32G0B1RET6); nur noch Seiten der Grundplatine. ERC-Bericht neu.
+- **Anleitung NanoBCU:** gerade Stiftleiste, etwa 6 mm Abstand, Stifte bündig kürzen (vorher stand „gewinkelt“).
+- `common/` aktualisiert (Stapelabstand je Gerät, Isolierhaube im Gehäusewerkzeug, gemeinsame Kennungsprüfung); das Gehäuse des Dimmers ändert sich dadurch nicht.
+
 ## 2026-12-23 (Universal-Front v1.1: USB-C bündig)
 - **USB-C-Buchse 10,5 mm hoch** (G-Switch GT-USB-7051A, C2843970) statt 8,8 mm: Die alte lag 2,8 mm tief, Kabel mit dickem Steckergehäuse kamen nicht ganz hinein. Jetzt endet die Buchse am Boden einer 1,2 mm tiefen Mulde in der Frontkappe (13,0 × 7,2 mm, größer als jedes genormte Steckergehäuse). Die Frontplatine gilt weiter für alle drei Geräte; die 8,8-mm-Buchse passt nicht mehr darauf.
 - **Neue Bestelldateien** für die Frontplatine (Gerber und Stückliste). Schaltung und Firmware unverändert.

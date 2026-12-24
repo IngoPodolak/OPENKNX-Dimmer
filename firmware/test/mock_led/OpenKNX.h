@@ -40,7 +40,7 @@ inline uint32_t delayTimerInit() { return simMs ? simMs : 1; }
 #define SPI_MODE0 0
 struct SPISettings { SPISettings(int, int, int) {} };
 struct SpiMock { void setRX(int) {} void setTX(int) {} void setSCK(int) {} void begin() {} void end() {} void beginTransaction(SPISettings) {} void endTransaction() {} uint8_t transfer(uint8_t); void transfer(uint8_t *, int); }; extern SpiMock SPI;
-void pinMode(int, int); void digitalWrite(int, int); int digitalRead(int); inline void delayMicroseconds(int us) { static int rest = 0; rest += us; simMs += rest / 1000; rest %= 1000; }
+void pinMode(int, int); void digitalWrite(int, int); int digitalRead(int); int analogRead(int); inline void analogReadResolution(int) {} inline void delayMicroseconds(int us) { static int rest = 0; rest += us; simMs += rest / 1000; rest %= 1000; }
 inline long map(long x, long a, long b, long c, long d) { return (x - a) * (d - c) / (b - a) + c; }
 inline long random(long a, long b) { return b > a ? a + rand() % (b - a) : a; }
 inline long random(long b) { return random(0L, b); }

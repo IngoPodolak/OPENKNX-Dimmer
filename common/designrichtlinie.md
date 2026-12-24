@@ -12,6 +12,7 @@
 >
 > - **Gehäuse (Stand 14.12.2026):** ein gemeinsamer Generator für alle Geräte, gleiche Höhen, Klemmenblenden, Frontkappe als Wanne, Riegel ohne Werkzeug – siehe Abschnitt 3.1.
 > - **Stapelabstand 24 mm (Festlegung 14.12.2026):** Der Abstand Basis → Controllerfront steigt von 22 auf 24 mm, die Frontfläche damit von 58,8 auf 60,8 mm; Basis (22 mm) und Schulter (44 mm) bleiben. Grund: Beim Schaltaktor liegt das KNX-Modul der Universal-Front über einem 15,7 mm hohen Relais; mit 22 mm blieben nur 6,3 mm, eine NanoBCU mit Stiftleiste braucht rund 8,3 mm. Die Stiftleiste X1 der Basis braucht dadurch Stiftenden 19–22 mm über der Platine.
+> - **Stapelabstand je Gerät (Ergänzung 24.12.2026):** Der Schaltaktor hat 26 mm (Frontfläche 62,8 mm), weil das KNX-Modul dort genau über einem Relais liegt; dazu eine Isolierhaube über diesem Relais. Dimmer und Heizungsaktor bleiben bei 24 mm. Einstellbar mit `"stapel"` in `gehaeuse/gehaeuse.json`.
 >
 > Unverändert aus der 3. Fassung: Controllerfront mit NanoBCU, RP2040, USB-C vorne unter der Magnetkappe, RGB-Lichtpunkt je Kanal, Taster bei allen Geräten, KNX-Klemme unten auf der Basis, alle Anschlüsse unten (Eingänge) bzw. oben (Abgänge).
 
@@ -85,10 +86,10 @@ Gilt für alle Geräte der Familie. Alle Gehäuse erzeugt **ein** Generator, `co
 | Maß (über der Hutschienen-Auflage) | mm |
 |---|---|
 | Unterkante Basisplatine | 22,0 |
-| Stapelabstand Basis → Controllerfront | **24,0** (Unterkante Front 47,6) |
+| Stapelabstand Basis → Controllerfront | **24,0** (Unterkante Front 47,6); Schaltaktor **26,0** (Unterkante Front 49,6) |
 | Oberkante Unterteil = Unterseite Klemmenblenden | 42,0 |
 | Oberseite Klemmenblenden (Schulter) | 44,0 |
-| Frontfläche | **60,8** |
+| Frontfläche | **60,8**; Schaltaktor **62,8** |
 
 - **Farben:** Gehäuse schwarz, Schrift weiß, als zweite Farbe 0,6 mm tief eingelegt (bündig); Druckdateien als 3MF, Schrift und Akzente als Teile im selben Objekt (`common/werkzeuge/druck3mf.py`). Rot als Akzent: Gerätekürzel (z. B. „DIM-12“), PROG-Taste, RESET, KNX.
 - **Teile:** Unterteil (Wanne mit Hutschienennut), Klemmenblende oben und unten, Frontkappe (Wanne über der Controllerfront), Tasten, Riegel. Blenden und Kappe rasten seitlich ins Unterteil ein; die Blenden halten die Basisplatine.

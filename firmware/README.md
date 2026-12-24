@@ -82,18 +82,22 @@ Die eigene Applikation läuft vorläufig unter der OpenKNX-Kennung 0xAF, Applika
 | Spannung, Temperatur | 24 V (Objekt Netzteilspannung), 12 V der Treiber, NTC der Basis (Objekt Temperatur) |
 | Überstrom | Die Abschaltung der Basis ist verriegelt (reine Hardware, unabhängig von beiden Programmen). Zurückgesetzt wird beim Einschalten eines Kanals und, solange ein eingeschalteter Kanal keinen Strom führt, alle 10 s |
 | Überstrom oder keine Last? | Führt ein eingeschalteter Kanal keinen Strom, prüft die Front einmal: Verriegelung für 80 ms lösen, betroffene Kanäle auf 1 %. Fließt dabei Strom, war es die Überstromabschaltung (Lichtpunkt blinkt schnell rot), sonst fehlt die Last (blinkt langsam rot). Auf dem Bus melden beide Fälle dasselbe Objekt „kein Strom / Überstrom“ |
-| Front | Lichtpunkte: NETZ grün (rot blinkend ohne Basis/24 V, blau beim Aufspielen der Basis-Firmware), HAND gelb, Kanal grün (gedimmt unter 50 %), gelb im Handbetrieb, rot bei Sicherung. Kanaltaste: Handbetrieb des Kanals ein/aus mit der Helligkeit aus der ETS. HAND-Taste: alle Kanäle zurück an den Bus |
+| Front | Lichtpunkte: NETZ grün (rot blinkend ohne Basis/24 V, schnell rot blinkend bei falscher Grundplatine, blau beim Aufspielen der Basis-Firmware), HAND gelb, Kanal grün (gedimmt unter 50 %), gelb im Handbetrieb, rot bei Sicherung. Kanaltaste: Handbetrieb des Kanals ein/aus mit der Helligkeit aus der ETS. HAND-Taste: alle Kanäle zurück an den Bus |
 | Konsole (USB) | `led base` zeigt Versorgung, Firmware der Basis, Sicherungen und Strom je Kanal, `led ocreset` setzt die Überstromabschaltung zurück, `led baseupdate` spielt die Basis-Firmware neu auf, `led test mode` schaltet jeden Kanal 2 s auf 25 % |
 
 ### Wie die Front die Basis programmiert
 
 Die vorhandenen Leitungen reichen dafür: **LATCH** ist der Reset des Basis-Controllers (low = Reset), **MOSI** bestimmt beim Loslassen des Resets, ob der Controller sein Programm startet (low) oder den eingebauten Startlader von ST (high). Der Startlader spricht über dieselbe SPI-Schnittstelle. Ablauf: Reset mit MOSI high → Startlader antwortet → benötigte Seiten löschen → in Blöcken zu 256 Byte schreiben und jeden Block zurücklesen → Programm starten. Ein fabrikneuer Controller startet immer im Startlader; beim ersten Lauf stellt die Basis-Firmware den Baustein einmalig so ein, dass MOSI künftig wie beschrieben wirkt.
 
+## Basis-Kennung (ab Zweig `pruefung-korrekturen`)
+
+Vor allem anderen misst die Front die Kennung der Grundplatine an X1.14 (je Runde 16 Messungen, gewertet der Median; entschieden erst nach 3 gleichen Runden, `common/firmware/BasisKennung.h`, von `setup.sh` in den Bau-Ordner kopiert). Bis dahin bleibt LATCH low – der Basis-Controller steht im Reset, alle Kanäle sind aus – und über SPI läuft nichts. Erst bei einer Dimmer-Basis (4,7 kΩ → etwa 1,05 V) lässt die Front den Reset los und startet wie bisher. Bei Schaltaktor-Basis (0 V), Heizungsaktor-Basis (1,65 V), ohne Basis (3,3 V) oder bei einem Wert dazwischen bleibt alles gesperrt, auch der Handbetrieb: NETZ blinkt schnell rot (sofern die Frontanzeige in der ETS eingeschaltet ist), im Protokoll steht alle 60 s ein Fehler, `led base` in der Konsole zeigt die Kennung. Ergibt die Messung später dreimal in Folge 1,05 V, wird freigegeben. ETS-Objekte, Parameter und Speicher sind unverändert.
+
 ## Noch offen
 
 - Funktionen, die MDT hat und das OpenKNX-LED-Modul nicht: **Dim2Warm, Sequenzen**. Das sind Erweiterungen der Kanal-Logik im LED-Modul, nicht der Hardware-Schicht. HCL ist ab 0.2 enthalten (siehe oben).
 - knxprod auf einem PC mit ETS erzeugen und in der ETS prüfen (siehe oben).
-- Prüfung der Basis-Kennung (BASE_ID) und der KNX-Busspannung an den ADC-Eingängen der Front.
+- Prüfung der KNX-Busspannung am ADC-Eingang der Front (die Basis-Kennung wird ab Zweig `pruefung-korrekturen` geprüft, siehe „Basis-Kennung“).
 - Eigenes Busobjekt für „Überstrom“ getrennt von „keine Last“ (die Front unterscheidet es bereits, siehe oben).
 - Test an der Hardware: zuerst das Aufspielen der Basis-Firmware, dann Abgleich der Dimmkurve im untersten Bereich (Einschaltverzögerung der Treiber ausgleichen).
 

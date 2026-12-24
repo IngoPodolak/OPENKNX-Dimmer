@@ -67,6 +67,7 @@ if [ "${BUILD_BASE:-0}" = "1" ] && command -v arm-none-eabi-gcc >/dev/null; then
 fi
 cp "$HERE/base/basis_protocol.h" OFM-LedModule/src/HWDimmer/BasisProtocol.h
 cp "$HERE/base/basis_firmware.h" OFM-LedModule/src/HWDimmer/BasisFirmware.h
+cp "$HERE/../common/firmware/BasisKennung.h" OFM-LedModule/src/HWDimmer/BasisKennung.h   # Prüfung der Basis-Kennung (für alle Geräte gleich)
 
 # Eigene Applikation: XML, erzeugte knxprod.h und das Zusatzmodul in den Bau-Ordner legen
 if [ "${1:-}" != "ab" ]; then

@@ -971,10 +971,10 @@ index fa219ef..d1b9823 100644
      StatusValueState _statusVoltage;
 diff --git a/src/HWDimmer/HWDimmerBaseMCU.cpp b/src/HWDimmer/HWDimmerBaseMCU.cpp
 new file mode 100644
-index 0000000..35b3244
+index 0000000..9837fa6
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.cpp
-@@ -0,0 +1,874 @@
+@@ -0,0 +1,911 @@
 +#include "HWDimmerBaseMCU.h"
 +#include "BasisFirmware.h"
 +
@@ -1026,6 +1026,10 @@ index 0000000..35b3244
 +    SpiFlashPort flashPort;
 +} // namespace
 +
++#ifndef LEDMODULE_BASE_ID_PIN
++#define LEDMODULE_BASE_ID_PIN 28 // X1.14: ID resistor of the base, pull-up 10 kOhm on the front
++#endif
++
 +HWDimmerBaseMCU::HWDimmerBaseMCU(uint8_t numChannels, uint16_t pwmFrequency)
 +    : HWDimmer(numChannels), _pwmFrequency(pwmFrequency), _pixels(14, LEDMODULE_FRONT_PIXEL_PIN, NEO_GRB + NEO_KHZ800)
 +{
@@ -1037,9 +1041,11 @@ index 0000000..35b3244
 +    pinMode(LEDMODULE_BASE_MOSI_PIN, OUTPUT);
 +    digitalWrite(LEDMODULE_BASE_MOSI_PIN, LOW);
 +    _mosiHeld = true;
++    // The base stays in reset (LATCH low = all outputs off, no SPI traffic) until the ID resistor at X1.14 shows a
++    // dimmer base: on a switch or heating actuator base, LATCH and SPI would drive relays or triacs.
 +    pinMode(LEDMODULE_BASE_LATCH_PIN, OUTPUT);
-+    digitalWrite(LEDMODULE_BASE_LATCH_PIN, HIGH);
-+    setState(BaseState::WaitBoot); // SPI is switched on when the base had time to start
++    digitalWrite(LEDMODULE_BASE_LATCH_PIN, LOW);
++    setState(BaseState::CheckId);
 +
 +    // Front
 +    pinMode(LEDMODULE_FRONT_KEY_CLK_PIN, OUTPUT);
@@ -1262,12 +1268,40 @@ index 0000000..35b3244
 + * is programmed (limitation of its boot loader, it would hang until the next power-on). Therefore the boot loader
 + * is always tried first without a reset, and resets are used only in every fourth attempt.
 + */
++void HWDimmerBaseMCU::checkBaseId()
++{
++    // first rounds every 20 ms; once a wrong or unclear ID is certain, once a second
++    if (_kennung.runden() && millis() - _kennungMs < (_kennung.fehler() ? 1000u : 20u))
++        return;
++    _kennungMs = millis();
++    analogReadResolution(12);
++    float v[BasisKennung::Pruefung::MESSUNGEN];
++    for (float &x : v)
++        x = analogRead(LEDMODULE_BASE_ID_PIN) * 3.3f / 4095.0f;
++    _kennung.runde(v, BasisKennung::Pruefung::MESSUNGEN);
++    if (_kennung.freigegeben())
++    {
++        logInfoP("Dimmer base detected (ID %.2f V), base released", _kennung.volt());
++        digitalWrite(LEDMODULE_BASE_LATCH_PIN, HIGH); // release the reset: the base starts its firmware (MOSI is held low)
++        setState(BaseState::WaitBoot);
++    }
++    else if (_kennung.fehler() && (!_kennungErrorLogged || millis() - _kennungErrorLogged >= 60000))
++    {
++        _kennungErrorLogged = millis() | 1;
++        logErrorP("Wrong base board: ID %.2f V = %s, expected %s. All outputs locked (supply light blinks red fast)", _kennung.volt(), BasisKennung::name(_kennung.erkannt()), BasisKennung::name(_kennung.soll()));
++    }
++}
++
 +void HWDimmerBaseMCU::serviceBase()
 +{
 +    uint32_t elapsed = millis() - _stateSince;
 +
 +    switch (_state)
 +    {
++        case BaseState::CheckId:
++            checkBaseId();
++            return;
++
 +        case BaseState::Probe:
 +            if (millis() - _lastFrame < BASE_FRAME_INTERVAL)
 +                return;
@@ -1760,7 +1794,9 @@ index 0000000..35b3244
 +    {
 +        // supply: green = base answers and supply (12-24 V) present, blue = firmware of the base is written, red blinking otherwise
 +        bool supplyOk = _baseOnline && _v24 > 9.0f; // 12-24 V supply
-+        if (_state == BaseState::Verify || _state == BaseState::Erase || _state == BaseState::Program || _state == BaseState::WaitStart)
++        if (_state == BaseState::CheckId && _kennung.fehler())
++            setPixel(0, ((millis() / 100) & 1) ? B : 0, 0, 0); // fast red: wrong base board, outputs locked
++        else if (_state == BaseState::Verify || _state == BaseState::Erase || _state == BaseState::Program || _state == BaseState::WaitStart)
 +            setPixel(0, 0, 0, blink ? B : B / 4);
 +        else if (supplyOk)
 +            setPixel(0, 0, B, 0);
@@ -1806,6 +1842,7 @@ index 0000000..35b3244
 +
 +void HWDimmerBaseMCU::printState()
 +{
++    logInfoP("Base ID: %.2f V = %s, %s", _kennung.volt(), BasisKennung::name(_kennung.erkannt()), _kennung.freigegeben() ? "released" : "LOCKED (wrong or no base)");
 +    logInfoP("Base: %s, firmware %u.%u, PWM %u Hz, supply: %.2f V, driver: %.2f V, temperature: %.1f C", _baseOnline ? "online" : "OFFLINE", _status.firmwareVersion >> 8, _status.firmwareVersion & 0xFF, _status.pwmFrequency, _v24, _v12, _temperature);
 +    logInfoP("Fuses open: 0x%03X, no current: 0x%03X, of these overcurrent: 0x%03X", _fuseOpen, _noLoad, _overcurrent);
 +    for (uint8_t i = 0; i < numChannels && i < CHANNELS; i++)
@@ -1851,10 +1888,10 @@ index 0000000..35b3244
 +#endif // LEDMODULE_DIMMER_BASEMCU
 diff --git a/src/HWDimmer/HWDimmerBaseMCU.h b/src/HWDimmer/HWDimmerBaseMCU.h
 new file mode 100644
-index 0000000..b849e1c
+index 0000000..928c5b0
 --- /dev/null
 +++ b/src/HWDimmer/HWDimmerBaseMCU.h
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,160 @@
 +#pragma once
 +// Hardware driver for the dimmer base with its own controller (STM32G0B1) behind an isolator on the SPI of the
 +// controller front. The base generates the PWM (16 bit, selectable frequency, staggered edges), measures current,
@@ -1862,6 +1899,7 @@ index 0000000..b849e1c
 +// updates the firmware of the base when needed.
 +// Front panel: WS2812 status lights and keys via 2 x 74HC165.
 +#include "BaseBoardProtocol.h"
++#include "BasisKennung.h"
 +#include "HWDimmer.h"
 +#include "OpenKNX.h"
 +#include "hardware.h"
@@ -1919,6 +1957,7 @@ index 0000000..b849e1c
 +  private:
 +    enum class BaseState : uint8_t
 +    {
++        CheckId,    // base held in reset until the ID resistor at X1.14 says "dimmer base"
 +        Probe,      // exchange frames and wait for valid answers
 +        WaitBoot,   // base was reset, wait until its firmware runs
 +        WaitLoader, // base was reset into its boot loader
@@ -1931,6 +1970,7 @@ index 0000000..b849e1c
 +    };
 +
 +    void serviceBase();
++    void checkBaseId();
 +    bool exchangeFrame(bool enable);
 +    void processStatus();
 +    void limitTotalCurrent();
@@ -1955,6 +1995,9 @@ index 0000000..b849e1c
 +
 +    // base status
 +    BaseState _state = BaseState::Probe;
++    BasisKennung::Pruefung _kennung{BasisKennung::Basis::Dimmer}; // ID of the base (common/firmware/BasisKennung.h)
++    uint32_t _kennungMs = 0;
++    uint32_t _kennungErrorLogged = 0;
 +    uint32_t _stateSince = 0;
 +    BasisStatus _status = {};
 +    bool _baseOnline = false;

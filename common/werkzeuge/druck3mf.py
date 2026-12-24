@@ -4,9 +4,11 @@
 Aufruf:  python3 druck3mf.py <repo>/gehaeuse <Kürzel>
 Liest <Kürzel>_Gehaeuse_Druck.scad, erzeugt die Teilkörper mit OpenSCAD und schreibt nach gehaeuse/druck/:
   <Kürzel>_unterteil.3mf, _riegel.3mf, _kappe.3mf, _blende_oben.3mf, _blende_unten.3mf, _tasten.3mf
+  und _isolierhaube.3mf, falls das Gerät eine Isolierhaube hat
 Jede Datei enthält ein Objekt mit mehreren Teilen im Aufbau von Bambu Studio/OrcaSlicer: Grundkörper auf Filament 1
 (schwarz), Schrift auf Filament 2 (weiß), Akzente auf Filament 3 (rot).
 """
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,6 +26,7 @@ TEILE = {
     "blende_oben": [("blende_oben", "schwarz"), ("blende_oben_weiss", "weiss"), ("blende_oben_rot", "rot")],
     "blende_unten": [("blende_unten", "schwarz"), ("blende_unten_weiss", "weiss"), ("blende_unten_rot", "rot")],
     "tasten": [("tasten", "schwarz"), ("taste_prog_rot", "rot")],
+    "isolierhaube": [("isolierhaube", "schwarz")],   # nur wenn das Gerät eine hat (gehaeuse.json "isolierhaube")
 }
 
 
@@ -106,13 +109,18 @@ def main():
     out.mkdir(exist_ok=True)
     for f in out.glob("*.3mf"):
         f.unlink()
+    vorhanden = set(re.findall(r'if \(teil == "([^"]+)"\)', scad.read_text(encoding="utf-8")))
     with tempfile.TemporaryDirectory() as tmp:
         for datei, teile in TEILE.items():
             koerper = []
             for teil, farbe in teile:
+                if teil not in vorhanden:
+                    continue
                 m = mesh(scad, teil, tmp)
                 if m is not None:
                     koerper.append((teil, farbe, m))
+            if not koerper:
+                continue
             # gemeinsam aufs Bett: tiefster Punkt aller Teile auf z = 0, Mitte auf den Ursprung
             lo = np.min([m.bounds[0] for _, _, m in koerper], axis=0)
             hi = np.max([m.bounds[1] for _, _, m in koerper], axis=0)
