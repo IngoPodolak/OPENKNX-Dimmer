@@ -73,7 +73,7 @@ cp "$HERE/../common/firmware/BasisKennung.h" OFM-LedModule/src/HWDimmer/BasisKen
 if [ "${1:-}" != "ab" ]; then
   cp "$HERE"/app/*.xml "$HERE"/app/DimmerBaseModule.h "$HERE"/app/DimmerBaseModule.cpp "$HERE"/app/DimmerPowerGuard.h "$HERE"/app/DimmerHclModule.h "$HERE"/app/DimmerHclModule.cpp OAM-LedDimmer-AB/src/
   cp "$HERE/app/knxprod.h" OAM-LedDimmer-AB/include/knxprod.h
-  sed -i "s/^#define MAIN_FirmwareRevision .*/#define MAIN_FirmwareRevision 4/" OAM-LedDimmer-AB/include/knxprod.h # dritte Stelle der Version
+  sed -i "s/^#define MAIN_FirmwareRevision .*/#define MAIN_FirmwareRevision 5/" OAM-LedDimmer-AB/include/knxprod.h # dritte Stelle der Version
   echo "ok  eigene Applikation LedDimmerCV12"
   # Objekte der Lichtmodule benennen ("TW 1: Esstisch Helligkeit") und in feste Blöcke legen
   python3 "$HERE/app/led_objekte.py" "$BUILD"

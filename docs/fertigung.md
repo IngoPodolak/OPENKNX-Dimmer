@@ -16,13 +16,16 @@
 | Bestückung | beidseitig (Standard PCBA) | beidseitig |
 | Menge | 5 (Prototyp) | 5 |
 
-> **6 Lagen mit 2 oz innen:** Ob JLCPCB diese Kombination für die Grundplatine anbietet, zeigt erst der Bestelldialog. Ohne 2 oz innen die Platine nicht bestellen, die Kanalbahnen auf In3 brauchen das Kupfer.
+> **Grundplatine: von Hand einstellen – 6 Lagen, Kupfer 2 oz außen UND 2 oz innen.** JLCPCB stellt bei mehr als 2 Lagen für die Innenlagen **0,5 oz** vor; das muss im Bestelldialog ausdrücklich auf 2 oz geändert werden („Inner Copper Weight“). Ob JLCPCB 6 Lagen mit 2 oz innen anbietet, zeigt erst der Bestelldialog. Ohne 2 oz innen die Platine **nicht** bestellen: Die Kanalbahnen auf In3 brauchen das Kupfer.
 
 ## Bestückung
 
 - `export_jlc.py` erzeugt das Gerber-ZIP, die BOM (gruppiert nach LCSC-Nummer) und die Bestückungsliste (CPL).
 - Nach dem Hochladen in der **3D-Vorschau von JLCPCB** die Drehung aller ICs, Dioden und Elkos prüfen.
 - **WAGO 2604-1109** (9-polig) ist nicht im LCSC-Lager: über „Global Sourcing“ bestellen oder selbst einlöten.
+- **NanoBCU nur in der 5-V-Ausführung** (VCC2 = 5 V, auf dem Modul **R4 = 33 kΩ**). Vor dem Einlöten das Modul an den KNX-Bus legen und **Pin 7 (Vcc2) gegen GND messen: 5 V**. Zeigt er etwa 3,3 V, ist es die falsche Ausführung – nicht einlöten.
+- **KNX-Stecker:** Das Stiftmaß des Busklemmen-Steckers ist noch **nicht am Datenblatt gegen die Bohrung geprüft** (Lötbild: Bohrung 1,1 mm). Vor der Bestellung mit einem echten Stecker vergleichen.
+- **J3/J4 (WAGO 2604-1109):** Die Stifte liegen nur **0,40 mm** neben den Dioden DF1–DF12. Vorsichtig und mit wenig Lot löten, danach auf Brücken zu den Dioden prüfen.
 - **NanoBCU V2** (VCC2 = 5 V) wird bei OpenKNX/Ing-Dom bestellt und mit einer **geraden** Stiftleiste auf der Unterseite der Front eingelötet: Modul parallel zur Front, etwa 6 mm Abstand, Stifte auf der Modulseite bündig kürzen.
 - **X1**: Stiftleiste 2 × 7 (Basis) und Buchsenleiste 2 × 7 (Front) selbst einlöten; Stapelabstand 24 mm, die Front wird in der Frontkappe gehalten.
 - **Sicherungsclips**: 24 × Keystone 3557 (2 je Sicherung), THT, selbst einlöten (bei JLCPCB zurzeit nicht lagernd). Ausrichtung der Clips vor dem Löten mit einer Sicherung prüfen. Sicherungen: Mini-Flachsicherung (ATM) 10 A, zum Wechseln einen Sicherungszieher nehmen.
@@ -33,6 +36,9 @@
 - Der Controller wird **leer** bestückt. Die Front spielt seine Firmware beim ersten Einschalten selbst auf (siehe unten).
 
 ## Erstes Einschalten
+
+> **ETS:** Der Schaltstatus („Status Ein/Aus senden“) ist ab Werk **ausgeschaltet**. Wer Rückmeldungen braucht (z. B. für Taster-LEDs oder eine Visualisierung), schaltet ihn je Licht in der ETS ein.
+
 
 1. Front-Firmware (`firmware/release/*.uf2`) über USB auf die Universal-Front (`common/controllerfront/kicad/`) spielen, Front aufstecken, KNX-Bus anschließen.
 2. 24 V einschalten (Labornetzteil, Strombegrenzung 0,5 A; **Netzteil nie über 25 V** – auch kein 28-V-Netzteil, die Eingangsschutzdiode SMBJ30A leitet ab etwa 33 V). NETZ blinkt ca. 2 s blau (Basis-Firmware wird geschrieben), danach grün.

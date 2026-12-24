@@ -2053,7 +2053,7 @@ index 0000000..928c5b0
 +    bool _handKey = false;
 +};
 diff --git a/src/LedModule.cpp b/src/LedModule.cpp
-index c55b9ab..c78e732 100644
+index c55b9ab..e3a912e 100644
 --- a/src/LedModule.cpp
 +++ b/src/LedModule.cpp
 @@ -18,7 +18,10 @@ void LedModule::setup(bool configured)
@@ -2068,16 +2068,105 @@ index c55b9ab..c78e732 100644
      logInfoP("LEDMODULE_DIMMER_PCA9685");
      _pDimmer = new HWDimmerPCA(HWDimmerPCA::PCAType::PCA9685, LEDMODULE_PCA_ADDR,
                                 LEDMODULE_PCA_PWMFREQUENCY);
-@@ -101,7 +104,7 @@ void LedModule::setupChannels()
+@@ -70,57 +73,81 @@ void LedModule::setupChannels()
+     memset(_RGB_HWChannels, 0xFF, LED_RGB_ChannelCount * 3);
+     memset(_RGBW_HWChannels, 0xFF, LED_RGBW_ChannelCount * 4);
+     memset(_RGBTW_HWChannels, 0xFF, LED_RGBTW_ChannelCount * 5);
++    memset(_CO_HWChannels, 0xFF, LED_CO_ChannelCount); // war nicht vorbelegt: alle Zentralobjekte zeigten auf Kanal 1
+ 
+     for (uint8_t _channelIndex = 0; _channelIndex < LED_ChannelCount;
+          _channelIndex++)
+     {
++        // Licht-Nummer aus der ETS: 1..Anzahl der Lichter dieser Art. 0 (Vorgabe der ETS) oder zu groß heißt
++        // "nicht zugeordnet". Ohne diese Prüfung schreibt Nummer 0 auf Feldindex -1 und überschreibt den Zeiger
++        // _pDimmer, der direkt vor den Feldern liegt (Absturz beim Start).
++        int8_t light = 0;
++        uint8_t count = 0;
++        switch (ParamLED_CH_Lighttype)
++        {
++            case LightType::Single: light = ParamLED_CH_SC_Light; count = LED_SC_ChannelCount; break;
++            case LightType::TunableWhite: light = ParamLED_CH_TW_Light; count = LED_TW_ChannelCount; break;
++            case LightType::RGB: light = ParamLED_CH_RGB_Light; count = LED_RGB_ChannelCount; break;
++            case LightType::RGBW: light = ParamLED_CH_RGBW_Light; count = LED_RGBW_ChannelCount; break;
++            case LightType::RGBTW: light = ParamLED_CH_RGBTW_Light; count = LED_RGBTW_ChannelCount; break;
++            case LightType::CentralObject: light = ParamLED_CH_CO_Light; count = LED_CO_ChannelCount; break;
++            default: break;
++        }
++        if (count == 0)
++            continue; // Ausgang nicht benutzt
++        if (light < 1 || light > count)
++        {
++            logDebugP("Ausgang %u: Licht-Nummer %d ungültig (1..%u), nicht zugeordnet", _channelIndex + 1, light, count);
++            continue;
++        }
++        const uint8_t l = light - 1;
+         switch (ParamLED_CH_Lighttype)
+         {
+             case LightType::Single:
+-                _SC_HWChannels[ParamLED_CH_SC_Light - 1][0] = _channelIndex;
++                _SC_HWChannels[l][0] = _channelIndex;
+                 break;
+ 
+             case LightType::TunableWhite:
+                 if (ParamLED_CH_TW_Function == 1)
+-                    _TW_HWChannels[ParamLED_CH_TW_Light - 1][1] = _channelIndex;
++                    _TW_HWChannels[l][1] = _channelIndex;
+                 else if (ParamLED_CH_TW_Function == 2)
+-                    _TW_HWChannels[ParamLED_CH_TW_Light - 1][0] = _channelIndex;
++                    _TW_HWChannels[l][0] = _channelIndex;
+                 break;
+ 
+             case LightType::RGB:
+                 if (ParamLED_CH_RGB_Function == 1)
+-                    _RGB_HWChannels[ParamLED_CH_RGB_Light - 1][0] = _channelIndex;
++                    _RGB_HWChannels[l][0] = _channelIndex;
+                 else if (ParamLED_CH_RGB_Function == 2)
+-                    _RGB_HWChannels[ParamLED_CH_RGB_Light - 1][1] = _channelIndex;
++                    _RGB_HWChannels[l][1] = _channelIndex;
+                 else if (ParamLED_CH_RGB_Function == 3)
+-                    _RGB_HWChannels[ParamLED_CH_RGB_Light - 1][2] = _channelIndex;
++                    _RGB_HWChannels[l][2] = _channelIndex;
+                 break;
+ 
+             // TODO: Add other light type implementations here
+             case LightType::RGBW:
                  if (ParamLED_CH_RGBW_Function == 1)
-                     _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][0] = _channelIndex;
+-                    _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][0] = _channelIndex;
++                    _RGBW_HWChannels[l][0] = _channelIndex;
                  else if (ParamLED_CH_RGBW_Function == 2)
 -                    _RGBW_HWChannels[ParamLED_CH_RGB_Light - 1][1] = _channelIndex;
-+                    _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][1] = _channelIndex;
++                    _RGBW_HWChannels[l][1] = _channelIndex;
                  else if (ParamLED_CH_RGBW_Function == 3)
-                     _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][2] = _channelIndex;
+-                    _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][2] = _channelIndex;
++                    _RGBW_HWChannels[l][2] = _channelIndex;
                  else if (ParamLED_CH_RGBW_Function == 4)
-@@ -301,7 +304,7 @@ void LedModule::loop(bool configured)
+-                    _RGBW_HWChannels[ParamLED_CH_RGBW_Light - 1][3] = _channelIndex;
++                    _RGBW_HWChannels[l][3] = _channelIndex;
+                 break;
+             case LightType::RGBTW:
+                 if (ParamLED_CH_RGBTW_Function == 1)
+-                    _RGBTW_HWChannels[ParamLED_CH_RGBTW_Light - 1][0] = _channelIndex;
++                    _RGBTW_HWChannels[l][0] = _channelIndex;
+                 else if (ParamLED_CH_RGBTW_Function == 2)
+-                    _RGBTW_HWChannels[ParamLED_CH_RGBTW_Light - 1][1] = _channelIndex;
++                    _RGBTW_HWChannels[l][1] = _channelIndex;
+                 else if (ParamLED_CH_RGBTW_Function == 3)
+-                    _RGBTW_HWChannels[ParamLED_CH_RGBTW_Light - 1][2] = _channelIndex;
++                    _RGBTW_HWChannels[l][2] = _channelIndex;
+                 else if (ParamLED_CH_RGBTW_Function == 4)
+-                    _RGBTW_HWChannels[ParamLED_CH_RGBTW_Light - 1][3] = _channelIndex;
++                    _RGBTW_HWChannels[l][3] = _channelIndex;
+                 else if (ParamLED_CH_RGBTW_Function == 5)
+-                    _RGBTW_HWChannels[ParamLED_CH_RGBTW_Light - 1][4] = _channelIndex;
++                    _RGBTW_HWChannels[l][4] = _channelIndex;
+                 break;
+             case LightType::CentralObject:
+-                _CO_HWChannels[ParamLED_CH_CO_Light - 1][0] = _channelIndex;
++                _CO_HWChannels[l][0] = _channelIndex;
+                 break;
+ 
+             default:
+@@ -301,7 +328,7 @@ void LedModule::loop(bool configured)
          float temperature = TEMPERATURE_INVALID;
  #ifdef OPENKNX_LED_TEMPSENS_ADDR
          temperature = _temperature.getTemperature();
@@ -2086,7 +2175,7 @@ index c55b9ab..c78e732 100644
          temperature = _pDimmer->getTemperatureAvg();
  #endif
          if (temperature > TEMPERATURE_INVALID)
-@@ -505,6 +508,11 @@ void LedModule::showHelp()
+@@ -505,6 +532,11 @@ void LedModule::showHelp()
      openknx.console.printHelpLine("led state", "Print ledModule status");
      openknx.console.printHelpLine("led lut", "Print LED LUT");
      openknx.console.printHelpLine("led test mode", "Simple hardware test mode");
@@ -2098,7 +2187,7 @@ index c55b9ab..c78e732 100644
  }
  
  bool LedModule::processCommand(const std::string cmd, bool diagnoseKo)
-@@ -594,6 +602,28 @@ bool LedModule::processCommand(const std::string cmd, bool diagnoseKo)
+@@ -594,6 +626,28 @@ bool LedModule::processCommand(const std::string cmd, bool diagnoseKo)
          return true;
      }
  

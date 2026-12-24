@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-24 (Korrektur Prototyp, Test-Zweig `korrektur-prototyp`, Firmware 0.6.5)
+- **Firmware 0.6.5 – Absturz beim Start behoben:** Bei Licht-Nummer 0 (Vorgabe der ETS) schrieb `LedModule::setupChannels()` auf Feldindex −1 und überschrieb den Zeiger `_pDimmer`. Jetzt wird die Nummer bei allen Lichtarten (Einzelkanal, TW, RGB, RGBW, RGBTW, Zentralobjekt) geprüft: 0, negativ oder größer als die Anzahl heißt „nicht zugeordnet“. Die Tabelle der Zentralobjekte wird vor der Nutzung vorbelegt (war nicht initialisiert). Änderung in `firmware/patches/OFM-LedModule.patch`, neuer Test 0b in `firmware/test/test_dimmer.cpp` (mit dem alten Stand stürzt er ab).
+- **Bestellanleitung** (`docs/fertigung.md`, `fertigung/README.md`): 6 Lagen, **2 oz außen und innen von Hand einstellen** (Vorgabe innen 0,5 oz); NanoBCU nur 5-V-Ausführung (R4 = 33 kΩ, Pin 7 messen); Stiftmaß des KNX-Steckers noch offen; Stifte von J3/J4 nur 0,40 mm neben DF1–DF12; Schaltstatus in der ETS ab Werk aus.
+- Applikation (knxprod) unverändert.
+
 ## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
 - **Firmware: falsche Grundplatine sperrt alles.** Bisher prüfte die Front die Kennung an X1.14 gar nicht und ließ den Reset der Basis sofort los. Jetzt bleibt LATCH low (Basis im Reset, alle Kanäle aus, kein SPI), bis 3 gleiche Messrunden (je 16 Messungen, Median) eine Dimmer-Basis zeigen (`common/firmware/BasisKennung.h`). Bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neuer Abschnitt 0 in `test/test_dimmer.cpp`. ETS-Objekte, Parameter und Speicher unverändert. Die UF2-Datei ist noch nicht neu übersetzt.
 - **Fertigung** (`docs/fertigung.md`): 6 Lagen nur mit ENIG (kein HASL), 1,6 mm, Kupfer außen und innen 2 oz, kleinste Via-Bohrung 0,2 mm; Netzteil beim ersten Einschalten nie über 25 V; neuer Abschnitt Wärmetest (Kanal 4 zuerst).

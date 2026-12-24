@@ -53,6 +53,19 @@ int main(int, char **a) {
     bool rot = false, aus = false; for (int i = 0; i < 40; i++) { run(0.05); const uint32_t c0 = Adafruit_NeoPixel::last->c[0]; if (c0 >> 16 && !(c0 & 0xFFFF)) rot = true; if (!c0) aus = true; assert(!latch && base.frames == 0 && !hw()->baseOnline()); }
     assert(rot && aus); }
   idRaw = 1309; run(6); assert(latch && hw()->baseOnline()); puts("   richtige Kennung (1,05 V): freigegeben");
+  puts("0b Licht-Nummer 0 (ETS-Vorgabe), zu gross oder negativ bei jeder Lichtart: nicht zugeordnet, kein Absturz");
+  { const int typ[] = {LedModule::Single, LedModule::TunableWhite, LedModule::RGB, LedModule::RGBW, LedModule::RGBTW, LedModule::CentralObject};
+    const int par[] = {LED_CH_SC_Light, LED_CH_TW_Light, LED_CH_RGB_Light, LED_CH_RGBW_Light, LED_CH_RGBTW_Light, LED_CH_CO_Light};
+    const int anz[] = {LED_SC_ChannelCount, LED_TW_ChannelCount, LED_RGB_ChannelCount, LED_RGBW_ChannelCount, LED_RGBTW_ChannelCount, LED_CO_ChannelCount};
+    const char *name[] = {"Einzelkanal", "TW", "RGB", "RGBW", "RGBTW", "Zentralobjekt"};
+    for (int t = 0; t < 6; t++) for (int falsch : {0, anz[t] + 1, 127, -1}) {
+      static int T, F; T = typ[t]; F = falsch;
+      start([] { const int pp[] = {LED_CH_SC_Light, LED_CH_TW_Light, LED_CH_RGB_Light, LED_CH_RGBW_Light, LED_CH_RGBTW_Light, LED_CH_CO_Light};
+                 for (int c = 0; c < 16; c++) { chan(c, LED_CH_Lighttype, T); for (int o : pp) chan(c, o, (uint8_t)F); for (int o : {LED_CH_TW_Function, LED_CH_RGB_Function, LED_CH_RGBW_Function, LED_CH_RGBTW_Function}) chan(c, o, (c % 5 + 1) << 5); } });
+      assert(hw() != nullptr); run(2); assert(hw()->baseOnline() && base.sum() == 0); }
+    printf("   alle 6 Lichtarten mit Nummer 0, Anzahl+1, 127 und -1: gestartet, kein Ausgang zugeordnet\n"); (void)par; (void)name;
+    start([] { single(); for (int c = 1; c < 16; c++) chan(c, LED_CH_SC_Light, 0); }); bus(sc(0, LED_SC_KoChSwitch), 1); run(4);
+    assert(base.lvl[0] > 0); for (int c = 1; c < 12; c++) assert(base.lvl[c] == 0); puts("   gueltige Nummer neben ungueltigen: nur dieser Ausgang schaltet"); }
   puts("1 Zwoelf einzelne Kanaele: schalten, dimmen, Status");
   start(single); assert(hw()->baseOnline() && hw()->measurementValid() && base.sum() == 0);
   for (int c = 0; c < 12; c++) { bus(sc(c, LED_SC_KoChSwitch), 1); run(4); for (int i = 0; i < 12; i++) assert((base.lvl[i] > 0) == (i <= c)); assert(knx.go[sc(c, LED_SC_KoChStateOnOff)].v == 1); }
