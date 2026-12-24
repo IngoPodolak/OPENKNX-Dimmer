@@ -145,7 +145,7 @@ def main():
                         lab = v.format(*[int(t) if t.isdigit() else t for t in m.groups()])
                 rows[g["seite"]].append({"x": x, "bb": f["bb"], "lab": lab, "typ": g["typ"], "pitch": g["raster"],
                                          "rot": g.get("rot", False), "gid": id(g), "paare": g.get("paare", False),
-                                         "ref": ref, "net": net, "seitlich": g.get("seitlich", False), "padsy": [p[2] for p in pads]})
+                                         "ref": ref, "net": net, "seitlich": g.get("seitlich", False), "polname": net in g["namen"], "padsy": [p[2] for p in pads]})
     # Gruppentitel
     titles = [(g["seite"], g["titel"], [hx(x) for x in sorted({round(p[1], 2) for r in g["refs"] for p in base[r]["pads"]})], g.get("rot", False), g.get("titel_links"))
               for g in cfg["klemmen"] if g.get("titel")]
@@ -239,9 +239,9 @@ def main():
                     p["lx"], p["ly"], p["ha"] = x0 - 1.2, (y0 + y1) / 2, "right"
                 else:
                     p["lx"], p["ly"], p["ha"] = x, (p["edge"] - 1.7 if side == "oben" else p["edge"] + 1.7), "center"
-                    if typ != "knx":
+                    if typ != "knx" or p["polname"]:
                         strip[side] = p["ly"]
-                if not p["paare"] and typ != "knx":
+                if not p["paare"] and (typ != "knx" or p["polname"]):
                     labels.append(txt(p["lab"], 2.2 if len(p["lab"]) <= 3 else 2.0, p["lx"], p["ly"], ZS, halign=p["ha"],
                                       font=FONTB, col=C_RED if (rot and p["rot"]) else C_TXT))
         # Polpaare (z. B. Ventil + N): eine Nummer mittig, darüber ein Steg über beide Pole
@@ -279,7 +279,7 @@ def main():
         sgn = -1 if side == "oben" else 1          # Richtung von der Klemme zur Frontkappe
         capedge = cap_y1 if side == "oben" else cap_y0
         x0, x1 = min(xs), max(xs)
-        if pol[0]["typ"] == "knx":                   # keine Polbeschriftung: Titel direkt an die Klemme
+        if pol[0]["typ"] == "knx" and not pol[0]["polname"]:   # keine Polbeschriftung: Titel direkt an die Klemme
             # auf derselben Höhe wie die Polbeschriftung der anderen Klemmen
             labels.append(txt(t, 2.2, (x0 + x1) / 2, title_y.get(side, strip.get(side, edge + sgn * 1.7)), ZS, font=FONTB, col=col))
             continue

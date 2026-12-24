@@ -50,7 +50,10 @@
    ],
    "typ": "knx",
    "raster": 10,
-   "namen": {},
+   "namen": {
+    "KNX+": "+",
+    "KNX-": "−"
+   },
    "titel": "KNX",
    "rot": true
   }
