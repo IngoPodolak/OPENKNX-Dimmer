@@ -18,7 +18,14 @@ Das Gerät arbeitet ausschließlich mit Schutzkleinspannung (12 oder 24 V DC SEL
 
 ## KNX-Trennung
 
-Die Front ist KNX-seitig und wird nur aus dem Bus versorgt. Die Trennung zur 24-V-Seite sitzt auf der Basis: Isolator ISO6762F/ISO7762F (verstärkt), 8 mm Luft- und Kriechstrecke, Frässchlitz unter dem Isolator. In allen Lagen hält das 24-V-Kupfer 8 mm Abstand zur KNX-Insel.
+Die Front ist KNX-seitig und wird nur aus dem Bus versorgt. Die Trennung zur 24-V-Seite sitzt auf der Basis: Isolator ISO6762F/ISO7762F (verstärkt), 8 mm Luft- und Kriechstrecke, Frässchlitz unter dem Isolator. Kleinster Kupferabstand zwischen 24-V-Seite und KNX auf der Basis: **7,05 mm** (KNX-Klemme J2, Pin KNX+, zur +24-V-Fläche auf In4; nachgemessen aus der Platine).
+
+## Bis zur Wärmemessung am Prototyp
+
+Die Erwärmung ist noch nicht am Muster gemessen. Bis dahin:
+
+- höchstens **20 A gesamt** und **5 A je Kanal** belasten,
+- Gehäuse aus **ASA oder PC-FR** drucken (nicht PLA oder PETG).
 
 ## Prüfungen vor der ersten Inbetriebnahme
 

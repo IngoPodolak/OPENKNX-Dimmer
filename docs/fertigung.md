@@ -14,6 +14,8 @@
 | Bestückung | beidseitig (Standard PCBA) | beidseitig |
 | Menge | 5 (Prototyp) | 5 |
 
+> **Frontplatine beidseitig bestücken:** Mit 101 × 36 mm ist sie für die beidseitige Bestückung bei JLCPCB zu klein (mindestens 70 × 70 mm). Beim Bestellen **„Panel by JLCPCB“** mit 2 Platinen und Rand wählen.
+
 > **6 Lagen mit 2 oz innen:** Ob JLCPCB diese Kombination für die Grundplatine anbietet, zeigt erst der Bestelldialog. Ohne 2 oz innen die Platine nicht bestellen, die Kanalbahnen auf In3 brauchen das Kupfer.
 
 ## Bestückung

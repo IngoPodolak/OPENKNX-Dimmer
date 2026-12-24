@@ -44,12 +44,13 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Bauform | Hutschiene **6 TE** (oder Aufputz) · Basis 101 × 86 mm, 6 Lagen · Controllerfront 101 × 36 mm |
 | Kanäle | 12 × Low-Side-PWM (60-V-MOSFET), gemeinsames + (12–24 V) |
 | Strom | 10 A je Kanal (dauerhaft 7,5 A mit 10-A-Sicherung, 10 A mit 15-A-Sicherung), Netzteil 12 oder 24 V, höchstens 25 V |
+| Vorläufige Grenze | bis zur Wärmemessung am Prototyp höchstens 20 A gesamt und 5 A je Kanal, Gehäuse aus ASA oder PC-FR ([Sicherheit](docs/sicherheit.md)) |
 | Messung | je Kanal Strom (2 mΩ + INA381) und Leistung in W, Gesamtleistung, Einspeisespannung, Temperatur; Überstromabschaltung in Hardware |
 | Diagnose | Sicherung je Kanal, kein Strom / Überstrom, Basis bereit, Treiberspannung |
 | Anschlüsse | WAGO-Hebelklemmen · **oben:** Abgänge 1–12 · **unten:** KNX, Einspeisung + + − −, Sicherungen F1–F12 |
 | Bedienung | je Kanal Taster und RGB-Lichtpunkt, NETZ und HAND, PROG, USB-C vorne |
 | Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: STM32G0B1 für PWM und Messung (Firmware spielt die Front selbst auf) |
-| Trennung Basis ↔ KNX | ISO6762F/ISO7762F (verstärkt), 8 mm mit Frässchlitz |
+| Trennung Basis ↔ KNX | ISO6762F/ISO7762F (verstärkt, 8 mm am Isolator) mit Frässchlitz; kleinster Kupferabstand 24 V ↔ KNX 7,05 mm |
 | Versorgung | 12–24 V DC mit Verpolschutz und TVS · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front (KNX über OpenKNX-Toolbox vorbereitet) |
 | Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – Druckdateien (3MF) vorhanden |

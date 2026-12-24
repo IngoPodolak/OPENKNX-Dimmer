@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-24 (Korrektur 1 nach unabhängiger Prüfung, Zweig test/korrektur-1)
+- **R25 (DRV_EN nach GND) 680 Ω statt 470 Ω** (C25130): Die Treiber-Freigabe liegt jetzt auch im ungünstigen Fall über 2,3 V (vorher ca. 2,4 V, nach einer Überstrommeldung ca. 2,2 V), im Reset sicher unter 0,95 V. PA8 wird mit ca. 3,3–3,8 mA statt 4,5–5,3 mA belastet.
+- **Strommessung: echter Vierleiter-Abgriff** an allen 12 Shunts. Beide Messleitungen beginnen mit eigener Durchkontaktierung im Lötfeld nahe den Messpunkten des Shunts, ohne Laststrom (`gen/abgriff_kelvin.py`). Der SF-Abgriff hing vorher an einer Last-Via: Messwert ca. 10 % zu hoch, Abschaltung schon bei ca. 11 A. Gerechnet aus dem Kupfer jetzt höchstens 1,8 % Fehler. Lastbahnen und die 6 Last-Vias je Shunt unverändert; bei CH2–4, 6, 7 hängt RB (Sicherungserkennung) jetzt am Abgriff statt an der Last-Via. Firmware unverändert.
+- **Gehäuse:** erster Halter der Frontkappe von x = 22 auf 12 mm (`gehaeuse.json`), 1,1 mm Luft zur NanoBCU statt Berührung. Nur `druck/DIM-12_kappe.3mf` neu.
+- **Doku:** kleinster Kupferabstand 24 V ↔ KNX 7,05 mm (nicht 8 mm; 8 mm gilt am Isolator); vorläufige Grenze bis zur Wärmemessung 20 A gesamt / 5 A je Kanal, Gehäuse ASA oder PC-FR; Frontplatine mit „Panel by JLCPCB“ bestellen.
+- Neue Stückliste, Gerber und Schaltplan-PDF (zeigt jetzt auch den Basis-Controller STM32G0B1RBT6). Bestückungsliste unverändert.
+
 ## 2026-12-23 (Universal-Front v1.1: USB-C bündig)
 - **USB-C-Buchse 10,5 mm hoch** (G-Switch GT-USB-7051A, C2843970) statt 8,8 mm: Die alte lag 2,8 mm tief, Kabel mit dickem Steckergehäuse kamen nicht ganz hinein. Jetzt endet die Buchse am Boden einer 1,2 mm tiefen Mulde in der Frontkappe (13,0 × 7,2 mm, größer als jedes genormte Steckergehäuse). Die Frontplatine gilt weiter für alle drei Geräte; die 8,8-mm-Buchse passt nicht mehr darauf.
 - **Neue Bestelldateien** für die Frontplatine (Gerber und Stückliste). Schaltung und Firmware unverändert.

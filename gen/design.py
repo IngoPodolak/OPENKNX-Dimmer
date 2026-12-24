@@ -33,7 +33,7 @@ VSSOP10 = "Package_SO:VSSOP-10_3x3mm_P0.5mm"
 SW = L + "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"
 
 RES = {"10k": "C25744", "1k": "C11702", "100k": "C25741", "10R": "C25077", "2k2": "C25879", "4k7": "C25900",
-       "5k1": "C25905", "470R": "C25117", "33k": "C25779", "27R": "C25100", "12k": "C25752", "27k": "C25771", "47k": "C25792", "22k": "C25768"}
+       "5k1": "C25905", "470R": "C25117", "680R": "C25130", "33k": "C25779", "27R": "C25100", "12k": "C25752", "27k": "C25771", "47k": "C25792", "22k": "C25768"}
 CAP = {"100n": "C307331", "1u": "C52923", "10n": "C15195", "15p": "C1548"}  # 100n: 50 V, C2 liegt an der 24-V-Versorgung
 
 
@@ -183,7 +183,7 @@ R("R8", P, "27k", "OC_REF", "GND")
 C("C9", P, "100n", "OC_REF", "GND")
 R("R6", P, "10k", "+3V3", "OC_RESET")                       # Ruhezustand high = Überstrom verriegelt (INA381); Rücksetzen: kurz low
 # Treiberfreigabe: Ausgang des Controllers; ohne Firmware, im Reset und im Startlader hält der Pull-down gesperrt
-R("R25", P, "470R", "DRV_EN", "GND", side="B")
+R("R25", P, "680R", "DRV_EN", "GND", side="B")
 
 # ---- Gate-Treiber (invertierend): IN high (TLC aus, Pull-up) -> Gate low -> Kanal aus
 for k in range(6):

@@ -3,6 +3,12 @@
  "te": 6,
  "platine": "leistung/led-dimmer_leistung.kicad_pcb",
  "x1": "X1",
+ "halter": [
+  12.0,
+  45.2,
+  70.5,
+  90.8
+ ],
  "titel": {
   "kuerzel": "DIM-12",
   "zeile": "LED-Dimmer 12 × 10 A · gesamt 40 A · 12–24 V DC"
