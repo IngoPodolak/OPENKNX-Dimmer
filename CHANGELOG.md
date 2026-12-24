@@ -1,7 +1,7 @@
 # Änderungen
 
-## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
-- **Firmware: falsche Grundplatine sperrt alles.** Bisher prüfte die Front die Kennung an X1.14 gar nicht und ließ den Reset der Basis sofort los. Jetzt bleibt LATCH low (Basis im Reset, alle Kanäle aus, kein SPI), bis 3 gleiche Messrunden (je 16 Messungen, Median) eine Dimmer-Basis zeigen (`common/firmware/BasisKennung.h`). Bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neuer Abschnitt 0 in `test/test_dimmer.cpp`. ETS-Objekte, Parameter und Speicher unverändert. Die UF2-Datei ist noch nicht neu übersetzt.
+## 2026-12-24 (Prüfung vom 23.12.2026: Korrekturen)
+- **Firmware: falsche Grundplatine sperrt alles.** Bisher prüfte die Front die Kennung an X1.14 gar nicht und ließ den Reset der Basis sofort los. Jetzt bleibt LATCH low (Basis im Reset, alle Kanäle aus, kein SPI), bis 3 gleiche Messrunden (je 16 Messungen, Median) eine Dimmer-Basis zeigen (`common/firmware/BasisKennung.h`). Bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neuer Abschnitt 0 in `test/test_dimmer.cpp`. ETS-Objekte, Parameter und Speicher unverändert. Firmware neu übersetzt: beide UF2-Dateien (eigene Applikation 0.6.4 und AB-Applikation 0.13.2) und das Release-Paket enthalten die Sperre (ETS-Daten im Paket unverändert).
 - **Fertigung** (`docs/fertigung.md`): 6 Lagen nur mit ENIG (kein HASL), 1,6 mm, Kupfer außen und innen 2 oz, kleinste Via-Bohrung 0,2 mm; Netzteil beim ersten Einschalten nie über 25 V; neuer Abschnitt Wärmetest (Kanal 4 zuerst).
 - **Schaltplan-PDF:** Deckblatt nennt jetzt die verbauten Teile (STM32G0B1RBT6, INA381, UCC27523, ISO6762F, Universal-Front …) statt der alten (ADS7828, TCA9555, UCC27524, ISO7731F, STM32G0B1RET6); nur noch Seiten der Grundplatine. ERC-Bericht neu.
 - **Anleitung NanoBCU:** gerade Stiftleiste, etwa 6 mm Abstand, Stifte bündig kürzen (vorher stand „gewinkelt“).
