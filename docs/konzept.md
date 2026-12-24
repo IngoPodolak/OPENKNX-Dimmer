@@ -70,6 +70,7 @@ Handbetrieb gibt es nur mit Busspannung (Richtlinie). Die Front wird ausschließ
 | Kanal gelb | Handbetrieb |
 | NETZ grün | Versorgung (ab 9 V) vorhanden und Basis antwortet |
 | NETZ rot blinkend | Basis antwortet nicht oder Versorgung unter 9 V |
+| NETZ rot, schnell blinkend | falsche Grundplatine (Kennung an X1.14 passt nicht): Basis bleibt im Reset, alle Kanäle aus |
 | NETZ blau blinkend | Firmware der Basis wird aufgespielt (ca. 2 s) |
 | HAND | Handbetrieb aktiv |
 | PROG (rot, diskret) | Programmiermodus |

@@ -15,6 +15,14 @@ Druck: Kappe, Blenden und Tasten mit der Sichtseite auf dem Bett, Unterteil mit 
 Koordinaten: x nach rechts, y nach oben (0 = Unterkante), z nach vorne. Lagen der Klemmen, Sicherungen und
 der Frontbauteile kommen direkt aus den KiCad-Platinen.
 
+Je Gerät in gehaeuse.json einstellbar:
+  "stapel"        Stapelabstand Basis -> Front in mm (Vorgabe 24). Mehr Abstand hebt Frontkappe und Frontfläche um
+                  denselben Betrag an (Frontfläche = 60,8 + stapel - 24); Basis und Schulter bleiben.
+  "isolierhaube"  Isolierhaube über einem Bauteil der Basis (z. B. Relais unter dem KNX-Modul): Deckel plus Schürzen,
+                  wird auf das Bauteil gesteckt. {"ref": "K2", "koerper": [x0, y0, x1, y1] (Platinenmaß), "hoehe": mm,
+                  "schuerze": mm, "seiten": ["links", "oben", "unten", "rechts"], "wand": mm, "deckel": mm, "luft": mm}
+                  "oben" = zur Oberkante des Gehäuses (kleines y der Platine).
+
 Aufruf:  python3 gehaeuse.py <gehaeuse.json> [--rot] [--bilder]
   --rot     Gerätekürzel, PROG, RESET und KNX in Rot (zweite Akzentfarbe)
   --bilder  zusätzlich Ansichten nach gehaeuse/bilder/ (Front, schräg, Explosion)
@@ -109,9 +117,15 @@ def chamfer_box(x0, y0, z0, x1, y1, z1, c, col):
 
 
 def main():
+    global STACK, ZF, FP0, FP1
     cfg_path = Path(sys.argv[1]).resolve()
     rot = "--rot" in sys.argv
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    # Stapelabstand je Gerät: Frontplatine, Kappe und Frontfläche wandern mit, Basis und Schulter bleiben
+    STACK = float(cfg.get("stapel", 24.0))
+    ZF = 60.8 + (STACK - 24.0)
+    FP0 = ZB + PT + STACK
+    FP1 = FP0 + PT
     repo = cfg_path.parent.parent
     base, bw, bh = load(repo / cfg["platine"])
     front, fw, fh = load(FRONT_PCB)
@@ -529,6 +543,32 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
                             f"translate([0,0,{n(ZKR - 1.75)}]) cylinder(d=5.9,h=1.0,$fn=48); "
                             f"translate([0,0,{n(ZKR - 0.76)}]) cylinder(d1=5.9,d2=4.4,h=0.76,$fn=48); }}"))
 
+    # ------------------------------------------------ Isolierhaube (wird auf ein Bauteil der Basis gesteckt, Deckel aufs Bett)
+    haube, ZH = None, 0.0
+    ih = cfg.get("isolierhaube")
+    if ih:
+        kx0, ky0, kx1, ky1 = ih["koerper"]
+        lu, wd, dk, sz = ih.get("luft", 0.15), ih.get("wand", 1.0), ih.get("deckel", 1.0), ih.get("schuerze", 8.0)
+        seiten = ih.get("seiten", ["links", "rechts", "oben", "unten"])
+        ZR = ZB + PT + ih["hoehe"]                    # Oberkante des Bauteils
+        ZH = ZR + dk                                  # Oberkante der Haube
+        ix0, ix1 = XO + kx0 - lu, XO + kx1 + lu       # Innenmaß (Gehäusekoordinaten)
+        iy0, iy1 = H - YO - ky1 - lu, H - YO - ky0 + lu
+        ax0 = ix0 - (wd if "links" in seiten else 0)
+        ax1 = ix1 + (wd if "rechts" in seiten else 0)
+        ay0 = iy0 - (wd if "unten" in seiten else 0)
+        ay1 = iy1 + (wd if "oben" in seiten else 0)
+        sch = [box(ax0, ay0, ZR, ax1, ay1, ZH)]
+        if "links" in seiten:
+            sch.append(box(ax0, ay0, ZR - sz, ix0, ay1, ZH))
+        if "rechts" in seiten:
+            sch.append(box(ix1, ay0, ZR - sz, ax1, ay1, ZH))
+        if "unten" in seiten:
+            sch.append(box(ax0, ay0, ZR - sz, ax1, iy0, ZH))
+        if "oben" in seiten:
+            sch.append(box(ax0, iy1, ZR - sz, ax1, ay1, ZH))
+        haube = f"union() {{ {J(sch)} }}"
+
     k = cfg["kuerzel"]
     gdir = repo / "gehaeuse"
     # Ansicht (zusammengebaut) und Druckdatei mit Auswahl über teil=…
@@ -540,6 +580,8 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
     asm += parts + labels + cap_labels
     asm += [colw(t, C_RED if (rot and ref == "SW3") else C_KEY) for ref, t in tasten]
     asm += [p for p in cap_parts if "h=0.34" in p or "linear_extrude" in p]   # Lichtpunkte, USB-Buchse
+    if haube:
+        asm.append(colw(haube, C_WIN))
     (gdir / f"{k}_Gehaeuse.scad").write_text("\n".join(asm) + "\n", encoding="utf-8")
     # Explosionsdarstellung
     tb = [l for l in labels]
@@ -548,6 +590,8 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
     ex += [f"translate([0,0,22]) {{ {colw(blende_scad(bo, t_bo), C_CAP)} {colw(blende_scad(bu, t_bu), C_CAP)} {J(tb)} }}"]
     ex += [f"translate([0,0,48]) {{ {colw(kappe, C_CAP)} {J(cap_labels)} }}"]
     ex += [f"translate([0,0,36]) {colw(t, C_RED if ref == 'SW3' else C_KEY)}" for ref, t in tasten]
+    if haube:
+        ex.append(f"translate([0,0,30]) {colw(haube, C_WIN)}")
     ex += parts
     (gdir / f"{k}_Gehaeuse_Explosion.scad").write_text("\n".join(ex) + "\n", encoding="utf-8")
 
@@ -570,6 +614,8 @@ def teile(cfg, repo, W, cap_y0, cap_y1, cuts, parts, labels, cap_cuts, cap_parts
         "tasten": f"translate([0,0,{n(ZF + 0.5)}]) rotate([180,0,0]) union() {{ {J(t for r, t in tasten if r != 'SW3')} }}",
         "taste_prog_rot": f"translate([0,0,{n(ZF + 0.5)}]) rotate([180,0,0]) {[t for r, t in tasten if r == 'SW3'][0]}",
     }
+    if haube:
+        druck["isolierhaube"] = f"translate([0,0,{n(ZH)}]) rotate([180,0,0]) {haube}"
     lines = ["// Druckteile – openscad -D 'teil=\"kappe\"' -o datei.stl … ; erzeugt von common/werkzeuge/gehaeuse.py", 'teil = "kappe";', "$fn=32;"]
     for name, geo in druck.items():
         lines.append(f'if (teil == "{name}") {{ {geo} }}')

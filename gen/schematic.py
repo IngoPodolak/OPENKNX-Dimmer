@@ -247,27 +247,29 @@ def main():
         ax.text(0.02, 0.86, "Schaltplan aus der Netzliste (design.py) · Pinnamen aus den Herstellersymbolen (JLC/EasyEDA)",
                 fontsize=10)
         blocks = [
-            "Leistungsplatine 101 × 86 mm (4 Lagen, 2 oz)",
-            "  · Einspeisung 24 V: WAGO 2604 (2 × 4 mm² je Pol), TVS SMBJ30A, 2 × 470 µF Hybrid-Polymer",
-            "  · Verpolschutz: N-MOSFET BSC010N04LS im Minuspfad, Gate 12 V über Z-Diode",
-            "  · 12 Kanäle: Sicherung 10 A → MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ, Freilaufdiode SS54",
-            "  · Strommessung INA381A3 (Gain 100) mit Komparator-Abschaltung, ADS7828 ×2, TCA9555 ×2",
-            "  · Gate-Treiber UCC27524 ×6 an 12 V (L78L12), 5 V Buck TPS560430, 3,3 V AMS1117",
-            "  · KNX: NanoBCU (Ing-Dom) über Digitalisolator ISO7731F",
-            "Frontplatine 101 × 30 mm",
-            "  · RP2040 + W25Q128, USB-C (Firmware), 2 × AW9523B für 24 Duo-LEDs + Status",
-            "  · 12 Schiebeschalter EIN / BUS / AUS (hardwareseitig, wirken direkt auf IN/EN der Treiber)",
+            "Grundplatine (Basis) 101 × 86 mm, 6 Lagen, 1,6 mm, Kupfer außen und innen 2 oz",
+            "  · Einspeisung 24 V: WAGO 2604-1104, TVS SMBJ30A, 2 × 470 µF 35 V Hybrid-Polymer",
+            "  · Verpolschutz: N-MOSFET BSC010N04LS im Minuspfad, Gate 12 V über Z-Diode BZT52C12",
+            "  · 12 Kanäle: Mini-Flachsicherung 10 A → MOSFET BSC016N06NS (60 V) → Shunt 2 mΩ,",
+            "    Freilauf-Schottky 60 V 3 A (S-LMBR360FT1G) je Kanal",
+            "  · Strommessung INA381A3 (Gain 100) je Kanal; Komparator-Ausgang sperrt den Treiber (Überstrom in Hardware)",
+            "  · Gate-Treiber UCC27523 × 6 an 12 V (L78L12); 5 V Buck TPS560430, 3,3 V AMS1117, Referenz REF3025",
+            "  · Basis-Controller STM32G0B1RBT6: PWM 16 bit und Messung (eigener ADC)",
+            "  · Zur Front: SPI über Digitalisolator ISO6762F (ersatzweise ISO7762F), Stecker X1 2 × 7",
+            "Controllerfront: Universal-Front 101 × 36 mm, 4 Lagen (eigener Schaltplan in common/controllerfront/kicad/)",
+            "  · RP2040 + W25Q128, USB-C, NanoBCU V2 (KNX), DS2484 (1-Wire), 14 RGB-Lichtpunkte WS2812B-2020,",
+            "    16 Taster über 2 × 74HC165. Die Seiten dieses PDFs zeigen nur die Grundplatine.",
             "",
             f"Regelprüfung: {cnt.get('FEHLER', 0)} Fehler · {cnt.get('Prüfen', 0)} zu prüfen · "
             f"{cnt.get('Hinweis', 0)} Hinweise · {cnt.get('Info', 0)} Info (Details: ERC_Bericht.txt)",
         ]
         for k, l in enumerate(blocks):
-            ax.text(0.02, 0.76 - k * 0.045, l, fontsize=11)
+            ax.text(0.02, 0.78 - k * 0.042, l, fontsize=10.5)
         pdf.savefig(fig)
         plt.close(fig)
         order = []
         for ref, p in parts.items():
-            if len(p["pins"]) > 3 and not re.match(r"^(J[3-6]|J10[12]|F\d|S\d|SW|MH)", ref):
+            if p["board"] == "P" and len(p["pins"]) > 3 and not re.match(r"^(J[3-6]|J10[12]|F\d|S\d|SW|MH)", ref):
                 order.append(ref)
         seen = set()
         for ref in order:
@@ -279,7 +281,7 @@ def main():
             seen.add(key)
             ic_page(pdf, ref, p, f"{ref} – {p['value']}")
         # Steckverbinder
-        for ref in ("J1", "J2", "J5", "J6", "J101", "J102"):
+        for ref in ("J1", "J2", "J5", "J6"):   # Front-Stecker stehen im Schaltplan der Universal-Front
             if ref in parts:
                 ic_page(pdf, ref, parts[ref], f"{ref} – {parts[ref]['value']}")
     print(cnt)
